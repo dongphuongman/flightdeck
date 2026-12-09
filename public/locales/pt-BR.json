@@ -599,5 +599,12 @@
  "Starting…": "Iniciando…",
  "Waiting for a first message": "Aguardando uma primeira mensagem",
  "every agent in the room": "todos os agentes da sala",
- "Agents in the room": "Os agentes da sala"
+ "Agents in the room": "Os agentes da sala",
+ "{f}: too big (20 MB at most).": "{f}: grande demais (no máximo 20 MB).",
+ "{n} files attached: say who should read them, then Enter.": "{n} arquivos anexados: diga quem deve lê-los e tecle Enter.",
+ "Attach a file": "Anexar um arquivo",
+ "Attach a file or a picture (or drop it here, or paste a picture)": "Anexar um arquivo ou uma imagem (ou solte aqui, ou cole uma imagem)",
+ "File attached: say who should read it, then Enter.": "Arquivo anexado: diga quem deve lê-lo e tecle Enter.",
+ "the picture": "a imagem",
+ "Uploading {f}…": "Enviando {f}…"
 }

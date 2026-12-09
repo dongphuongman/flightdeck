@@ -599,5 +599,12 @@
  "Starting…": "시작하는 중…",
  "Waiting for a first message": "첫 메시지를 기다리는 중",
  "every agent in the room": "룸의 모든 에이전트",
- "Agents in the room": "룸의 에이전트"
+ "Agents in the room": "룸의 에이전트",
+ "{f}: too big (20 MB at most).": "{f}: 너무 큽니다(최대 20MB).",
+ "{n} files attached: say who should read them, then Enter.": "파일 {n}개 첨부됨: 누가 읽을지 쓰고 Enter를 누르세요.",
+ "Attach a file": "파일 첨부",
+ "Attach a file or a picture (or drop it here, or paste a picture)": "파일이나 이미지 첨부(여기에 끌어다 놓거나 이미지를 붙여넣어도 됩니다)",
+ "File attached: say who should read it, then Enter.": "파일 첨부됨: 누가 읽을지 쓰고 Enter를 누르세요.",
+ "the picture": "이미지",
+ "Uploading {f}…": "{f} 업로드 중…"
 }

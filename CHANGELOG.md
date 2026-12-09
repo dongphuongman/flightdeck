@@ -14,6 +14,7 @@
 - `tolai team install` also gives the background agents a browser (Playwright, headless unless you tick Show the browser); `--no-browser` leaves it out.
 - In VS Code, ＋ Agent, New project and Hand off start their agent again.
 - A Mistral Vibe session's project page and Changes tab open too.
+- A project's chat takes files and pictures for its agents to read: 📎, a drop, or a pasted screenshot. Each is kept in the project's `.tolai/uploads` (left out of git) and the message carries its path.
 - Typing @ in a project's chat lists its agents to pick from (↑ ↓, Enter or Tab, or a click); Codex and Antigravity agents of a folder show under that project instead of a second one named after Claude Code's key for it.
 - A new project, and an agent still waiting for its first message, show in the list at once; the new project's page opens by itself, and a folder that is not a git repository says so instead of failing.
 - In the call, an agent of a team room goes by its name in the room, as in the list and its page.

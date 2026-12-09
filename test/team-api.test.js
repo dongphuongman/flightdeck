@@ -127,6 +127,15 @@ test('the Chat page: a room in detail, tasks the agent updates, several recipien
     const d = (await req(port, 'GET', '/api/team/diff?room=' + encodeURIComponent(PROJ))).json;
     assert.deepEqual(d.files.map((f) => [f.status, f.path]).sort(), [['??', 'new.txt'], ['M', 'a.txt']]); assert.match(d.patch, /^\+two$/m);
 
+    // a file for the room: written in .tolai/uploads, which git ignores, under a plain name; refused without the token, out of a known room, or over 20 MB
+    const up = await req(port, 'POST', '/api/team/upload', { room: PROJ, name: '../../evil sh?.txt', data: Buffer.from('hi').toString('base64'), token });
+    assert.equal(up.status, 200, JSON.stringify(up.json)); assert.equal(path.dirname(up.json.path), path.join(PROJ, '.tolai', 'uploads')); assert.match(path.basename(up.json.path), /^\d{8}-\d{6}-evil sh_\.txt$/); assert.equal(fs.readFileSync(up.json.path, 'utf8'), 'hi');
+    assert.equal(fs.readFileSync(path.join(PROJ, '.tolai', '.gitignore'), 'utf8'), '*\n');
+    const st = (await req(port, 'GET', '/api/team/diff?room=' + encodeURIComponent(PROJ))).json; assert.ok(!st.files.some((f) => f.path.startsWith('.tolai')), 'git does not see the uploads');
+    assert.equal((await req(port, 'POST', '/api/team/upload', { room: PROJ, name: 'x', data: 'eA==' })).status, 403);
+    assert.equal((await req(port, 'POST', '/api/team/upload', { room: path.join(root, 'nope'), name: 'x', data: 'eA==', token })).json.error, 'room');
+    assert.equal((await req(port, 'POST', '/api/team/upload', { room: PROJ, name: 'x', data: Buffer.alloc(20 * 1024 * 1024 + 1).toString('base64'), token })).status, 413);
+
     // hand off: refused without a session, or for a room that is not known
     assert.equal((await req(port, 'POST', '/api/team/handoff', { room: PROJ, proj: '../x', id: 'y', tool: 'codex', token })).json.error, 'session');
     assert.equal((await req(port, 'POST', '/api/team/handoff', { room: path.join(root, 'nope'), proj: 'p', id: 'y', tool: 'codex', token })).json.error, 'room');

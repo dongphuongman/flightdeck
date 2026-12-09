@@ -599,5 +599,12 @@
  "Starting…": "起動中…",
  "Waiting for a first message": "最初のメッセージを待っています",
  "every agent in the room": "ルームのすべてのエージェント",
- "Agents in the room": "ルームのエージェント"
+ "Agents in the room": "ルームのエージェント",
+ "{f}: too big (20 MB at most).": "{f}：大きすぎます（最大 20 MB）。",
+ "{n} files attached: say who should read them, then Enter.": "{n} 個のファイルを添付しました：誰に読ませるか書いて Enter。",
+ "Attach a file": "ファイルを添付",
+ "Attach a file or a picture (or drop it here, or paste a picture)": "ファイルや画像を添付（ここにドロップ、または画像を貼り付けても可）",
+ "File attached: say who should read it, then Enter.": "ファイルを添付しました：誰に読ませるか書いて Enter。",
+ "the picture": "画像",
+ "Uploading {f}…": "{f} をアップロード中…"
 }

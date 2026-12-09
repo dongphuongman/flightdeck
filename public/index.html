@@ -413,6 +413,8 @@
   .pjre { margin-left:8px; padding:0; border:0; background:none; color:var(--dim); font:inherit; cursor:pointer } .pjre:hover, .pjre:focus-visible { color:var(--accent) } .pjq { margin:2px 0 4px; padding-left:8px; border-left:3px solid var(--line); color:var(--dim); font-size:12px } .pjx { white-space:pre-wrap; overflow-wrap:anywhere; font-size:13.5px; line-height:1.5 } .pjtk { font-size:12px; color:var(--dim); margin-top:2px } .pjtk b { color:var(--text) }
   .pjempty { margin:auto; padding:30px 10px; color:var(--dim); text-align:center; max-width:420px } .pjdim { color:var(--dim); font-size:12.5px; margin:6px 0 }
   #pjAc { display:flex; flex-direction:column; max-height:210px; overflow:auto; margin-bottom:6px; padding:4px; border:1px solid var(--line); border-radius:10px; background:var(--panel); box-shadow:0 8px 24px rgba(0,0,0,.35) } #pjAc[hidden] { display:none } .pjaco { display:flex; gap:10px; align-items:baseline; padding:6px 9px; border:0; border-radius:7px; background:none; color:var(--text); font:inherit; text-align:left; cursor:pointer } .pjaco.on, .pjaco:hover { background:var(--panel2) } .pjaco small { color:var(--dim); font-size:11.5px }
+  .pjfile { display:inline-block; margin:1px 0; padding:1px 8px; border-radius:6px; background:rgba(127,127,127,.18); font-size:12.5px; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; vertical-align:bottom }
+  .pjclip { flex:none; border:1px solid var(--line); background:var(--panel2); color:var(--text); border-radius:10px; padding:6px 9px; cursor:pointer; font-size:15px; line-height:1.2 } .pjclip:hover { border-color:var(--accent) } .pjcomp.drop { outline:2px dashed var(--accent); outline-offset:-4px }
   .pjcomp { flex:none; padding:8px 18px 12px; border-top:1px solid var(--line) } .pjcomp form { display:flex; gap:8px; align-items:flex-end } .pjcomp textarea { flex:1; min-width:0; resize:none; max-height:160px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--text); font:inherit; font-size:13.5px }
   .pjrep { font-size:12px; color:var(--dim); margin-bottom:6px } .pjrep button { border:0; background:none; color:var(--dim); cursor:pointer } .pjchips { display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; margin-top:6px; font-size:11.5px; color:var(--dim) } .pjat { padding:1px 8px; border:1px solid var(--line); border-radius:99px; background:var(--panel2); font:inherit; font-weight:600; cursor:pointer } .pjat:hover { border-color:var(--accent) }
   .pjn { font-size:12px; color:#ffb347; min-height:0 } .pjn.ok { color:#58d68d } .pjn:empty { display:none }
@@ -3371,16 +3373,17 @@ function taskAddHtml(room, agents, fixed) {   /* a new task, for one agent of th
   if (!room || !agents.length) return '';
   return '<form class="tadd" data-room="' + esc(room) + '">' + (fixed ? '<input type="hidden" name="o" value="' + esc(fixed) + '">' : '<select name="o" aria-label="' + esc(L('Pour', 'For')) + '">' + agents.map((a) => '<option value="' + esc(a.name) + '">' + esc(a.name) + '</option>').join('') + '</select>') + '<input name="t" maxlength="2000" autocomplete="off" placeholder="' + esc(L('Nouvelle tâche…', 'New task…')) + '" aria-label="' + esc(L('Nouvelle tâche', 'New task')) + '"><button class="btn" type="submit">' + esc(L('Ajouter', 'Add')) + '</button></form>';
 }
+const pjText = (t) => esc(t).replace(/^📎 (\S.*)$/gm, (_, p) => '<span class="pjfile" title="' + p + '">📎 ' + (p.split(/[\\/]/).pop().replace(/^\d{8}-\d{6}-/, '') || p) + '</span>');   /* an attached file (pjUpload): its name, the path as its tooltip */
 function pjMsg(m, d) {
   const me = m.from.tool === 'person', who = me ? L('Vous', 'You') : m.from.name, q = m.re && d.messages.find((x) => x.id === m.re), task = d.tasks.find((t) => t.msg === m.id), st = TSTAT();
   const to = m.all ? L('tous', 'everyone') : (m.to || []).map((t) => t.name || t).join(', ');
   return '<div class="pjm' + (me ? ' me' : '') + '"><i class="pja" style="background:' + (me ? 'var(--accent)' : pjColor(who)) + '">' + esc(String(who).slice(0, 1).toUpperCase()) + '</i><div class="pjb"><div class="pjw"><b>' + esc(who) + '</b> → ' + esc(to) + ' · ' + esc(actTime(m.at)) + '<button class="pjre" type="button" data-re="' + esc(m.id) + '">' + esc(L('Répondre', 'Reply')) + '</button></div>'
     + (q ? '<div class="pjq">' + esc((q.from.tool === 'person' ? L('Vous', 'You') : q.from.name) + ': ' + clip(q.text, 160)) + '</div>' : '')
-    + (task ? '<div class="pjtk">☑ ' + esc(L('Tâche', 'Task')) + ' → <b>' + esc(ownerOf(task)) + '</b> <span class="tst ' + esc(task.status) + '">' + esc(st[task.status] || task.status) + '</span></div><div class="pjx">' + esc(task.text) + '</div>' : '<div class="pjx">' + esc(m.text) + '</div>') + '</div></div>';
+    + (task ? '<div class="pjtk">☑ ' + esc(L('Tâche', 'Task')) + ' → <b>' + esc(ownerOf(task)) + '</b> <span class="tst ' + esc(task.status) + '">' + esc(st[task.status] || task.status) + '</span></div><div class="pjx">' + esc(task.text) + '</div>' : '<div class="pjx">' + pjText(m.text) + '</div>') + '</div></div>';
 }
 function pjSkel() {
   return '<div id="pjMiss"></div><div class="pjh" id="pjHead"></div><div class="pjcards" id="pjCards"></div><div class="pjbody"><section class="pjchat" aria-labelledby="pjCh"><h3 class="pjst" id="pjCh">' + esc(L('Conversation de la salle', 'Room chat')) + '</h3><div id="pjFeed" role="log" aria-live="polite"></div>'
-    + '<div class="pjcomp"><div class="pjrep" id="pjRep" hidden></div><form id="pjForm"><textarea id="pjText" rows="1" maxlength="8000" enterkeyhint="send" aria-label="' + esc(L('Message à la salle', 'Message to the room')) + '" placeholder="' + esc(L('Écrivez à toute la salle… @Nom pour un agent', 'Write to the whole room… @Name for one agent')) + '"></textarea><button class="btn pri" type="submit">' + esc(L('Envoyer', 'Send')) + '</button></form><div class="pjchips" id="pjChips"></div><div class="pjn" id="pjNote" role="status"></div></div></section>'
+    + '<div class="pjcomp"><div class="pjrep" id="pjRep" hidden></div><form id="pjForm"><button class="pjclip" type="button" id="pjClip" title="' + esc(L('Joindre un fichier ou une image (ou glissez-le ici, ou collez une image)', 'Attach a file or a picture (or drop it here, or paste a picture)')) + '" aria-label="' + esc(L('Joindre un fichier', 'Attach a file')) + '">📎</button><input type="file" id="pjFile" multiple hidden><textarea id="pjText" rows="1" maxlength="8000" enterkeyhint="send" aria-label="' + esc(L('Message à la salle', 'Message to the room')) + '" placeholder="' + esc(L('Écrivez à toute la salle… @Nom pour un agent', 'Write to the whole room… @Name for one agent')) + '"></textarea><button class="btn pri" type="submit">' + esc(L('Envoyer', 'Send')) + '</button></form><div class="pjchips" id="pjChips"></div><div class="pjn" id="pjNote" role="status"></div></div></section>'
     + '<section class="pjside"><div class="pjtabs" role="tablist" id="pjTabs"></div><div id="pjSide"></div><div id="pjAdd"></div></section></div>';
 }
 const pjNote = (t, ok) => { const n = $('#pjNote'); if (!n) return; n.textContent = t || ''; n.classList.toggle('ok', !!ok); clearTimeout(pjNote.t); if (t) pjNote.t = setTimeout(() => { n.textContent = ''; }, 6000); };
@@ -3417,7 +3420,24 @@ function pjWire() {
     if (ac && !e.isComposing) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); ac.i = (ac.i + (e.key === 'ArrowDown' ? 1 : -1) + ac.opts.length) % ac.opts.length; pjAcPaint(); return; } if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); pjAcPick(ta, ac.i); return; } if (e.key === 'Escape') { e.preventDefault(); pjAcHide(); return; } }
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } };
   ta.onclick = () => pjAc(ta); ta.onblur = () => setTimeout(pjAcHide, 150);
-  f.onsubmit = async (e) => { e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; try { await pjSend(ta); } finally { b.disabled = false; } };
+  const fi = $('#pjFile'), comp = $('.pjcomp'); $('#pjClip').onclick = () => fi.click(); fi.onchange = () => { pjUpload([...fi.files], ta); fi.value = ''; };
+  ta.onpaste = (e) => { const fs = [...(e.clipboardData && e.clipboardData.files || [])]; if (fs.length) { e.preventDefault(); pjUpload(fs, ta); } };   /* a pasted screenshot */
+  comp.ondragover = (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); comp.classList.add('drop'); } }; comp.ondragleave = () => comp.classList.remove('drop');
+  comp.ondrop = (e) => { comp.classList.remove('drop'); const fs = [...(e.dataTransfer && e.dataTransfer.files || [])]; if (fs.length) { e.preventDefault(); pjUpload(fs, ta); } };
+  f.onsubmit = async (e) => { e.preventDefault(); const b = f.querySelector('button[type=submit]'); b.disabled = true; try { await pjSend(ta); } finally { b.disabled = false; } };
+}
+async function pjUpload(files, ta) {   /* 📎: each file is written in the project's .tolai/uploads (team-api.js upload) and its path goes in the message, for the agents to read */
+  const room = PJ.room; if (!room || !files.length) return; const put = [];
+  for (const f of files.slice(0, 10)) {
+    if (f.size > 20 * 1024 * 1024) { pjNote(L('{f} : trop gros (20 Mo au plus).', '{f}: too big (20 MB at most).').replace('{f}', f.name || 'file')); continue; }
+    pjNote(L('Envoi de {f}…', 'Uploading {f}…').replace('{f}', f.name || L('l’image', 'the picture')));
+    const data = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => ok(''); r.readAsDataURL(f); });
+    const name = f.name && f.name !== 'image.png' ? f.name : 'image-' + Date.now() + '.' + ((f.type.split('/')[1] || 'png').replace(/[^a-z0-9]/g, '') || 'png');
+    const r = await teamApiCall('upload', { room, name, data }); if (r && r.ok) put.push(r.path); else pjNote(r && r.error === 'big' ? L('{f} : trop gros (20 Mo au plus).', '{f}: too big (20 MB at most).').replace('{f}', name) : teamErr(r));
+  }
+  if (!put.length || PJ.room !== room) return; const v = ta.value, add = put.map((p) => '📎 ' + p).join('\n');
+  ta.value = v + (v && !/\n$/.test(v) ? '\n' : '') + add + '\n'; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px';
+  pjNote(put.length === 1 ? L('Fichier joint : écrivez à qui le lire, puis Entrée.', 'File attached: say who should read it, then Enter.') : L('{n} fichiers joints : écrivez à qui les lire, puis Entrée.', '{n} files attached: say who should read them, then Enter.').replace('{n}', put.length));
 }
 // @ in the room's chat: the agents of the room to pick from (↑ ↓, Enter or Tab, a click), as the chips under it insert them
 function pjAc(ta) {

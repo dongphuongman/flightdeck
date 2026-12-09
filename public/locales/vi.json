@@ -599,5 +599,12 @@
  "Starting…": "Đang khởi động…",
  "Waiting for a first message": "Đang chờ tin nhắn đầu tiên",
  "every agent in the room": "mọi agent trong phòng",
- "Agents in the room": "Các agent trong phòng"
+ "Agents in the room": "Các agent trong phòng",
+ "{f}: too big (20 MB at most).": "{f}: quá lớn (tối đa 20 MB).",
+ "{n} files attached: say who should read them, then Enter.": "Đã đính kèm {n} tệp: ghi rõ agent nào đọc, rồi nhấn Enter.",
+ "Attach a file": "Đính kèm tệp",
+ "Attach a file or a picture (or drop it here, or paste a picture)": "Đính kèm tệp hoặc ảnh (hoặc kéo thả vào đây, hoặc dán ảnh)",
+ "File attached: say who should read it, then Enter.": "Đã đính kèm tệp: ghi rõ agent nào đọc, rồi nhấn Enter.",
+ "the picture": "ảnh",
+ "Uploading {f}…": "Đang tải {f} lên…"
 }

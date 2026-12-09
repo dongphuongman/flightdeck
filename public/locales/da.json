@@ -598,5 +598,12 @@
  "Starting…": "Starter…",
  "Waiting for a first message": "Venter på en første besked",
  "every agent in the room": "alle agenter i rummet",
- "Agents in the room": "Agenterne i rummet"
+ "Agents in the room": "Agenterne i rummet",
+ "{f}: too big (20 MB at most).": "{f}: for stor (højst 20 MB).",
+ "{n} files attached: say who should read them, then Enter.": "{n} filer vedhæftet: skriv hvem der skal læse dem, og tryk Enter.",
+ "Attach a file": "Vedhæft en fil",
+ "Attach a file or a picture (or drop it here, or paste a picture)": "Vedhæft en fil eller et billede (eller slip den her, eller indsæt et billede)",
+ "File attached: say who should read it, then Enter.": "Fil vedhæftet: skriv hvem der skal læse den, og tryk Enter.",
+ "the picture": "billedet",
+ "Uploading {f}…": "Uploader {f}…"
 }

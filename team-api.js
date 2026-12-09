@@ -151,4 +151,17 @@ function where(proj, id) {   // { room } for a session the call lists, or { erro
   const r = roomFor(real(s.cwd) || s.cwd); return r ? { room: r } : { error: 'room' };
 }
 
-module.exports = { on, agents, where, use, useSessions, rooms, roomList, room, send, start, stop, task, handoff, diff, brief, known, startFolders };
+function upload(b) {   // a file the person gives the room (📎, a drop, a pasted picture): written in the room's .tolai/uploads (ignored by git), its path put in the message so that an agent reads it
+  const R = typeof b.room === 'string' ? b.room : ''; if (!R || !path.isAbsolute(R) || !known().has(R)) return { error: 'room' };
+  const data = typeof b.data === 'string' ? Buffer.from(b.data, 'base64') : null; if (!data || !data.length) return { error: 'empty' }; if (data.length > MAX_UPLOAD) return { error: 'big' };
+  const base = path.basename(String(b.name || '')).normalize('NFC').replace(/[^\p{L}\p{N}._\- ]+/gu, '_').replace(/^[.\s]+/, '').slice(-80) || 'file';
+  const top = path.join(R, '.tolai'), dir = path.join(top, 'uploads');
+  for (const d of [top, dir]) { let st = null; try { st = fs.lstatSync(d); } catch {} if (st && !st.isDirectory()) return { error: 'cwd' }; if (!st) fs.mkdirSync(d); }   /* a link there is refused: the file goes in the room's own folder */
+  const gi = path.join(top, '.gitignore'); if (!fs.existsSync(gi)) fs.writeFileSync(gi, '*\n');
+  const t = new Date(), p2 = (n) => String(n).padStart(2, '0'), stamp = t.getFullYear() + p2(t.getMonth() + 1) + p2(t.getDate()) + '-' + p2(t.getHours()) + p2(t.getMinutes()) + p2(t.getSeconds());
+  let file = path.join(dir, stamp + '-' + base); for (let i = 2; fs.existsSync(file); i++) file = path.join(dir, stamp + '-' + i + '-' + base);
+  fs.writeFileSync(file, data, { flag: 'wx' }); return { ok: true, path: file, size: data.length };
+}
+const MAX_UPLOAD = 20 * 1024 * 1024;
+
+module.exports = { upload, on, agents, where, use, useSessions, rooms, roomList, room, send, start, stop, task, handoff, diff, brief, known, startFolders };
