@@ -583,5 +583,12 @@
  "Tools, videos, artifacts and putting the settings back.": "ツール、動画、Artifacts、設定のリセット。",
  "Voice & sound": "音声とサウンド",
  "When and how Tolai tells you something happened.": "Tolai が何かが起きたことをいつ、どのように知らせるか。",
- "Who is on screen, by which name, and how the page is laid out.": "画面に誰がどの名前で表示されるか、そしてページのレイアウト。"
+ "Who is on screen, by which name, and how the page is laid out.": "画面に誰がどの名前で表示されるか、そしてページのレイアウト。",
+ "Back with the others": "ほかのエージェントと一緒に戻しました",
+ "Click again to stop it": "もう一度クリックで停止",
+ "Not done": "未完了に戻す",
+ "Not possible right now: this agent is working.": "今はできません。このエージェントは作業中です。",
+ "Put away as done": "完了として片付けました",
+ "Put this agent away as done: it comes back if it moves again": "このエージェントを完了として片付けます。また動き出すと戻ってきます",
+ "Put this agent back with the others": "このエージェントをほかと一緒に戻す"
 }

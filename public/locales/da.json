@@ -582,5 +582,12 @@
  "Tools, videos, artifacts and putting the settings back.": "Værktøjer, videoer, artifacts og nulstilling af indstillingerne.",
  "Voice & sound": "Stemme og lyd",
  "When and how Tolai tells you something happened.": "Hvornår og hvordan Tolai fortæller dig, at noget er sket.",
- "Who is on screen, by which name, and how the page is laid out.": "Hvem der er på skærmen, under hvilket navn, og sidens layout."
+ "Who is on screen, by which name, and how the page is laid out.": "Hvem der er på skærmen, under hvilket navn, og sidens layout.",
+ "Back with the others": "Tilbage hos de andre",
+ "Click again to stop it": "Klik igen for at stoppe den",
+ "Not done": "Ikke færdig",
+ "Not possible right now: this agent is working.": "Ikke muligt lige nu: agenten arbejder.",
+ "Put away as done": "Lagt væk som færdig",
+ "Put this agent away as done: it comes back if it moves again": "Læg agenten væk som færdig: den kommer tilbage, hvis den rører sig igen",
+ "Put this agent back with the others": "Sæt agenten tilbage hos de andre"
 }

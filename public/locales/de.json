@@ -583,5 +583,12 @@
  "Tools, videos, artifacts and putting the settings back.": "Werkzeuge, Videos, Artifacts und das Zurücksetzen der Einstellungen.",
  "Voice & sound": "Stimme und Ton",
  "When and how Tolai tells you something happened.": "Wann und wie Tolai dir sagt, dass etwas passiert ist.",
- "Who is on screen, by which name, and how the page is laid out.": "Wer auf dem Bildschirm ist, unter welchem Namen, und das Layout der Seite."
+ "Who is on screen, by which name, and how the page is laid out.": "Wer auf dem Bildschirm ist, unter welchem Namen, und das Layout der Seite.",
+ "Back with the others": "Wieder bei den anderen",
+ "Click again to stop it": "Zum Stoppen erneut klicken",
+ "Not done": "Nicht erledigt",
+ "Not possible right now: this agent is working.": "Gerade nicht möglich: dieser Agent arbeitet.",
+ "Put away as done": "Als erledigt weggelegt",
+ "Put this agent away as done: it comes back if it moves again": "Diesen Agenten als erledigt weglegen: er kommt zurück, sobald er sich wieder regt",
+ "Put this agent back with the others": "Diesen Agenten wieder zu den anderen stellen"
 }
