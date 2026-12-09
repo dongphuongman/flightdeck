@@ -222,7 +222,7 @@ function draw() {
   $('#bDiff').textContent = '± ' + L('Changements', 'Changes'); $('#bTasks').textContent = '☑ ' + L('Tâches', 'Tasks');
   $('#bDiff').classList.toggle('pri', C.side === 'diff'); $('#bTasks').classList.toggle('pri', C.side === 'tasks');
   $('#send').textContent = L('Envoyer', 'Send'); $('#toCall').textContent = '← ' + L('L\'appel', 'The call');
-  $('#bHand').textContent = '⇄ ' + L('Passer à…', 'Hand off…'); $('#bHand').style.display = s ? '' : 'none';
+  $('#bHand').textContent = '⇄ ' + L('Passer à…', 'Hand off…'); $('#bHand').style.display = s ? '' : 'none'; if (!s) $('#hand').classList.remove('on');
   $('#bStop').textContent = '■ ' + L('Arrêter', 'Stop'); $('#bStop').style.display = s && s.agent && s.agent.worker ? '' : 'none';
   if (!TOKEN) { $('#title').textContent = 'Chat'; $('#stream').innerHTML = `<p class="empty">${esc(L('L\'équipe est éteinte. Lancez Tolai avec --team (ou TOLAI_TEAM=on), puis rouvrez cette page.', 'The team is off. Start Tolai with --team (or TOLAI_TEAM=on), then open this page again.'))}</p>`; $('#comp').style.display = 'none'; return; }
   if (!C.room) { $('#title').textContent = 'Chat'; $('#stream').innerHTML = `<p class="empty">${esc(EMBED ? WAIT ? '…' : L('Le dossier de cette session n\'est pas connu de l\'équipe.', 'The team does not know this session\'s folder.') : L('Choisissez un dossier à gauche.', 'Pick a folder on the left.'))}</p>`; if (EMBED) { $('#comp').style.display = 'none'; $('#pbody').innerHTML = $('#stream').innerHTML; } return; }
@@ -389,7 +389,7 @@ async function startForm() {
 
 // ---- hand off, stop
 $('#bHand').onclick = () => {
-  const h = $('#hand'), s = current(); if (h.classList.toggle('on')) {
+  const h = $('#hand'), s = current(); if (!s) { h.classList.remove('on'); return; } if (h.classList.toggle('on')) {
     h.innerHTML = `<b>${esc(L('Passer ce fil à un autre agent', 'Hand this thread to another agent'))}</b><span class="dim sm">${esc(L('Il démarre dans ce dossier avec ce que le fil a demandé et dit.', 'It starts in this folder with what the thread asked and said.'))}</span>`
       + `<select id="hTool">${[['codex', 'Codex'], ['agy', 'Antigravity'], ['claude', 'Claude']].filter(([k]) => TOOLTAG[k] !== s.tool).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>`
       + `<select id="hMode"><option value="edit">${esc(L('Peut modifier les fichiers', 'May edit files'))}</option><option value="read">${esc(L('Lecture seule (relecture)', 'Read only (review)'))}</option><option value="full">⚠ ${esc(L('Accès complet : toute commande, apps, navigateur', 'Full access: any command, apps, browser'))}</option></select>`
