@@ -582,5 +582,11 @@
  "Your pictures are in this folder:": "내 이미지는 이 폴더에 있습니다:",
  "your turn": "내 차례",
  "Zen mode: alerts, no voices": "젠 모드: 알림음만, 목소리 없음",
- "Zen: alerts only, no voices (M key)": "젠: 알림음만, 목소리 없음 (M 키)"
+ "Zen: alerts only, no voices (M key)": "젠: 알림음만, 목소리 없음 (M 키)",
+ "Agents stopped: {n}.": "중지된 에이전트: {n}.",
+ "Projects removed from the list": "목록에서 뺀 프로젝트",
+ "Remove this project from the list": "이 프로젝트를 목록에서 빼기",
+ "Remove {p} from the list? Its session files stay; its background agents stop. It comes back as soon as one of its sessions moves, or from ⚙ Settings.": "{p}을(를) 목록에서 뺄까요? 세션 파일은 그대로 두고, 백그라운드 에이전트는 중지됩니다. 세션 중 하나가 움직이면 바로, 또는 ⚙ 설정에서 다시 나타납니다.",
+ "Show again": "다시 표시",
+ "{p} removed from the list.": "{p}을(를) 목록에서 뺐습니다."
 }

@@ -582,5 +582,11 @@
  "Your pictures are in this folder:": "Ảnh của bạn nằm trong thư mục này:",
  "your turn": "đến lượt bạn",
  "Zen mode: alerts, no voices": "Chế độ zen: chỉ cảnh báo, không có giọng nói",
- "Zen: alerts only, no voices (M key)": "Zen: chỉ cảnh báo, không có giọng nói (phím M)"
+ "Zen: alerts only, no voices (M key)": "Zen: chỉ cảnh báo, không có giọng nói (phím M)",
+ "Agents stopped: {n}.": "Đã dừng {n} agent.",
+ "Projects removed from the list": "Dự án đã bỏ khỏi danh sách",
+ "Remove this project from the list": "Bỏ dự án này khỏi danh sách",
+ "Remove {p} from the list? Its session files stay; its background agents stop. It comes back as soon as one of its sessions moves, or from ⚙ Settings.": "Bỏ {p} khỏi danh sách? Các tệp phiên vẫn giữ nguyên; các agent chạy nền của nó sẽ dừng. Dự án hiện lại ngay khi một phiên của nó có hoạt động, hoặc từ ⚙ Cài đặt.",
+ "Show again": "Hiện lại",
+ "{p} removed from the list.": "Đã bỏ {p} khỏi danh sách."
 }

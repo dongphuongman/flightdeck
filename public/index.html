@@ -396,7 +396,7 @@
   #side .snav, #side .srow { display:flex; align-items:center; gap:8px; width:100%; padding:6px 8px; border-radius:7px; text-align:left; min-width:0 } #side .snav:hover, #side .srow:hover { background:var(--panel2) } #side .snav.on, #side .srow.on { background:var(--panel2); box-shadow:inset 2px 0 0 var(--accent) }
   #side .snav span:not(.si) { flex:1 } #side .snav em { font-style:normal; font-size:11px; padding:0 7px; border-radius:99px; background:var(--panel2); color:var(--dim) } #side .snav em:empty { display:none } #nNeed:not(:empty) { background:#c0392b; color:#fff } #nLive.live { background:#c0392b; color:#fff }
   #side h5 { margin:10px 8px 4px; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim) }
-  #sideList { flex:1; overflow-y:auto; min-height:0; scrollbar-width:thin } #sideList .sproj { margin:8px 8px 2px; font-size:11.5px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis } #sideList .none { padding:6px 8px; color:var(--dim); font-size:12px }
+  #sideList { flex:1; overflow-y:auto; min-height:0; scrollbar-width:thin } #sideList .sproj { margin:8px 8px 2px; font-size:11.5px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:4px } #sideList .sproj .pn { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis } #sideList .sproj .px { border:0; background:none; color:var(--dim); cursor:pointer; padding:0 4px; font:inherit; opacity:0; border-radius:4px } #sideList .sproj:hover .px, #sideList .sproj .px:focus-visible { opacity:1 } #sideList .sproj .px:hover { color:var(--fg, #fff); background:rgba(127,127,127,.18) } #sideList .pask { margin:2px 8px 6px; padding:8px; border-radius:8px; background:rgba(127,127,127,.12); font-size:12px } #sideList .pask p { margin:0 0 6px } #sideList .pask button { font:inherit; font-size:12px; border:0; border-radius:6px; padding:3px 10px; cursor:pointer; margin-right:6px } #sideList .pask .yes { background:#d9534f; color:#fff } #sideList .pask .no { background:rgba(127,127,127,.25); color:inherit } #hidProj { padding:4px 0 } #hidProj .hp { display:flex; align-items:center; gap:8px; padding:3px 0; font-size:12.5px } #hidProj .hp span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap } #hidProj .hp button { font:inherit; font-size:12px; border:0; border-radius:6px; padding:2px 8px; cursor:pointer; background:rgba(127,127,127,.2); color:inherit } #sideList .none { padding:6px 8px; color:var(--dim); font-size:12px }
   #side .srow { padding:4px 8px 4px 14px; font-size:12.5px } #side .srow .t { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap } #side .srow .tl { flex:none; font-size:10.5px; color:var(--dim) }
   #side .dot { flex:none; width:8px; height:8px; border-radius:50%; background:#666 } #side .dot.working, #side .dot.waiting { background:#4caf50 } #side .dot.blocked { background:#ff5252 } #side .dot.turn { background:#ffb300 } #side .dot.idle { background:#555 }
   #side .sfoot { display:flex; align-items:center; gap:8px; padding:8px 4px; border-top:1px solid var(--line); margin-top:4px; color:var(--dim); font-size:11.5px }
@@ -508,6 +508,7 @@
   <button class="mi" data-t="epi"><span data-fr="Réactions et blagues" data-en="Reactions & jokes">Réactions et blagues</span><i class="sw"></i></button>
   <button class="mi" data-t="files"><span data-fr="Fichiers créés pour vous, à la fin d’un tour" data-en="Files made for you, when a turn ends">Fichiers créés pour vous, à la fin d’un tour</span><i class="sw"></i></button>
   <button class="mi" data-t="artNet"><span data-fr="Artifacts : charger leurs bibliothèques (depuis Internet)" data-en="Artifacts: load their libraries (from the internet)">Artifacts : charger leurs bibliothèques (depuis Internet)</span><i class="sw"></i></button>
+  <div class="box" id="hidProj" style="display:none"></div>
   <button class="mi" data-t="allSessions"><span data-fr="Afficher toutes les sessions de cet ordinateur" data-en="Show every session on this computer">Afficher toutes les sessions de cet ordinateur</span><i class="sw"></i></button>
   <button class="mi" data-t="visits"><span data-fr="Un visiteur quand une autre session vous attend" data-en="A visitor when another session needs you">Un visiteur quand une autre session vous attend</span><i class="sw"></i></button>
   <button class="mi" data-t="askCard"><span data-fr="Une carte avec ce que la session vous demande" data-en="A card with what the session asks you">Une carte avec ce que la session vous demande</span><i class="sw"></i></button>
@@ -3480,6 +3481,21 @@ function fullScreen(on) {
   if (on) toast(L('Plein écran : Échap pour sortir', 'Full screen: Esc to leave'));
 }
 S.sideNeed = false;
+const projOf = (r) => niceProj(TOOL[r.proj] && r.dir ? r.dir : r.proj) || niceProj(r.proj);   /* the folder a session is listed under: a Codex or Antigravity session goes under the folder it was started in */
+const hidProj = () => (prefs.hideProj && typeof prefs.hideProj === 'object' && !Array.isArray(prefs.hideProj) ? prefs.hideProj : {});   // projects taken off the list: { name: when }; a session that moves after that brings its project back
+const rowShown = (r) => !(hidProj()[projOf(r)] >= (r.mtime || 0));
+async function hideProject(g) {   // ✕ on a project of the list: its background agents stop, then it leaves the list (prefs.hideProj), session files untouched
+  S.hideAsk = ''; const keys = new Set((S.rows || []).filter((r) => projOf(r) === g).map(sessKey));
+  const work = (S.tWork || []).filter((a) => keys.has(a.proj + '/' + a.id)); let stopped = 0; for (const a of work) { const r = await teamApiCall('stop', { pid: a.pid }); if (r && r.ok) stopped++; }
+  prefs.hideProj = { ...hidProj(), [g]: Date.now() }; savePrefs(); S.rows = (S.rows || []).filter(rowShown);
+  if (S.cur && keys.has(sessKey(S.cur))) { const nx = S.rows.find((r) => !r.done) || S.rows[0]; if (nx) goSession(nx.proj, nx.id, true); }
+  paintSide.html = ''; paintSide(); paintTabs(); paintAttn(); paintHid();
+  toast(L('{p} retiré de la liste.', '{p} removed from the list.').replace('{p}', g) + (stopped ? ' ' + L('Agents arrêtés : {n}.', 'Agents stopped: {n}.').replace('{n}', stopped) : ''));
+}
+function paintHid() {   // ⚙ Settings → Display: the projects taken off the list, each with Show again
+  const el = $('#hidProj'); if (!el) return; const h = Object.keys(hidProj()).sort(); el.style.display = h.length ? '' : 'none';
+  el.innerHTML = h.length ? `<div class="lbl">${esc(L('Projets retirés de la liste', 'Projects removed from the list'))}</div>` + h.map((g) => `<div class="hp"><span title="${esc(g)}">📁 ${esc(g)}</span><button type="button" data-unhide="${esc(g)}">${esc(L('Afficher', 'Show again'))}</button></div>`).join('') : '';
+}
 function needRows() { return (S.rows || []).filter((r) => (r.state === 'blocked' || r.state === 'turn') && !r.done); }
 function paintSide() {
   const list = $('#sideList'); if (!list) return; const live = S.live && !S.demo, q = ($('#sideQ').value || '').trim().toLowerCase(), cur = S.cur, ck = cur ? sessKey(cur) : '', view = prefs.view === 'board' ? 'board' : 'call';
@@ -3490,8 +3506,9 @@ function paintSide() {
   if (!live) html = `<div class="none">${esc(S.demo ? L('La démo n’a qu’une session.', 'The demo has one session.') : L('Relecture : la liste des sessions est en direct.', 'Replay: the sessions list is live.'))}</div>`;
   else {
     const rows = (S.sideNeed ? need : S.rows || []).filter((r) => !q || (tabName(r) + ' ' + niceProj(r.proj) + ' ' + (TOOL[r.proj] || '')).toLowerCase().includes(q));
-    const groups = new Map(); for (const r of rows) { const g = niceProj(TOOL[r.proj] && r.dir ? r.dir : r.proj) || niceProj(r.proj); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); }   /* a Codex or Antigravity session goes under the folder it was started in */
-    html = [...groups].map(([g, rs]) => `<div class="sproj" title="${esc(g)}">📁 ${esc(g)}</div>` + rs.map((r) => { const k = sessKey(r), st = BSTATE[r.state];
+    const groups = new Map(); for (const r of rows) { const g = projOf(r); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); }
+    html = [...groups].map(([g, rs]) => `<div class="sproj" title="${esc(g)}"><span class="pn">📁 ${esc(g)}</span>${S.sideNeed ? '' : `<button class="px" type="button" data-hide="${esc(g)}" title="${esc(L('Retirer ce projet de la liste', 'Remove this project from the list'))}" aria-label="${esc(L('Retirer ce projet de la liste', 'Remove this project from the list'))}">✕</button>`}</div>`
+      + (S.hideAsk === g ? `<div class="pask"><p>${esc(L('Retirer {p} de la liste ? Ses fichiers de session restent ; ses agents en arrière-plan s’arrêtent. Il revient dès qu’une de ses sessions bouge, ou par ⚙ Réglages.', 'Remove {p} from the list? Its session files stay; its background agents stop. It comes back as soon as one of its sessions moves, or from ⚙ Settings.').replace('{p}', g))}</p><button class="yes" type="button" data-hideok="${esc(g)}">${esc(L('Retirer', 'Remove'))}</button><button class="no" type="button" data-hideno="1">${esc(L('Annuler', 'Cancel'))}</button></div>` : '') + rs.map((r) => { const k = sessKey(r), st = BSTATE[r.state];
       return `<button class="srow${k === ck ? ' on' : ''}" type="button" data-k="${esc(k)}" title="${esc(sideName(r) + (st ? ' · ' + L(st[2], st[1]) : ''))}"><i class="dot ${esc(r.state || '')}"></i><span class="t">${esc(sideName(r))}</span><span class="tl">${esc(TOOL[r.proj] || 'Claude')}</span></button>`; }).join('') + (window.TEAM_TOKEN && !S.sideNeed ? `<button class="srow snew" type="button" data-new="${esc(sessKey(rs[0]))}">＋ ${esc(L('Nouvel agent', 'New agent'))}</button>` : '')).join('')
       || `<div class="none">${esc(S.sideNeed ? L('Personne ne vous attend.', 'Nobody needs you.') : L('Aucune session.', 'No session.'))}</div>`;
   }
@@ -3502,9 +3519,13 @@ function paintSide() {
 function shellText() {
   [['#bMute', L('Voix', 'Voice'), L('Son (touche M)', 'Sound (M key)')], ['#bPlay', S.playing === false ? L('Lecture', 'Play') : L('Pause', 'Pause'), L('Pause / Lecture (espace)', 'Pause / Play (space)')], ['#bLog', L('Transcription', 'Transcript'), L('Transcription', 'Transcript')], ['#bReact', L('Réactions', 'Reactions'), L('Barre de réactions', 'Reactions bar')], ['#bRecap', L('Récap', 'Recap'), L('Récapitulatif', 'Recap')], ['#bTeam', L('Équipe', 'Team'), L('Équipe', 'Team')], ['#bFull', L('Plein écran', 'Full screen'), L('Plein écran (Échap pour sortir)', 'Full screen (Esc to leave)')], ['#bSide', '', L('Sessions', 'Sessions')], ['#sideX', '', L('Masquer la barre latérale', 'Hide the sidebar')], ['#sideMenu', '', L('Réglages', 'Settings')], ['#bInsp', '', L('Détails', 'Details')]].forEach(([id, l, t]) => { const b = $(id); if (!b) return; if (l) b.dataset.l = l; b.title = t; b.setAttribute('aria-label', t); });
   $('#sideQ').placeholder = L('Rechercher une session…', 'Search sessions…'); $('#sideQ').setAttribute('aria-label', L('Rechercher une session', 'Search sessions')); $('#ctl').setAttribute('aria-label', L('Commandes de l’appel', 'Call controls'));
-  $('#side').setAttribute('aria-label', L('Sessions', 'Sessions')); paintSide.html = ''; paintSide(); prefsLabels(); paintInsp();
+  $('#side').setAttribute('aria-label', L('Sessions', 'Sessions')); paintSide.html = ''; paintSide(); prefsLabels(); paintInsp(); paintHid();
 }
+$('#hidProj').onclick = (e) => { const b = e.target.closest('[data-unhide]'); if (!b) return; const h = { ...hidProj() }; delete h[b.dataset.unhide]; prefs.hideProj = h; savePrefs(); paintHid(); sessPoll(); };
 $('#side').onclick = (e) => {
+  const hx = e.target.closest('[data-hide]'); if (hx) { S.hideAsk = S.hideAsk === hx.dataset.hide ? '' : hx.dataset.hide; paintSide.html = ''; paintSide(); return; }
+  if (e.target.closest('[data-hideno]')) { S.hideAsk = ''; paintSide.html = ''; paintSide(); return; }
+  const hk = e.target.closest('[data-hideok]'); if (hk) { hideProject(hk.dataset.hideok); return; }
   const nw = e.target.closest('.snew'); if (nw) { newAgent(nw.dataset.new); return; }
   const r = e.target.closest('.srow'); if (r) { const [p, i] = r.dataset.k.split('/'); S.sideNeed = false; if (prefs.view === 'board') setView('call'); goSession(p, i, true); if (!document.body.classList.contains('side-on')) document.body.classList.remove('side-ov'); paintSide(); return; }
   const n = e.target.closest('.snav'); if (n) { if (n.dataset.n === 'need') { S.sideNeed = !S.sideNeed; paintSide(); return; } S.sideNeed = false; setView(n.dataset.n === 'board' ? 'board' : prefs.view === 'board' ? 'call' : prefs.view); paintSide(); return; }
@@ -3520,7 +3541,7 @@ addEventListener('resize', sideFit); sideFit(); setTimeout(() => $('#bReact').cl
 // ---- Phase B: the session tabs Chat, Changes, Tasks and the composer (public/chat.html embedded), a worker's name in the sidebar, a new agent, hand off. All only with the team on (TEAM_TOKEN).
 S.tAg = new Map();
 const sideName = (r) => S.tAg.get(sessKey(r)) || (/^You are "([^"\n]{1,40})", an? /.exec(r.title || '') || [])[1] || tabName(r);   /* a worker no longer in the roster: the name its first prompt gave it (team-worker.js) */   // a team worker is shown by its name in the room ("Reviewer"), not by the prompt it was started with
-async function teamNames() { try { const r = await (await fetch('/api/team/agents')).json(); const m = new Map(); for (const a of r.agents || []) if (a.proj && a.id && a.name) m.set(a.proj + '/' + a.id, a.name); const was = [...S.tAg].join(); S.tAg = m; if ([...m].join() !== was) { paintSide.html = ''; paintSide(); } } catch {} }
+async function teamNames() { try { const r = await (await fetch('/api/team/agents')).json(); const m = new Map(); S.tWork = (r.agents || []).filter((a) => a.worker && a.pid && a.proj && a.id); for (const a of r.agents || []) if (a.proj && a.id && a.name) m.set(a.proj + '/' + a.id, a.name); const was = [...S.tAg].join(); S.tAg = m; if ([...m].join() !== was) { paintSide.html = ''; paintSide(); } } catch {} }
 const SESS_PANES = ['chat', 'diff', 'tasks'];
 function sessFrame() {   // the embedded chat follows the session on screen and the tab: chat, changes, tasks, or only the composer under Call and Tree
   const cur = S.cur, on = !!(window.TEAM_TOKEN && cur && cur.proj && cur.id && S.live && !S.demo && prefs.view !== 'board');
@@ -3586,7 +3607,7 @@ $('#bHand').onclick = handOff;
 document.addEventListener('change', (e) => { const sel = e.target; if (!sel.matches || !sel.matches('#tfMode, #teamMode')) return; let w = sel.parentElement.nextElementSibling; if (!w || !w.classList.contains('fullw')) { w = document.createElement('div'); w.className = 'fullw'; sel.parentElement.after(w); } w.textContent = sel.value === 'full' ? '⚠ ' + L('Sans bac à sable ni demande d’autorisation : il peut tout faire sur cet ordinateur, comme vous. À choisir pour une tâche qui en a besoin (ouvrir une app, un navigateur).', 'No sandbox and no permission asked: it can do anything on this computer, as you can. Pick it for a task that needs it (opening an app, a browser).') : ''; });   // full access: said plainly where it is picked
 async function sessPoll() {
   if (!S.live || S.demo || document.hidden || sessPoll.busy) return; sessPoll.busy = true;
-  try { const t0 = Date.now(), rows = await (await fetch('/api/board')).json(); if (Array.isArray(rows) && S.live && !S.demo) { S.rows = rows; S.rowsAt = t0; knocks(); paintTabs(); paintAttn(); } if (window.TEAM_TOKEN) teamNames(); } catch {} finally { sessPoll.busy = false; }
+  try { const t0 = Date.now(), rows = await (await fetch('/api/board')).json(); if (Array.isArray(rows) && S.live && !S.demo) { S.rows = rows.filter(rowShown); S.rowsAt = t0; knocks(); paintTabs(); paintAttn(); } if (window.TEAM_TOKEN) teamNames(); } catch {} finally { sessPoll.busy = false; }
 }
 setInterval(sessPoll, 3000);
 async function setMode(m) {
@@ -3747,7 +3768,7 @@ const PREF_SECS = [
   ['general', () => L('Général', 'General'), ['#langSel', '#callTrMi', '#trHint', '#modeSeg']],
   ['sound', () => L('Son', 'Sound'), ['.mi[data-t=voice]', '.mi[data-t=zen]', '#voiceVolBox', '#vstyleBox', '#kokoroBox', '.mi[data-t=voiceYou]', '.mi[data-t=office]', '#officeBox', '.mi[data-t=music]', '#musicBox']],
   ['chars', () => L('Personnages', 'Characters'), ['#charPick', '.mi[data-t=customLaptop]', '#leadBox', '#projectLeadBox', '#subNamesBox', '.mi[data-t=ownNames]']],
-  ['display', () => L('Affichage', 'Display'), ['.mi[data-t=roster]', '.mi[data-t=focusLayout]', '.mi[data-t=reactions]', '.mi[data-t=banter]', '#chatSel', '.mi[data-t=vanish]', '.mi[data-t=epi]', '.mi[data-t=files]', '.mi[data-t=artNet]', '.mi[data-t=followTab]', '.mi[data-t=allSessions]']],
+  ['display', () => L('Affichage', 'Display'), ['.mi[data-t=roster]', '.mi[data-t=focusLayout]', '.mi[data-t=reactions]', '.mi[data-t=banter]', '#chatSel', '.mi[data-t=vanish]', '.mi[data-t=epi]', '.mi[data-t=files]', '.mi[data-t=artNet]', '.mi[data-t=followTab]', '.mi[data-t=allSessions]', '#hidProj']],
   ['alerts', () => L('Notifications', 'Notifications'), ['.mi[data-t=notify]', '.mi[data-t=visits]', '.mi[data-t=askCard]']],
   ['tools', () => L('Outils', 'Tools'), ['#mKeys', '#mRecap', '#mExport', '#mClip', '.mi[data-t=hideCode]', '#mBrowser', '#mReport']],
 ];

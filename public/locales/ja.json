@@ -582,5 +582,11 @@
  "Your pictures are in this folder:": "画像はこのフォルダーにあります:",
  "your turn": "あなたの番",
  "Zen mode: alerts, no voices": "Zenモード：通知音のみ、声なし",
- "Zen: alerts only, no voices (M key)": "Zen：通知音のみ、声なし（Mキー）"
+ "Zen: alerts only, no voices (M key)": "Zen：通知音のみ、声なし（Mキー）",
+ "Agents stopped: {n}.": "停止したエージェント: {n}。",
+ "Projects removed from the list": "一覧から外したプロジェクト",
+ "Remove this project from the list": "このプロジェクトを一覧から外す",
+ "Remove {p} from the list? Its session files stay; its background agents stop. It comes back as soon as one of its sessions moves, or from ⚙ Settings.": "{p} を一覧から外しますか？ セッションファイルは残り、バックグラウンドのエージェントは停止します。セッションのどれかが動くとすぐに、または ⚙ 設定から戻せます。",
+ "Show again": "再表示",
+ "{p} removed from the list.": "{p} を一覧から外しました。"
 }

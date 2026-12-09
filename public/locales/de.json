@@ -582,5 +582,11 @@
  "Your pictures are in this folder:": "Deine Bilder liegen in diesem Ordner:",
  "your turn": "du bist dran",
  "Zen mode: alerts, no voices": "Zen-Modus: Hinweistöne, keine Stimmen",
- "Zen: alerts only, no voices (M key)": "Zen: nur Hinweistöne, keine Stimmen (Taste M)"
+ "Zen: alerts only, no voices (M key)": "Zen: nur Hinweistöne, keine Stimmen (Taste M)",
+ "Agents stopped: {n}.": "Gestoppte Agenten: {n}.",
+ "Projects removed from the list": "Aus der Liste entfernte Projekte",
+ "Remove this project from the list": "Dieses Projekt aus der Liste entfernen",
+ "Remove {p} from the list? Its session files stay; its background agents stop. It comes back as soon as one of its sessions moves, or from ⚙ Settings.": "{p} aus der Liste entfernen? Die Sitzungsdateien bleiben; die Hintergrund-Agenten werden gestoppt. Es kommt zurück, sobald sich eine seiner Sitzungen bewegt, oder über ⚙ Einstellungen.",
+ "Show again": "Wieder anzeigen",
+ "{p} removed from the list.": "{p} aus der Liste entfernt."
 }

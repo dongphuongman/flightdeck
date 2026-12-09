@@ -582,5 +582,11 @@
  "Your pictures are in this folder:": "Tus imágenes están en esta carpeta:",
  "your turn": "tu turno",
  "Zen mode: alerts, no voices": "Modo zen: alertas, sin voces",
- "Zen: alerts only, no voices (M key)": "Zen: solo las alertas, sin voces (tecla M)"
+ "Zen: alerts only, no voices (M key)": "Zen: solo las alertas, sin voces (tecla M)",
+ "Agents stopped: {n}.": "Agentes detenidos: {n}.",
+ "Projects removed from the list": "Proyectos quitados de la lista",
+ "Remove this project from the list": "Quitar este proyecto de la lista",
+ "Remove {p} from the list? Its session files stay; its background agents stop. It comes back as soon as one of its sessions moves, or from ⚙ Settings.": "¿Quitar {p} de la lista? Sus archivos de sesión se quedan; sus agentes en segundo plano se detienen. Vuelve en cuanto una de sus sesiones se mueva, o desde ⚙ Ajustes.",
+ "Show again": "Mostrar de nuevo",
+ "{p} removed from the list.": "{p} quitado de la lista."
 }

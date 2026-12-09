@@ -582,5 +582,11 @@
  "Your pictures are in this folder:": "你的圖片在這個資料夾裡：",
  "your turn": "換你了",
  "Zen mode: alerts, no voices": "禪模式：提示音，無語音",
- "Zen: alerts only, no voices (M key)": "禪模式：只有提示音，沒有語音（M 鍵）"
+ "Zen: alerts only, no voices (M key)": "禪模式：只有提示音，沒有語音（M 鍵）",
+ "Agents stopped: {n}.": "已停止的代理：{n}。",
+ "Projects removed from the list": "已從列表中移除的專案",
+ "Remove this project from the list": "將此專案從列表中移除",
+ "Remove {p} from the list? Its session files stay; its background agents stop. It comes back as soon as one of its sessions moves, or from ⚙ Settings.": "將 {p} 從列表中移除？工作階段檔案保留；其背景代理將停止。一旦它的某個工作階段有動靜，或在 ⚙ 設定中，它就會回來。",
+ "Show again": "重新顯示",
+ "{p} removed from the list.": "已將 {p} 從列表中移除。"
 }

@@ -582,5 +582,11 @@
  "Your pictures are in this folder:": "你的图片在这个文件夹里：",
  "your turn": "轮到你了",
  "Zen mode: alerts, no voices": "禅模式：提示音，无语音",
- "Zen: alerts only, no voices (M key)": "禅模式：只有提示音，没有语音（M 键）"
+ "Zen: alerts only, no voices (M key)": "禅模式：只有提示音，没有语音（M 键）",
+ "Agents stopped: {n}.": "已停止的代理：{n}。",
+ "Projects removed from the list": "已从列表中移除的项目",
+ "Remove this project from the list": "将此项目从列表中移除",
+ "Remove {p} from the list? Its session files stay; its background agents stop. It comes back as soon as one of its sessions moves, or from ⚙ Settings.": "将 {p} 从列表中移除？会话文件保留；其后台代理将停止。一旦它的某个会话有动静，或在 ⚙ 设置中，它就会回来。",
+ "Show again": "重新显示",
+ "{p} removed from the list.": "已将 {p} 从列表中移除。"
 }

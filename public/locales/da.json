@@ -581,5 +581,11 @@
  "Your pictures are in this folder:": "Dine billeder ligger i denne mappe:",
  "your turn": "din tur",
  "Zen mode: alerts, no voices": "Zen-tilstand: advarsler, ingen stemmer",
- "Zen: alerts only, no voices (M key)": "Zen: kun advarsler, ingen stemmer (M-tasten)"
+ "Zen: alerts only, no voices (M key)": "Zen: kun advarsler, ingen stemmer (M-tasten)",
+ "Agents stopped: {n}.": "Agenter stoppet: {n}.",
+ "Projects removed from the list": "Projekter fjernet fra listen",
+ "Remove this project from the list": "Fjern dette projekt fra listen",
+ "Remove {p} from the list? Its session files stay; its background agents stop. It comes back as soon as one of its sessions moves, or from ⚙ Settings.": "Fjern {p} fra listen? Sessionsfilerne bliver; baggrundsagenterne stopper. Det kommer tilbage, så snart en af dets sessioner bevæger sig, eller fra ⚙ Indstillinger.",
+ "Show again": "Vis igen",
+ "{p} removed from the list.": "{p} fjernet fra listen."
 }
