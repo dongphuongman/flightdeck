@@ -1,3 +1,4 @@
+process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
 // test/accounts.test.js: Claude Code kept in several folders, one per account (alias claude-pro="CLAUDE_CONFIG_DIR=~/.claude-pro claude", issue #9). The app is started without that variable and reads them all:
 // ~/.claude, each ~/.claude-<name> that holds a projects folder, and the folders TOLAI_CLAUDE_DIRS names. Against a home folder made for the test, never the real one.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), { spawn, spawnSync } = require('child_process');

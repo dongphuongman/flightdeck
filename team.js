@@ -364,4 +364,22 @@ function teamOf(tool, sid) {   // { mates: [{ tool, sid, name, at }], msgs: [mes
   return { mates: [...out.values()], msgs };
 }
 
-module.exports = { main, serve, sendAsPerson, tasks, addTask, setTask, STATUS, MAX_TEXT, install, hooks, teamOf, messages, file, DIR, Member, TOOLS, MAX_HOP, roster, roomOf, freeName, takeNew, setCursor, getCursor, readMessages, show, writeJson, readJson, clean, alive, has, _readMessages: readMessages, _sessionOf: sessionOf };
+// Which sessions are Tolai's (server.js shows only these unless TOLAI_ALL_SESSIONS=1 or the "allSessions" setting): a set of "tool:sid" for every agent in the
+// rooms now (agents/*.json, read only: nothing is taken away here), every session that sent or got a message (messages.jsonl) and every owner of a task (tasks.jsonl).
+// A session a worker or a hand-off started is known by its first prompt (BRIEF_MARK, written by team-worker.js brief()), see server.js teamShown().
+const BRIEF_MARK = 'a member of the Tolai room where the coding agents';
+let memberMemo = { key: '', set: new Set() };
+function members() {
+  const st = (n) => { try { const s = fs.statSync(file(n)); return s.size + ':' + s.mtimeMs; } catch { return '-'; } };
+  let names = []; try { names = fs.readdirSync(file('agents')).filter((n) => /^\d+\.json$/.test(n)).sort(); } catch {}
+  const key = st('messages.jsonl') + '|' + st('tasks.jsonl') + '|' + names.map((n) => n + '@' + st(path.join('agents', n))).join(',');
+  if (memberMemo.key === key) return memberMemo.set;
+  const set = new Set(), add = (p) => { if (p && typeof p.sid === 'string' && p.sid && TOOLS[p.tool]) set.add(p.tool + ':' + p.sid); };
+  for (const n of names) { const j = readJson(path.join(file('agents'), n), null); if (j && alive(j.pid)) add(j); }
+  const known = new Map(), msgs = readMessages(0).list; for (const m of msgs) for (const p of [m.from, ...(m.to || [])]) if (p && p.sid && p.pid) known.set(p.tool + '@' + p.pid, p.sid);
+  for (const m of msgs) for (const p of [m.from, ...(Array.isArray(m.to) ? m.to : [])]) add(p && !p.sid && p.pid ? { ...p, sid: known.get(p.tool + '@' + p.pid) } : p);   /* a worker messaged before its first wake: the session it had later */
+  for (const t of allTasks()) add(t.owner && !t.owner.sid && t.owner.pid ? { ...t.owner, sid: known.get(t.owner.tool + '@' + t.owner.pid) } : t.owner);
+  memberMemo = { key, set }; return set;
+}
+
+module.exports = { members, BRIEF_MARK, main, serve, sendAsPerson, tasks, addTask, setTask, STATUS, MAX_TEXT, install, hooks, teamOf, messages, file, DIR, Member, TOOLS, MAX_HOP, roster, roomOf, freeName, takeNew, setCursor, getCursor, readMessages, show, writeJson, readJson, clean, alive, has, _readMessages: readMessages, _sessionOf: sessionOf };

@@ -1,3 +1,4 @@
+process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
 // test/boards.test.js: a Claude Whiteboard and a Claude Sheet on the shared screen, drawn again from the session's own writes; and the day report the plugin's whiteboard and timesheet skills read
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), { execFileSync } = require('child_process');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-boards-'));

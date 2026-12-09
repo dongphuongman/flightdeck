@@ -1,3 +1,4 @@
+process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
 // test/waiting.test.js: a session that waits on you, read from its transcript and from the status Claude Code keeps in <config>/sessions/<pid>.json. A Bash approval shows only there;
 // since when it has waited, apart from how long it worked before; a status file whose process has ended says nothing.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');

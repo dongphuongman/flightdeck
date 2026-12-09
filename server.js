@@ -337,6 +337,20 @@ const subFilesOf = (proj, id) => { const sx = sourceOf(proj), own = sx && sx.sub
 // The reviewers a session asked for a second opinion (`tolai ask`, noted in ask.js's links): each one a sub-agent of its lead. A Claude Code reviewer, or one ask.js wrote the transcript of, is
 // read as any sub-agent; one of another tool is handed over whole by its reader (lazy: only when the call is built) and renamed (foreign). The last twelve of a session.
 const REVIEW_TOOL = { _codex: 'codex', _vibe: 'vibe', _antigravity: 'antigravity' }, reviewerIds = () => guard(() => ask.links().ids, new Set()), isReviewerOf = (ids, proj, id) => ids.size > 0 && ids.has((REVIEW_TOOL[proj] || 'claude') + ':' + id);
+// Tolai shows only the sessions of its team rooms (team.js members(): in a room now, in a message, owner of a task; or started by a worker or a hand-off, known by its first prompt).
+// TOLAI_ALL_SESSIONS=1, or the setting "Show every session on this computer" (prefs.allSessions), shows every session as before. The demo is always shown.
+const allSessions = () => process.env.TOLAI_ALL_SESSIONS === '1' || (process.env.TOLAI_ALL_SESSIONS !== '0' && !!(readPrefs() || {}).allSessions);
+const briefSeen = new Map();   /* "proj/id" -> true, or false once the first prompt was read and is no worker's */
+function teamShown(proj, id, set) {
+  if (proj === '_demo') return true;
+  const tool = REVIEW_TOOL[proj] || (/^_/.test(String(proj)) && proj !== COWORK ? '' : 'claude');
+  if (tool && (set || guard(() => team.members(), new Set())).has(tool + ':' + id)) return true;
+  const k = proj + '/' + id; if (briefSeen.has(k)) return briefSeen.get(k);
+  const sx = sourceOf(proj), f = sx ? guard(() => sx.fileOf(id), '') : path.join(projDir(proj, id), id + '.jsonl'); let head = ''; try { head = f ? readHead(f, 32 * 1024) : ''; } catch {}
+  const yes = head.includes(team.BRIEF_MARK); if (yes || head.length >= 32 * 1024 || /"type":"user"|"role":"user"/.test(head)) { if (briefSeen.size > 5000) briefSeen.clear(); briefSeen.set(k, yes); }
+  return yes;
+}
+const teamFilter = () => { if (allSessions()) return () => true; const set = guard(() => team.members(), new Set()); return (proj, id) => teamShown(proj, id, set); };
 function claudeFile(key, id) {   // a Claude Code reviewer's transcript: in the folder ask.js noted, else in any project folder
   for (const p of [key, ...projects()]) { if (!p || !/^[\w.\-]+$/.test(String(p)) || /^\.+$/.test(String(p))) continue;   /* a folder name, never . or .. */ const f = path.join(projDir(p, id), id + '.jsonl'); if (sizeOf(f) >= 0) return f; }
   return '';
@@ -553,11 +567,11 @@ function listSessions() {
   const out = listSessions0(); sessionsMemo = { at: Date.now(), rows: out }; return out;
 }
 function listSessions0(since) {   // since: every session written since then, however many (the day report), instead of the most recent ones
-  const rows = [], rv = reviewerIds();   // rv: second-opinion reviewers, shown in the call of the session that asked them, not as sessions of their own
-  for (const m of SOURCES) for (const r of guard(() => m.sessions(since != null ? 2000 : 30), [])) if (!isReviewerOf(rv, m.PROJ, r.id)) rows.push({ proj: m.PROJ, id: r.id, mtime: r.mtime, size: r.size, agents: guard(() => (m.subCount ? m.subCount(r.id) : m.subFiles ? m.subFiles(r.id).length : 0), 0), cx: r, src: m });
+  const rows = [], rv0 = reviewerIds(), ok = since != null ? () => true : teamFilter(), skip = (proj, id) => isReviewerOf(rv0, proj, id) || !ok(proj, id);   /* ok: Tolai's sessions only (teamFilter); the day report reads every one */   // rv: second-opinion reviewers, shown in the call of the session that asked them, not as sessions of their own
+  for (const m of SOURCES) for (const r of guard(() => m.sessions(since != null ? 2000 : 30), [])) if (!skip(m.PROJ, r.id)) rows.push({ proj: m.PROJ, id: r.id, mtime: r.mtime, size: r.size, agents: guard(() => (m.subCount ? m.subCount(r.id) : m.subFiles ? m.subFiles(r.id).length : 0), 0), cx: r, src: m });
   for (const proj of projects()) {
     for (const { id, file } of transcripts(proj)) {
-      if (isReviewerOf(rv, proj, id)) continue;
+      if (skip(proj, id)) continue;
       let st; try { st = fs.statSync(file); } catch { continue; }   // a link to a transcript that is gone
       rows.push({ proj, id, mtime: st.mtimeMs, size: st.size, agents: subFiles(proj, id).length });
     }
@@ -705,7 +719,8 @@ function missingTranscripts() {   // [{ id, cwd, name, version, ep, since }]: on
     if (dirs.some((d) => mtimeOf(path.join(d, name)))) { transcriptSeen.add(id); continue; }
     list.push({ id, cwd: w.cwd, name: w.cwd ? path.basename(w.cwd) : '', version: w.version, ep: w.ep, since: w.startedAt || w.since });
   }
-  missingMemo = { at: now, list }; return list;
+  const mine = allSessions() ? null : guard(() => team.members(), new Set()), shown = mine ? list.filter((x) => mine.has('claude:' + x.id)) : list;   /* Tolai's sessions only (teamFilter): a live session that is no agent of a room is none of the app's business */
+  missingMemo = { at: now, list: shown }; return shown;
 }
 // When the person last did something in a session: an order, a slash command, a "!" command, an order typed while the lead was working. It is what moves the live call (see currentSession).
 // Not what the harness writes as a user record: the result of a tool, a reminder, the news that a background task ended, the summary of a compaction, an Esc.
@@ -853,10 +868,10 @@ function bgAtWork(proj, id, bg, now) {   // bg: [agent id, launched at] or [work
   return false;
 }
 function boardRows0() {
-  const now = Date.now(), rows = [], live = liveStatus(), rv = reviewerIds();
-  for (const m of SOURCES) for (const r of guard(() => m.sessions(), [])) if (now - r.mtime < 12 * 3600e3 && !isReviewerOf(rv, m.PROJ, r.id)) rows.push({ proj: m.PROJ, id: r.id, st: { mtimeMs: r.mtime, size: r.size }, cx: r, src: m });
+  const now = Date.now(), rows = [], live = liveStatus(), rv = reviewerIds(), ok = teamFilter();   /* ok: Tolai's sessions only (teamFilter) */
+  for (const m of SOURCES) for (const r of guard(() => m.sessions(), [])) if (now - r.mtime < 12 * 3600e3 && !isReviewerOf(rv, m.PROJ, r.id) && ok(m.PROJ, r.id)) rows.push({ proj: m.PROJ, id: r.id, st: { mtimeMs: r.mtime, size: r.size }, cx: r, src: m });
   for (const proj of projects()) {
-    for (const { id, file } of transcripts(proj)) { if (isReviewerOf(rv, proj, id)) continue; try { const st = fs.statSync(file); if (now - st.mtimeMs < 12 * 3600e3) rows.push({ proj, id, st }); } catch {} }
+    for (const { id, file } of transcripts(proj)) { if (isReviewerOf(rv, proj, id)) continue; try { const st = fs.statSync(file); if (now - st.mtimeMs < 12 * 3600e3 && ok(proj, id)) rows.push({ proj, id, st }); } catch {} }
   }
   rows.sort((a, b) => b.st.mtimeMs - a.st.mtimeMs);
   const own = (r) => r.proj, folder = (r) => String(r.cx.key || r.cx.dir || '');   // a Claude Code session is listed under its folder; a Codex or Vibe one says which folder it was started in
@@ -1005,9 +1020,9 @@ function currentSession(projFilter, pick, stick, anyTmp) {   // pick: { proj, id
   const live = rows.filter((r) => /^(working|waiting)$/.test(r.state) || (r.state === 'blocked' && !(now - (r.since || now) > MENU_LIVE_MS)) || r.subActive > 0 || now - r.mtime < STICK_MS), last = Math.max(0, ...live.map((r) => r.asked || 0)), top = live.filter((r) => (r.asked || 0) === last);
   const to = top.find((r) => same(r, stick)) || top.sort((a, b) => b.mtime - a.mtime)[0];   // two sessions whose last order is not known (or of the same instant): the call stays where it is
   if (to) return { proj: to.proj, id: to.id, mtime: to.mtime, asked, why: last ? 'typed' : 'busy' };   // why: shown by the page, in the row of tabs
-  if (there(stick) && inScope(stick)) return { proj: stick.proj, id: stick.id, mtime: sessionMtime(stick.proj, stick.id), asked, why: 'stay' };   // nobody is at work: the call stays where it is
-  let best = null;
-  const consider = (proj, id, m) => { if (!best || m > best.mtime) best = { proj, id, mtime: m }; };
+  if (there(stick) && inScope(stick) && teamFilter()(stick.proj, stick.id)) return { proj: stick.proj, id: stick.id, mtime: sessionMtime(stick.proj, stick.id), asked, why: 'stay' };   // nobody is at work: the call stays where it is
+  let best = null; const ok = teamFilter();   /* Tolai's sessions only (teamFilter) */
+  const consider = (proj, id, m) => { if ((!best || m > best.mtime) && ok(proj, id)) best = { proj, id, mtime: m }; };
   for (const m of SOURCES) for (const r of guard(() => m.sessions(), [])) if (inScope({ proj: m.PROJ, id: r.id })) consider(m.PROJ, r.id, r.mtime);
   for (const proj of projects()) {
     if (projFilter ? !inFolder(proj, projFilter) : !anyTmp && tmpKey(proj)) continue;   // the folder itself, or a folder inside it (a Cowork session is in no folder of yours: it counts when the call looks everywhere, or at Cowork)
@@ -1543,7 +1558,7 @@ function start(port = PORT) {
     if (url.pathname === '/api/done' && req.method === 'POST') return readBody((body) => { try { const v = JSON.parse(body); json({ ok: setDone(String(v.proj || ''), String(v.id || ''), v.on !== false) }); } catch (e) { logError('done', e); json({ error: String(e.message || e) }, 400); } });
     if (url.pathname === '/api/errors' && req.method === 'POST') return readBody((body) => { try { const b = JSON.parse(body) || {}; logError('page' + (typeof b.where === 'string' && b.where ? ' ' + b.where.slice(0, 40) : ''), { message: String(b.msg || ''), stack: String(b.stack || '') }); json({ ok: true }); } catch (e) { json({ error: String(e.message || e) }, 400); } });   // an error of the page, written to the local log
     if (url.pathname === '/api/errors') return json(errorReport());
-    if (url.pathname === '/api/current') { const q = (k) => url.searchParams.get(k) || ''; return json(currentSession(q('proj'), q('pid') ? { proj: q('pproj'), id: q('pid'), since: q('since') ? +q('since') : NaN, pin: q('pin') === '1' } : null, { proj: q('sproj'), id: q('sid') })); }
+    if (url.pathname === '/api/current') { const q = (k) => url.searchParams.get(k) || ''; return json({ ...currentSession(q('proj'), q('pid') ? { proj: q('pproj'), id: q('pid'), since: q('since') ? +q('since') : NaN, pin: q('pin') === '1' } : null, { proj: q('sproj'), id: q('sid') }), ...(allSessions() ? {} : { team: 1 }) }); }   /* team: Tolai shows only its rooms' sessions (teamFilter), the empty state says so */
     if (url.pathname === '/api/board') return json(boardRows());
     if (url.pathname === '/api/limits') { const tool = url.searchParams.get('tool'); return json(tool === 'codex' ? guard(() => (codex.home() ? limits.codex(codex.files()) : null), null) : guard(() => limits.claude(path.dirname(PREFS)), null)); }   // { windows: [{ key, pct, resetsAt }], asOf, src } or null
     if (url.pathname === '/api/missing') return json(missingTranscripts());   // live Claude Code sessions whose transcript is not where the call reads (missingTranscripts)

@@ -1,4 +1,5 @@
 'use strict';
+process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
 // The Team panel's API (team-api.js through server.js): off unless TOLAI_TEAM=on, every write with the page's token; stand-in agents only.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), http = require('http'), { spawn } = require('child_process');
 

@@ -1,3 +1,4 @@
+process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
 // test/cli-credits.test.js: `tolai credits`, the line the plugin's credits skill puts in a pull request: who was on the call, named as the call names them, and what they did
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
 const root = path.join(__dirname, '..'), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-credits-'));

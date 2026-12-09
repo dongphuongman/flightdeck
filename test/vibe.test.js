@@ -1,3 +1,4 @@
+process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
 // test/vibe.test.js: Mistral Vibe sessions (vibe.js) read as a call, next to a Claude Code session that must stay exactly as it was. Made-up session folders in the two shapes
 // Vibe 2.26 writes them, each copied from a real session: the earlier one (messages.jsonl + meta.json, sub-agents in agents/) and the current one (unified/<id>/: snapshot, pages, journal). A real server on a free port.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');

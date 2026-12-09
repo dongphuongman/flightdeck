@@ -1,3 +1,4 @@
+process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
 // test/recent-claude-code.test.js: what recent Claude Code versions changed in the files the app reads. Sub-agents launched in the background (all of them, in VS Code and the desktop app, 2.1.302),
 // forks that start their file with a copy of the message that launched them (2.1.302), transcripts that also keep each request sent (lines of 100 KB and more, 2.1.300), idle compaction (2.1.299),
 // and what the app now shows from them: the cost Claude Code counted (2.1.300), the effort and the advisor of each agent (2.1.275). A transcript without them shows none of it.

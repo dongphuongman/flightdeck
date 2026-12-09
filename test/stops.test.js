@@ -1,3 +1,4 @@
+process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
 // test/stops.test.js: a session stopped by your usage limit or by a login that is gone, said as such and not as "gave up"; a lead waiting on a background workflow, which is not your turn;
 // the live Claude Code sessions whose transcript is not where the call reads (/api/missing); the title of a Cowork session in the desktop app's newer folder layout; what the command line says of all that; an option of the command line given without its value.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), { spawnSync } = require('child_process');

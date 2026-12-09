@@ -1,3 +1,4 @@
+process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
 // test/ask.test.js: `tolai ask` (ask.js), a second opinion from another model, with stand-in reviewers that note how they were started:
 // each must run read-only, get the brief, and answer under a conversation the next ask can continue; then the reviewer joins its lead's call (server.js).
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');

@@ -1,4 +1,5 @@
 'use strict';
+process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
 // The agents' room (team.js): two stand-in agents start the MCP server, as Claude Code would, and talk through it.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 

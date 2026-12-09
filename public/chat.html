@@ -106,6 +106,7 @@
 const $ = (s) => document.querySelector(s);
 const prefs = window.SAVED_PREFS || {}, TOKEN = window.TEAM_TOKEN || '';
 let LOC = {};
+const FILLER = /^\s*[(\[*_]*\s*(no reply|no response|none|nothing( to (add|say|report))?|done|ok|n\/a|—|-)\s*[)\]*_.!]*\s*$/i;   // what a worker ends a turn with when everything went through team_send
 const WAKE = /^You are "[^"\n]{1,40}", an? [^\n]{1,40} agent working in /;   // the prompt team-worker.js wakes a worker with (brief()): folded, even once the worker has left the room
 const LANG = () => prefs.lang || (navigator.language || 'en').replace(/^fr.*/, 'fr');
 const L = (fr, en) => (LANG() === 'fr' ? fr : LANG() === 'en' ? en : LOC[en] || en);
@@ -267,6 +268,7 @@ function drawThread(s) {
   for (const e of evs) if (e.kind === 'results') for (const it of e.items || []) res.set(it.id, it);
   let steps = [];
   const flush = () => { if (!steps.length) return; out.push(`<details class="steps" data-k="${esc(steps[0].id || '')}"><summary>${esc(F(L('{n} étape(s)', '{n} step(s)'), { n: steps.length }))}: ${esc([...new Set(steps.map((t) => t.name))].slice(0, 5).join(', '))}</summary>` + steps.map((t) => { const r = res.get(t.id); return `<div class="step ${r && r.err ? 'err' : ''}"><i>${esc(t.step || '')}</i> ${esc(t.name)} ${esc(String(t.arg || '').slice(0, 200))}</div>`; }).join('') + '</details>'); steps = []; };
+  const worker = !!(s.agent && s.agent.worker) || all.some((e) => e.kind === 'user' && WAKE.test(String(e.text || '')));   // a background worker, in the room or gone from it
   for (const e of all) {
     if (e.kind === 'tools') { steps.push(...(e.tools || [])); continue; }
     if (e.kind === 'results') continue;
@@ -274,6 +276,8 @@ function drawThread(s) {
     if (e.kind === 'room') out.push(bubble(e.m));
     else if (e.kind === 'user' && ((s.agent && s.agent.worker) || WAKE.test(String(e.text || '')))) out.push(`<details class="steps" data-k="u${e.ts}"><summary>${esc(L('Réveillé', 'Woken up'))} · ${when(e.ts)}</summary><div class="step" style="white-space:pre-wrap">${esc(String(e.text).slice(0, 3000))}</div></details>`);
     else if (e.kind === 'user') out.push(`<div class="msg me"><div class="av" style="background:#7c9cff">${esc(L('V', 'Y'))}</div><div class="bub"><div class="who"><b>${esc(L('Vous', 'You'))}</b> · ${when(e.ts)}</div>${md(String(e.text).slice(0, 6000))}</div></div>`);
+    else if (e.kind === 'say' && worker && FILLER.test(String(e.text || ''))) continue;   /* a worker's last words, which reach no one: "(no reply)" and the like say nothing to the person */
+    else if (e.kind === 'say' && worker) out.push(`<details class="steps" data-k="n${e.ts}"><summary>${esc(L('Note de fin de tour', 'End-of-turn note'))} · ${when(e.ts)}</summary><div class="step" style="white-space:pre-wrap">${esc(String(e.text).slice(0, 3000))}</div></details>`);   /* a worker speaks to the room with team_send; what it says at the end of a turn is a note to itself, already said in the room */
     else if (e.kind === 'say') out.push(`<div class="msg"><div class="av" style="background:${color(s.name)}">${esc(String(s.name).slice(0, 1).toUpperCase())}</div><div class="bub"><div class="who"><b>${esc(s.name)}</b> · ${when(e.ts)}</div>${md(e.text)}</div></div>`);
   }
   flush();

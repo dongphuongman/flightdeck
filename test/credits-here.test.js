@@ -1,3 +1,4 @@
+process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
 // test/credits-here.test.js: credits --here finds Codex, Mistral Vibe and Claude Code sessions only in the folder where they started
 const { test, after } = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-credits-here-')), PROJECTS = path.join(tmp, 'projects'), EMPTY_PROJECTS = path.join(tmp, 'empty-projects'), CODEX = path.join(tmp, 'codex'), VIBE = path.join(tmp, 'vibe'), X0 = path.join(tmp, 'x'), Y0 = path.join(tmp, 'y'), Z0 = path.join(tmp, 'z'), W0 = path.join(tmp, 'w');

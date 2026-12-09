@@ -1,7 +1,7 @@
 // test/server.test.js: the settings file, session stickiness, the cross-site guard and the pictures of a session, against a real server on a free port
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-test-'));
-process.env.TOLAI_PREFS = path.join(tmp, 'prefs.json'); process.env.TOLAI_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.TOLAI_PROJECTS = path.join(tmp, 'projects');
+process.env.TOLAI_ALL_SESSIONS = process.env.TOLAI_ALL_SESSIONS || "1"; process.env.TOLAI_PREFS = path.join(tmp, 'prefs.json'); process.env.TOLAI_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.TOLAI_PROJECTS = path.join(tmp, 'projects');
 // A stand-in for Claude Code, so that nothing here ever starts the real one: it "translates" a text into the name of the language it was asked for, a bar, and the text. Both ways the server calls it: a worker fed one line at a time, and one batch.
 const CLAUDE = path.join(tmp, 'claude'); process.env.TOLAI_CLAUDE = CLAUDE;
 fs.writeFileSync(CLAUDE, `#!/usr/bin/env node

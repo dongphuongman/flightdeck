@@ -1,3 +1,4 @@
+process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
 // Synthetic Codex thread-spawn rollouts: children share their root's call, never the session picker.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), zlib = require('zlib');
 const reports = path.join(__dirname, '..', 'reports'); fs.mkdirSync(reports, { recursive: true });

@@ -1,3 +1,4 @@
+process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
 // test/report-here.test.js: report --here keeps past Codex, Mistral Vibe and Claude Code sessions from this folder, and still excludes sessions from another folder
 const { test, after } = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-report-here-')), PROJECTS = path.join(tmp, 'projects'), CODEX = path.join(tmp, 'codex'), VIBE = path.join(tmp, 'vibe'), X0 = path.join(tmp, 'x'), Y0 = path.join(tmp, 'y');

@@ -1,3 +1,4 @@
+process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
 // test/screen.test.js: what the shared screen is told about each call, beyond its text: task lists, plans, Claude Preview, Cowork's tools, diffs, test runs, searches, background commands,
 // pasted pictures, Codex's pictures (plain and compressed rollouts), and /api/taskout. Made-up transcripts in the shapes real ones have (Claude Code 2.1.2xx, Codex Desktop 2026), a real server on a free port.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), zlib = require('zlib');

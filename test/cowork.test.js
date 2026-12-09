@@ -1,3 +1,4 @@
+process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
 // test/cowork.test.js: the sessions of Cowork (a tab of the Claude desktop app), kept in the app's own folder in the format of Claude Code, against a real server on a free port
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-cowork-')), PROJECTS = path.join(tmp, 'projects'), CW = path.join(tmp, 'Claude', 'local-agent-mode-sessions');
