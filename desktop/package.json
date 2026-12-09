@@ -1,7 +1,7 @@
 {
   "name": "tolai-desktop",
   "productName": "Tolai",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Tolai as a small desktop app: a window plus a menu bar / tray indicator. Same local server as the VS Code extension and the command line.",
   "main": "main.js",
   "license": "MIT",

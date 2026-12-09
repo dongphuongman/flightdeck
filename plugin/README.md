@@ -19,7 +19,7 @@ In earlier versions, in two steps:
 
 ## Use it
 
-- `/tolai:open` starts the app and opens the call in your browser at `http://localhost:4747`. You can also ask Claude to "open the standup" or "show me my agents".
+- `/tolai:open` starts the app and opens the call in your browser at `http://localhost:4747`. You can also ask Claude to "open Tolai" or "show me my agents".
 - `/tolai:status` prints one line: how many sessions are working, how many need you, and whether it is your turn, or whether a session stopped on Claude's usage limit (with when it resets) or because Claude Code is logged out. You can also ask "is anything waiting for me?".
 - `/tolai:whiteboard` draws the day's standup on a Claude Whiteboard: one section per session, with what it was asked, what it did and what it waits on, and what needs you standing out. You can also ask "put today's standup on a whiteboard".
 - `/tolai:timesheet` fills a Claude Sheet with one row per session: start, end, project, time worked, time it waited for you, turns, commands, edits and files changed, with totals. You can also ask "make me a timesheet of my agents for this week".
@@ -49,7 +49,7 @@ Every skill runs one command, pinned to an exact version of the app's npm packag
 
 The app reads the session files Claude Code writes in `~/.claude/projects` (and the status it keeps for each open session in `~/.claude/sessions`, and, while a command runs in the background, what it writes in Claude Code's temporary folder; the same in each `~/.claude-<name>` folder of another Claude account), the ones Codex writes in `~/.codex/sessions`, the ones Mistral Vibe writes in `~/.vibe/logs/session`, the ones the Antigravity CLI writes in `~/.gemini/antigravity-cli`, and those of Cowork (a tab of the Claude desktop app) in that app’s own folder. It never writes to them. By default it sends nothing anywhere: the page is served from your machine (`127.0.0.1`) to your browser. A click on a session that needs you looks at the list of running programs to open that session where it runs: a local link, or its terminal or Claude app brought to the front.
 
-On your machine it keeps your settings in one small file, the list of sessions you put away as done, a log of its own errors, a character pack if you buy one, and, when voices are on, the spoken lines as sound files in a private folder, deleted after a day.
+On your machine it keeps your settings in one small file, the list of sessions you put away as done, a log of its own errors, the characters you add, and, when you turn voices on, the spoken lines as sound files in a private folder, deleted after a day.
 
 Only these can leave your computer, each when you turn it on or start it yourself. The plugin turns none of them on.
 

@@ -2,7 +2,7 @@
   "name": "tolai",
   "displayName": "Tolai: Claude Code & Codex Agent Monitor",
   "description": "%extension.description%",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "dongphuongman",
   "license": "MIT",
   "engines": {

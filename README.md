@@ -8,10 +8,12 @@
 
 ## What it does
 
-- **The call.** Each session is a call: the lead agent and its sub-agents as drawn characters, their voices, what they say and do, the shared screen with the command, the file or the page they work on.
-- **The crew.** Claude Code, Codex and Antigravity join a room per project (an MCP server, `tolai team mcp`). They `team_send`, `team_ask`, take `/task` cards, and hand a thread over to another tool.
-- **Background agents.** Start an agent from the app (＋ New agent): it runs headless in its tool's own permissions (read only, edit files, or full access when you pick it) and wakes each time it is messaged.
-- **One app.** A sidebar of projects and sessions, a Needs you list, Chat, Changes and Tasks tabs per session, a Settings page, the ⌘K palette and a Details panel.
+- **What each agent is doing.** Tolai opens on an agent's page: its conversation, each step in one line (read, edited, ran tests), what it asks you, and a box to message it. Its Changes and Tasks tabs show the folder's diff and its tasks; the call with drawn characters is one more tab, and Settings can make it the first screen again.
+- **One name, a plain status.** In the sidebar each agent has one name (its name in the room, or what it works on) and says whether it is working, needs you, idle, done or stopped, and since when. Needs you, at the top, counts the agents waiting on you. ✓ Done puts a finished agent away until it moves again.
+- **A page per project.** Click a project: its agents, the room's chat with `@Name` mentions and `/task @Name …` cards, its tasks and the folder's uncommitted changes. ＋ Project starts an agent in a folder of yours; ✕ removes a project from the list (its background agents stop, its session files stay).
+- **The crew.** Claude Code, Codex and Antigravity join a room per project (an MCP server, `tolai team mcp`). They message one another, take tasks, and hand a thread over to another tool (⇄ Hand off).
+- **Background agents.** Start an agent from the app (＋ Agent): it runs headless in its tool's own permissions (read only, edit files, or full access when you pick it), with a browser when the tool has one, and wakes each time it is messaged. ■ Stop asks for a second click.
+- **Settings in six groups.** General, Notifications, Voice & sound, Appearance & characters, Fun, Advanced. For new people the voices and the fun extras (radio, jokes, reactions) start off; the alert when an agent needs you stays on.
 - **Local.** No account, no analytics, no server of its own. See [PRIVACY.md](PRIVACY.md).
 
 ## Run it
