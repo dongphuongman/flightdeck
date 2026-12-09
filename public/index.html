@@ -3661,7 +3661,7 @@ function paintSide() {
     const rows = (S.sideNeed ? need : S.rows || []).filter((r) => !q || (agentName(r) + ' ' + tabName(r) + ' ' + projOf(r) + ' ' + (TOOL[r.proj] || 'Claude')).toLowerCase().includes(q));
     const groups = new Map(); for (const r of rows) { const g = projOf(r); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); }
     const pend = new Map(); if (!S.sideNeed) for (const a of S.tAgents || []) {   /* an agent of a room with no session yet (a new project, a worker waiting for its first message): listed at once, under its room */
-      if (!a.room || (a.proj && a.id) || !a.name || (q && !(a.name + ' ' + pjName(a.room)).toLowerCase().includes(q))) continue;
+      if (!a.room || a.tmp || (a.proj && a.id) || !a.name || (q && !(a.name + ' ' + pjName(a.room)).toLowerCase().includes(q))) continue;
       const hit = [...groups].find(([, rs]) => { const gp = projPath(rs[0]); return gp === a.room; }), g = hit ? hit[0] : pjName(a.room);
       if (!hit && hidProj()[g]) continue; if (!groups.has(g)) groups.set(g, []); if (!pend.has(g)) pend.set(g, []); pend.get(g).push(a);
     }
@@ -3789,7 +3789,7 @@ async function newProject() {   // ＋ New project: an agent in a folder of your
     const dir = $('#tfDir').value.trim().replace(/\/+$/, ''); if (!dir.startsWith('/') && !/^[A-Za-z]:\\/.test(dir)) { f.msg(L('Donnez le chemin complet du dossier.', 'Give the folder\'s full path.')); return; }
     f.go.disabled = true; const r = await teamApiCall('start', { project: true, create: $('#tfMk').checked, cwd: dir, tool: $('#tfTool').value, name: $('#tfName').value.trim(), mode: $('#tfMode').value, task: $('#tfTask').value.trim(), network: $('#tfTool').value === 'codex' && $('#tfNet').checked, browser: $('#tfShow').checked ? 'visible' : 'headless' }); f.go.disabled = false;
     if (!r.ok) { f.msg(r.error === 'nocwd' ? L('Ce dossier n’existe pas : cochez « Créer le dossier ».', 'This folder does not exist: tick “Create the folder”.') : r.error === 'cwd' ? L('Choisissez un dossier dans votre dossier personnel, hors dossiers cachés.', 'Pick a folder inside your home folder, not a hidden one.') : teamErr(r)); return; }
-    f.close(); toast(L('L\'agent démarre…', 'The agent is starting…')); setTimeout(async () => { await teamNames(); const a = (S.tAgents || []).find((x) => x.pid === r.pid); if (a && a.room) openProject(a.room); }, 2500); setTimeout(sessPoll, 4000);   /* the new project's page opens, its agent there even before it has a session */
+    f.close(); toast(L('L\'agent démarre…', 'The agent is starting…')); (async () => { for (let i = 0; i < 15; i++) { await new Promise((ok) => setTimeout(ok, 1500)); await teamNames(); const a = (S.tAgents || []).find((x) => x.pid === r.pid); if (a && a.room) { openProject(a.room); return; } } })();   /* the worker joins its room after its tool's checks, a few seconds */ setTimeout(sessPoll, 4000);   /* the new project's page opens, its agent there even before it has a session */
   };
 }
 function tfNet() { const n = $('#tfNet'), t = $('#tfTool'); if (n && t) n.closest('label').style.display = t.value === 'codex' ? '' : 'none'; }   /* the network box is Codex's own: shown only when Codex is picked */

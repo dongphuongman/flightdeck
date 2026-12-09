@@ -139,8 +139,10 @@ function diff(r) {   // the room's uncommitted changes, read only: { files: [{ p
 }
 
 // ---- the call's sidebar and session tabs (public/index.html): every agent of the rooms with the session the call lists it under, and the room of a session
+const TMPS = (() => { const os = require('os'), out = new Set(['/tmp', '/private/tmp']); for (const d of [os.tmpdir(), process.env.CLAUDE_CODE_TMPDIR]) { if (!d) continue; out.add(d.replace(/\/+$/, '')); try { out.add(fs.realpathSync(d)); } catch {} } return [...out]; })();
+const inTmp = (r) => TMPS.some((d) => r === d || String(r).startsWith(d + '/'));   // a room in a temporary folder: left out of the list, as its sessions are (the page's pending agents)
 function agents() {   // [{ name, tool, worker, pid, room, proj, id }]
-  return team.roster().filter((a) => a.room).slice(0, 200).map((a) => { const s = a.sid ? S.sessionOf(a.tool, a.sid) || {} : {}; return { name: String(a.name || ''), tool: a.tool, worker: a.worker ? 1 : 0, pid: a.pid, room: a.room, proj: s.proj || '', id: s.id || '' }; });
+  return team.roster().filter((a) => a.room).slice(0, 200).map((a) => { const s = a.sid ? S.sessionOf(a.tool, a.sid) || {} : {}; return { name: String(a.name || ''), tool: a.tool, worker: a.worker ? 1 : 0, pid: a.pid, room: a.room, proj: s.proj || '', id: s.id || '', ...(inTmp(a.room) ? { tmp: 1 } : {}) }; });
 }
 function where(proj, id) {   // { room } for a session the call lists, or { error }
   const SAFE = /^[\w.\-]{1,200}$/; if (!SAFE.test(String(proj || '')) || !SAFE.test(String(id || ''))) return { error: 'session' };
