@@ -588,5 +588,13 @@
  "Remove this project from the list": "Bỏ dự án này khỏi danh sách",
  "Remove {p} from the list? Its session files stay; its background agents stop. It comes back as soon as one of its sessions moves, or from ⚙ Settings.": "Bỏ {p} khỏi danh sách? Các tệp phiên vẫn giữ nguyên; các agent chạy nền của nó sẽ dừng. Dự án hiện lại ngay khi một phiên của nó có hoạt động, hoặc từ ⚙ Cài đặt.",
  "Show again": "Hiện lại",
- "{p} removed from the list.": "Đã bỏ {p} khỏi danh sách."
+ "{p} removed from the list.": "Đã bỏ {p} khỏi danh sách.",
+ "/Users/you/my-project": "/Users/ban/du-an",
+ "An agent starts in the background in this folder (inside your home folder), and the project shows in the list.": "Một agent khởi động chạy nền trong thư mục này (trong thư mục cá nhân của bạn), và dự án hiện trong danh sách.",
+ "Create the folder if it does not exist": "Tạo thư mục nếu chưa có",
+ "Give the folder's full path.": "Hãy nhập đường dẫn đầy đủ của thư mục.",
+ "New project": "Dự án mới",
+ "Pick a folder inside your home folder, not a hidden one.": "Chọn một thư mục trong thư mục cá nhân, không phải thư mục ẩn.",
+ "Project folder": "Thư mục dự án",
+ "This folder does not exist: tick “Create the folder”.": "Thư mục này chưa có: đánh dấu “Tạo thư mục”."
 }

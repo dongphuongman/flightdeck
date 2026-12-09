@@ -588,5 +588,13 @@
  "Remove this project from the list": "이 프로젝트를 목록에서 빼기",
  "Remove {p} from the list? Its session files stay; its background agents stop. It comes back as soon as one of its sessions moves, or from ⚙ Settings.": "{p}을(를) 목록에서 뺄까요? 세션 파일은 그대로 두고, 백그라운드 에이전트는 중지됩니다. 세션 중 하나가 움직이면 바로, 또는 ⚙ 설정에서 다시 나타납니다.",
  "Show again": "다시 표시",
- "{p} removed from the list.": "{p}을(를) 목록에서 뺐습니다."
+ "{p} removed from the list.": "{p}을(를) 목록에서 뺐습니다.",
+ "/Users/you/my-project": "/Users/you/my-project",
+ "An agent starts in the background in this folder (inside your home folder), and the project shows in the list.": "이 폴더(홈 폴더 안)에서 에이전트가 백그라운드로 시작하고, 프로젝트가 목록에 나타납니다.",
+ "Create the folder if it does not exist": "폴더가 없으면 만들기",
+ "Give the folder's full path.": "폴더의 전체 경로를 입력하세요.",
+ "New project": "새 프로젝트",
+ "Pick a folder inside your home folder, not a hidden one.": "홈 폴더 안의 숨김이 아닌 폴더를 고르세요.",
+ "Project folder": "프로젝트 폴더",
+ "This folder does not exist: tick “Create the folder”.": "이 폴더가 없습니다: “폴더 만들기”를 체크하세요."
 }

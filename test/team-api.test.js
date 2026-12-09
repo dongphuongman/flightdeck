@@ -57,6 +57,10 @@ test('on: rooms, send as the person, start and stop, each write with the token',
     await bad({ tool: 'bash' }, 'tool'); await bad({ mode: 'yolo' }, 'mode'); await bad({ name: 'x'.repeat(41) }, 'name'); await bad({ name: '--task' }, 'name');
     await bad({ task: 'x'.repeat(4001) }, 'task'); await bad({ room: '/' }, 'cwd'); await bad({ room: 'relative/dir' }, 'cwd'); await bad({ room: path.join(root, 'nope') }, 'cwd');
     fs.mkdirSync(path.join(root, 'other'), { recursive: true }); await bad({ room: path.join(root, 'other') }, 'cwd');   // a folder that exists, but no room and no session's
+    // ＋ New project (project: true): a folder of the home, made when asked; never outside the home or in a hidden folder
+    await bad({ room: undefined, cwd: '/tmp', project: true }, 'cwd'); await bad({ room: undefined, cwd: path.join(require('os').homedir(), '.ssh'), project: true }, 'cwd');
+    await bad({ room: undefined, cwd: path.join(root, 'fresh'), project: true }, 'nocwd'); assert.ok(!fs.existsSync(path.join(root, 'fresh')));
+    await bad({ room: undefined, cwd: path.join(root, 'no', 'deep'), project: true, create: true }, 'cwd');
 
     // stop refuses what is not a worker of the roster
     const stop = (pid) => req(port, 'POST', '/api/team/stop', { pid, token });
@@ -66,7 +70,8 @@ test('on: rooms, send as the person, start and stop, each write with the token',
     await new Promise((r) => (w.exitCode !== null || w.signalCode ? r() : w.once('exit', r))); assert.equal(w.signalCode, 'SIGINT');
 
     // start: a worker of the stand-in claude joins the room, its output in workers/<pid>.log; stop sends it away
-    const st = await req(port, 'POST', '/api/team/start', { cwd: PROJ, tool: 'claude', name: 'Stand-in', task: 'say hi', mode: 'read', token });
+    const st = await req(port, 'POST', '/api/team/start', { cwd: path.join(root, 'fresh'), project: true, create: true, tool: 'claude', name: 'Stand-in', task: 'say hi', mode: 'read', token });   /* a new project: its folder made, the worker in it */
+    assert.ok(fs.statSync(path.join(root, 'fresh')).isDirectory());
     assert.equal(st.status, 200, st.body); assert.equal(st.json.log, path.join(DIR, 'workers', st.json.pid + '.log'));
     let me; for (let i = 0; i < 50 && !me; i++) { me = team.roster().find((x) => x.pid === st.json.pid); if (!me) await new Promise((r) => setTimeout(r, 100)); }
     assert.ok(me && me.worker && me.name === 'Stand-in');

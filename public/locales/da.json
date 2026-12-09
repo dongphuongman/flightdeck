@@ -587,5 +587,13 @@
  "Remove this project from the list": "Fjern dette projekt fra listen",
  "Remove {p} from the list? Its session files stay; its background agents stop. It comes back as soon as one of its sessions moves, or from ⚙ Settings.": "Fjern {p} fra listen? Sessionsfilerne bliver; baggrundsagenterne stopper. Det kommer tilbage, så snart en af dets sessioner bevæger sig, eller fra ⚙ Indstillinger.",
  "Show again": "Vis igen",
- "{p} removed from the list.": "{p} fjernet fra listen."
+ "{p} removed from the list.": "{p} fjernet fra listen.",
+ "/Users/you/my-project": "/Users/dig/mit-projekt",
+ "An agent starts in the background in this folder (inside your home folder), and the project shows in the list.": "En agent starter i baggrunden i denne mappe (i din hjemmemappe), og projektet vises på listen.",
+ "Create the folder if it does not exist": "Opret mappen, hvis den ikke findes",
+ "Give the folder's full path.": "Angiv mappens fulde sti.",
+ "New project": "Nyt projekt",
+ "Pick a folder inside your home folder, not a hidden one.": "Vælg en mappe i din hjemmemappe, ikke en skjult.",
+ "Project folder": "Projektmappe",
+ "This folder does not exist: tick “Create the folder”.": "Mappen findes ikke: sæt kryds i “Opret mappen”."
 }

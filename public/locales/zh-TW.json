@@ -588,5 +588,13 @@
  "Remove this project from the list": "將此專案從列表中移除",
  "Remove {p} from the list? Its session files stay; its background agents stop. It comes back as soon as one of its sessions moves, or from ⚙ Settings.": "將 {p} 從列表中移除？工作階段檔案保留；其背景代理將停止。一旦它的某個工作階段有動靜，或在 ⚙ 設定中，它就會回來。",
  "Show again": "重新顯示",
- "{p} removed from the list.": "已將 {p} 從列表中移除。"
+ "{p} removed from the list.": "已將 {p} 從列表中移除。",
+ "/Users/you/my-project": "/Users/you/my-project",
+ "An agent starts in the background in this folder (inside your home folder), and the project shows in the list.": "一個代理會在此資料夾（你的主資料夾內）背景啟動，專案隨即出現在列表中。",
+ "Create the folder if it does not exist": "資料夾不存在時建立",
+ "Give the folder's full path.": "請填寫資料夾的完整路徑。",
+ "New project": "新專案",
+ "Pick a folder inside your home folder, not a hidden one.": "請選擇主資料夾內、非隱藏的資料夾。",
+ "Project folder": "專案資料夾",
+ "This folder does not exist: tick “Create the folder”.": "此資料夾不存在：請勾選「建立資料夾」。"
 }

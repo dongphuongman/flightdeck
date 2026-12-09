@@ -2,7 +2,7 @@
 // server.js then answers /api/team/* (rooms, send, start, stop), each write with the token it gave the page in /api/prefs.js.
 // The person writes as in `tolai team send`; a worker is `tolai team start`, run detached, its output in <team dir>/workers/<pid>.log.
 'use strict';
-const fs = require('fs'), path = require('path'), { spawn } = require('child_process'), team = require('./team.js');
+const fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process'), team = require('./team.js');
 
 const on = () => !/^(0|off|no|false)$/i.test(process.env.TOLAI_TEAM || '');   // on by default
 let folders = () => [];   // the folders of the sessions server.js knows (set with use()): a worker starts only in one of them, or in a room
@@ -12,6 +12,18 @@ const real = (f) => { try { return fs.realpathSync(f); } catch { return ''; } };
 let roomMemo = new Map();
 const roomFor = (f) => { if (!roomMemo.has(f)) { if (roomMemo.size > 500) roomMemo = new Map(); roomMemo.set(f, team.roomOf(f)); } return roomMemo.get(f); };
 
+const inHome = (f) => {   // a folder inside the person's home, no part of it hidden (~/.ssh, ~/.claude…), not the home itself
+  const home = real(os.homedir()), rel = home && path.isAbsolute(f) ? path.relative(home, path.resolve(f)) : '';
+  return !!rel && !rel.startsWith('..') && !path.isAbsolute(rel) && !rel.split(path.sep).some((x) => !x || x.startsWith('.'));
+};
+function newProject(f, create) {   // { ok } or { error: 'cwd' | 'nocwd' }: the folder a new project starts in, made when asked and its parent exists
+  if (typeof f !== 'string' || !path.isAbsolute(f) || f.length > 1000) return { error: 'cwd' };
+  const p = path.resolve(f); let st = null; try { st = fs.statSync(p); } catch {}
+  if (st) return st.isDirectory() && inHome(real(p)) ? { ok: 1 } : { error: 'cwd' };
+  const parent = real(path.dirname(p)); if (!parent || !inHome(path.join(parent, path.basename(p)))) return { error: 'cwd' };
+  if (!create) return { error: 'nocwd' };
+  try { fs.mkdirSync(p); return { ok: 1 }; } catch { return { error: 'cwd' }; }
+}
 function known() {   // every folder a worker may start in: the rooms with an agent now, the sessions' folders and their rooms
   const out = new Set(team.roster().map((a) => a.room).filter(Boolean));
   let list = []; try { list = folders() || []; } catch {}
@@ -43,8 +55,9 @@ function start(b) {   // { ok, pid, log } or { error }; resolves after a second,
   if (name.length > MAX_NAME || /^-/.test(name)) return Promise.resolve({ error: 'name' });
   if (task.length > MAX_TASK) return Promise.resolve({ error: 'task' });
   const want = typeof b.cwd === 'string' && b.cwd ? b.cwd : typeof b.room === 'string' ? b.room : '';
+  if (b.project && want) { const p = newProject(want, !!b.create); if (p.error) return Promise.resolve(p); }   /* ＋ New project: a folder of the person's own, never one the server would not have offered otherwise */
   const cwd = want && path.isAbsolute(want) ? real(want) : ''; let dir = false; try { dir = !!cwd && fs.statSync(cwd).isDirectory(); } catch {}
-  if (!dir || !known().has(cwd)) return Promise.resolve({ error: 'cwd' });
+  if (!dir || !(known().has(cwd) || (b.project && inHome(cwd)))) return Promise.resolve({ error: 'cwd' });
   const args = [path.join(__dirname, 'bin', 'tolai.js'), 'team', 'start', tool === 'antigravity' ? 'agy' : tool, '--cwd', cwd, '--mode', mode, ...(name ? ['--name', name] : []), ...(task ? ['--task', task] : []), ...(b.network && tool === 'codex' ? ['--network'] : []), ...(b.browser === false || b.browser === 'off' ? ['--browser', 'off'] : b.browser === 'visible' ? ['--browser', 'visible'] : [])];   /* the browser: headless unless the person asked to see it */
   if (!fs.existsSync(args[0])) return Promise.resolve({ error: 'spawn', message: 'no command line in this build' });   // the macOS app ships no bin/
   const wdir = team.file('workers'); fs.mkdirSync(wdir, { recursive: true });

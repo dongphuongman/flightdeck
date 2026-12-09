@@ -588,5 +588,13 @@
  "Remove this project from the list": "このプロジェクトを一覧から外す",
  "Remove {p} from the list? Its session files stay; its background agents stop. It comes back as soon as one of its sessions moves, or from ⚙ Settings.": "{p} を一覧から外しますか？ セッションファイルは残り、バックグラウンドのエージェントは停止します。セッションのどれかが動くとすぐに、または ⚙ 設定から戻せます。",
  "Show again": "再表示",
- "{p} removed from the list.": "{p} を一覧から外しました。"
+ "{p} removed from the list.": "{p} を一覧から外しました。",
+ "/Users/you/my-project": "/Users/you/my-project",
+ "An agent starts in the background in this folder (inside your home folder), and the project shows in the list.": "このフォルダ（ホームフォルダ内）でエージェントがバックグラウンドで起動し、プロジェクトが一覧に表示されます。",
+ "Create the folder if it does not exist": "フォルダがなければ作成する",
+ "Give the folder's full path.": "フォルダのフルパスを入力してください。",
+ "New project": "新しいプロジェクト",
+ "Pick a folder inside your home folder, not a hidden one.": "ホームフォルダ内の、隠しフォルダではないフォルダを選んでください。",
+ "Project folder": "プロジェクトフォルダ",
+ "This folder does not exist: tick “Create the folder”.": "このフォルダはありません：「フォルダを作成」にチェックしてください。"
 }

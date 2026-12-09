@@ -588,5 +588,13 @@
  "Remove this project from the list": "将此项目从列表中移除",
  "Remove {p} from the list? Its session files stay; its background agents stop. It comes back as soon as one of its sessions moves, or from ⚙ Settings.": "将 {p} 从列表中移除？会话文件保留；其后台代理将停止。一旦它的某个会话有动静，或在 ⚙ 设置中，它就会回来。",
  "Show again": "重新显示",
- "{p} removed from the list.": "已将 {p} 从列表中移除。"
+ "{p} removed from the list.": "已将 {p} 从列表中移除。",
+ "/Users/you/my-project": "/Users/you/my-project",
+ "An agent starts in the background in this folder (inside your home folder), and the project shows in the list.": "一个代理会在此文件夹（你的主文件夹内）后台启动，项目随即出现在列表中。",
+ "Create the folder if it does not exist": "文件夹不存在时创建",
+ "Give the folder's full path.": "请填写文件夹的完整路径。",
+ "New project": "新项目",
+ "Pick a folder inside your home folder, not a hidden one.": "请选择主文件夹内、非隐藏的文件夹。",
+ "Project folder": "项目文件夹",
+ "This folder does not exist: tick “Create the folder”.": "此文件夹不存在：请勾选“创建文件夹”。"
 }

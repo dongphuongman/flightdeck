@@ -588,5 +588,13 @@
  "Remove this project from the list": "Dieses Projekt aus der Liste entfernen",
  "Remove {p} from the list? Its session files stay; its background agents stop. It comes back as soon as one of its sessions moves, or from ⚙ Settings.": "{p} aus der Liste entfernen? Die Sitzungsdateien bleiben; die Hintergrund-Agenten werden gestoppt. Es kommt zurück, sobald sich eine seiner Sitzungen bewegt, oder über ⚙ Einstellungen.",
  "Show again": "Wieder anzeigen",
- "{p} removed from the list.": "{p} aus der Liste entfernt."
+ "{p} removed from the list.": "{p} aus der Liste entfernt.",
+ "/Users/you/my-project": "/Users/du/mein-projekt",
+ "An agent starts in the background in this folder (inside your home folder), and the project shows in the list.": "Ein Agent startet im Hintergrund in diesem Ordner (in deinem Benutzerordner), und das Projekt erscheint in der Liste.",
+ "Create the folder if it does not exist": "Ordner anlegen, falls er fehlt",
+ "Give the folder's full path.": "Gib den vollständigen Pfad des Ordners an.",
+ "New project": "Neues Projekt",
+ "Pick a folder inside your home folder, not a hidden one.": "Wähle einen Ordner in deinem Benutzerordner, keinen versteckten.",
+ "Project folder": "Projektordner",
+ "This folder does not exist: tick “Create the folder”.": "Dieser Ordner existiert nicht: hake „Ordner anlegen“ an."
 }
