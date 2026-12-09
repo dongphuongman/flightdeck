@@ -13,6 +13,7 @@
 - For new people the voices and the fun extras start off, while the alert when an agent needs you stays on. Existing settings stay as they were.
 - `tolai team install` also gives the background agents a browser (Playwright, headless unless you tick Show the browser); `--no-browser` leaves it out.
 - In VS Code, ＋ Agent, New project and Hand off start their agent again.
+- A Mistral Vibe session's project page and Changes tab open too.
 - The Codex network box shows only when Codex is picked, the empty screen has one main button, and the session tabs appear only in the call.
 
 ## 0.1.0

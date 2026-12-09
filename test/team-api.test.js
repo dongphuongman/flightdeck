@@ -8,7 +8,7 @@ const DIR = path.join(root, 'team'), PROJ = fs.realpathSync(fs.mkdirSync(path.jo
 fs.mkdirSync(BIN, { recursive: true });
 // a stand-in claude: `mcp get` says the room's server is there, `-p` answers at once as claude -p --output-format json would
 fs.writeFileSync(path.join(BIN, 'claude'), '#!/bin/sh\nif [ "$1" = "mcp" ]; then exit 0; fi\necho \'{"session_id":"standin-0001","result":"ok","total_cost_usd":0}\'\n', { mode: 0o755 });
-Object.assign(process.env, { TOLAI_TEAM_DIR: DIR, TOLAI_PREFS: path.join(root, 'prefs.json'), TOLAI_PROJECTS: path.join(root, 'projects'), TOLAI_CC_SESSIONS: path.join(root, 'cc-sessions'), TOLAI_KOKORO_DIR: path.join(root, 'kokoro'), TOLAI_CHARACTERS: path.join(root, 'characters'), TOLAI_PACKS: path.join(root, 'packs'), TOLAI_COWORK: 'off', TOLAI_CODEX: '0', TOLAI_VIBE: '0', TOLAI_ANTIGRAVITY: 'off', PATH: BIN + path.delimiter + process.env.PATH });
+Object.assign(process.env, { TOLAI_TEAM_DIR: DIR, TOLAI_PREFS: path.join(root, 'prefs.json'), TOLAI_PROJECTS: path.join(root, 'projects'), TOLAI_CC_SESSIONS: path.join(root, 'cc-sessions'), TOLAI_KOKORO_DIR: path.join(root, 'kokoro'), TOLAI_CHARACTERS: path.join(root, 'characters'), TOLAI_PACKS: path.join(root, 'packs'), TOLAI_COWORK: 'off', TOLAI_CODEX: '0', TOLAI_VIBE: path.join(root, 'vibe'), TOLAI_ANTIGRAVITY: 'off', PATH: BIN + path.delimiter + process.env.PATH });
 const server = require('../server.js'), team = require('../team.js');
 
 const req = (port, method, p, body) => new Promise((res, rej) => {
@@ -148,6 +148,12 @@ test('the call\'s session tabs: the room of a session it lists, and each agent w
     assert.equal((await req(port, 'GET', '/api/team/where?proj=..%2Fx&id=y')).json.error, 'session');
     const ag = (await req(port, 'GET', '/api/team/agents')).json.agents.find((a) => a.pid === p.pid);
     assert.deepEqual([ag.name, ag.worker, ag.room, ag.proj, ag.id], ['Reviewer', 1, PROJ, key, id]);
+    // a Mistral Vibe session has its room too (its folder), so that its Project page and Changes tab can be read
+    const vs = 'session_20261209_100000_dddd4444', vd = path.join(root, 'vibe', 'logs', 'session', vs); fs.mkdirSync(vd, { recursive: true });
+    fs.writeFileSync(path.join(vd, 'messages.jsonl'), JSON.stringify({ role: 'user', content: 'Hi', message_id: 'u1' }) + '\n');
+    fs.writeFileSync(path.join(vd, 'meta.json'), JSON.stringify({ session_id: 'v1', start_time: new Date().toISOString(), environment: { working_directory: PROJ }, origin_directory: PROJ, title: 'Vibe here' }));
+    await new Promise((r) => setTimeout(r, 4200));   // Vibe's scan and the sessions list are each kept 2 s
+    const vw = await req(port, 'GET', `/api/team/where?proj=_vibe&id=${vs}`); assert.equal(vw.status, 200, JSON.stringify(vw.json)); assert.equal(vw.json.room, PROJ);
     p.kill();
   } finally { process.env.TOLAI_TEAM = 'off'; }
   assert.equal((await req(port, 'GET', '/api/team/agents')).status, 404);
