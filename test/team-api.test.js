@@ -1,6 +1,6 @@
 'use strict';
 process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
-// The Team panel's API (team-api.js through server.js): off unless TOLAI_TEAM=on, every write with the page's token; stand-in agents only.
+// The API of the call's Project page (team-api.js through server.js): off unless TOLAI_TEAM=on, every write with the page's token; stand-in agents only.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), http = require('http'), { spawn } = require('child_process');
 
 const root = fs.mkdtempSync(path.join(__dirname, '..', 'reports', 'team-api-test-'));
@@ -28,6 +28,17 @@ test('off with TOLAI_TEAM=off: /api/team/* is not found and the page gets no tok
   assert.equal((await req(port, 'GET', '/api/team/rooms')).status, 404);
   assert.equal((await req(port, 'POST', '/api/team/send', { room: PROJ, to: 'all', text: 'hi' })).status, 404);
   assert.doesNotMatch((await req(port, 'GET', '/api/prefs.js')).body, /TEAM_TOKEN/);
+});
+
+test('the old chat page /chat.html sends to the call\'s Project page, with its room and thread in the hash', async () => {
+  const head = (p) => new Promise((res, rej) => http.get({ host: '127.0.0.1', port, path: p }, (r) => { r.resume(); res({ status: r.statusCode, location: r.headers.location }); }).on('error', rej));
+  const room = '/Users/a b/proj', t = 's:-Users-a-b-proj:abc';
+  const r = await head('/chat.html?' + new URLSearchParams({ room, t, other: 'x' }));
+  assert.equal(r.status, 302);
+  assert.equal(r.location, '/#room=%2FUsers%2Fa+b%2Fproj&t=s%3A-Users-a-b-proj%3Aabc');
+  const h = new URLSearchParams(r.location.split('#')[1]); assert.equal(h.get('room'), room); assert.equal(h.get('t'), t);
+  assert.deepEqual(await head('/chat.html'), { status: 302, location: '/' });   /* the browser keeps the old link's own #room=…&t=… */
+  assert.deepEqual(await head('/chat.html?embed=1'), { status: 302, location: '/' });
 });
 
 test('on: rooms, send as the person, start and stop, each write with the token', async () => {

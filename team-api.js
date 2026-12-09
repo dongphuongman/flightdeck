@@ -83,7 +83,7 @@ function stop(b) {   // SIGINT to a worker of the roster, never to any other pro
 
 const startFolders = () => [...known()].sort().slice(0, 100);   // where the panel offers to start a worker
 
-// ---- the Chat page (public/chat.html): one room at a time, its threads (the agents in it, and the recent sessions of its folder), messages, tasks, changes; and the handover of a thread to another tool.
+// ---- the call's Project page (public/index.html; /chat.html redirects there): one room at a time, its threads (the agents in it, and the recent sessions of its folder), messages, tasks, changes; and the handover of a thread to another tool.
 // server.js gives the lookups that need its readers (useSessions): where a tool's session is listed (proj, id) and how it stands, the sessions of a room, and a session's events.
 let S = { sessionOf: () => null, inRoom: () => [], events: () => [] };
 const useSessions = (o) => { S = { ...S, ...o }; };

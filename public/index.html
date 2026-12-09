@@ -359,14 +359,6 @@
   #menuTip { position:fixed; z-index:13; max-width:260px; padding:10px 12px; border-radius:10px; background:#2b3352; border:1px solid var(--accent); box-shadow:0 10px 30px rgba(0,0,0,.5); font-size:12.5px; line-height:1.45; color:var(--text) } #menuTip::before { content:''; position:absolute; top:-7px; right:var(--ax,14px); width:12px; height:12px; background:#2b3352; border-left:1px solid var(--accent); border-top:1px solid var(--accent); transform:rotate(45deg) } #menuTip .btn { display:block; margin:8px 0 0 auto }   /* once, after the menu moved */
   #recap { position:fixed; inset:0; z-index:15; background:rgba(5,6,12,.88); display:none; overflow:auto; padding:28px 16px } #recap.on { display:block }
   #recap .pdoc.news { max-width:none; padding:0; color:var(--text); font-size:13.5px } #recap .pdoc.news code { background:rgba(127,127,127,.18); color:inherit }
-  #team { position:fixed; inset:0; z-index:15; background:rgba(5,6,12,.78); display:none; overflow:auto; padding:28px 16px } #team.on { display:block }   /* the Team panel (team-api.js) */
-  #team .box { max-width:720px; margin:0 auto; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px 24px; font-size:13px }
-  #team h1 { margin:0 0 12px; font:900 24px "Comic Sans MS","Chalkboard SE",sans-serif; text-shadow:2px 2px 0 #d8372b } #team h3 { margin:18px 0 6px; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim) }
-  #team select, #team input:not([type=checkbox]), #team textarea { background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:6px 8px; color:inherit; font:inherit } #team select#teamRoom { width:100%; margin-top:4px } #team textarea { width:100%; resize:vertical; box-sizing:border-box }
-  #team .lbl { font-size:11.5px; color:var(--dim) } #team .dim { color:var(--dim) } #team .hint2 { font-size:12px; color:var(--dim); margin:-2px 0 6px }
-  #team .trow { display:flex; gap:6px; align-items:flex-start; margin:6px 0 } #team .trow textarea { flex:1 } #team .trow input { flex:1; min-width:0 } #team .tnet { display:flex; gap:6px; align-items:center; margin:4px 0; font-size:12.5px }
-  #team .tmag { display:flex; align-items:center; gap:8px; padding:5px 8px; border:1px solid var(--line); border-radius:8px; margin:4px 0 } #team .tmag .tmsp { flex:1 } #team .tb { font-size:11px; padding:1px 7px; border-radius:99px; background:var(--panel2); color:var(--dim) } #team .tb.tmw { color:#ffd24a } #team .tstop { padding:3px 10px; font-size:12px }
-  #team #teamLog { max-height:260px; overflow:auto; border:1px solid var(--line); border-radius:8px; padding:6px 10px; background:var(--panel2) } #team .tmsg { padding:4px 0; border-bottom:1px solid var(--line) } #team .tmsg:last-child { border-bottom:0 } #team .tmsg div { white-space:pre-wrap; word-break:break-word; margin-top:2px }
   #teamMsg { min-height:18px; margin-top:8px; font-size:12.5px; color:var(--dim) } #teamMsg.tmbad { color:#ff8a7a }
   #recap .box { max-width:860px; margin:0 auto; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px 26px }
   .cgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px } .ccard { display:block; padding:0; text-align:left; background:var(--bg); border:2px solid var(--line); border-radius:12px; overflow:hidden; color:inherit; font:inherit; cursor:pointer } .ccard:hover { border-color:#4a5070 } .ccard.on { border-color:var(--accent); box-shadow:0 0 0 3px rgba(124,156,255,.18) }   /* ⚙ → Characters: the window */
@@ -394,7 +386,7 @@
   #side .sbrand { display:flex; align-items:center; gap:8px; padding:2px 4px 8px } #side .sbrand b { flex:1; font:700 14px "Comic Sans MS","Chalkboard SE",system-ui,sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
   #sideQ { margin:0 2px 6px; width:calc(100% - 4px) }
   #side .snav, #side .srow { display:flex; align-items:center; gap:8px; width:100%; padding:6px 8px; border-radius:7px; text-align:left; min-width:0 } #side .snav:hover, #side .srow:hover { background:var(--panel2) } #side .snav.on, #side .srow.on { background:var(--panel2); box-shadow:inset 2px 0 0 var(--accent) }
-  #side .snav span:not(.si) { flex:1 } #side .snav em { font-style:normal; font-size:11px; padding:0 7px; border-radius:99px; background:var(--panel2); color:var(--dim) } #side .snav em:empty { display:none } #nNeed:not(:empty) { background:#c0392b; color:#fff } #nLive.live { background:#c0392b; color:#fff }
+  #side .snav span:not(.si) { flex:1 } #side .snav em { font-style:normal; font-size:11px; padding:0 7px; border-radius:99px; background:var(--panel2); color:var(--dim) } #side .snav em:empty { display:none } #nNeed:not(:empty) { background:#c0392b; color:#fff }
   #side .sphead { display:flex; align-items:center } #side .sphead h5 { flex:1 } #side .spnew { display:none; border:0; background:none; color:var(--dim); cursor:pointer; font:inherit; font-size:14px; line-height:1; padding:2px 6px; margin:6px 4px 0 0; border-radius:4px } body.team #side .spnew { display:block } #side .spnew:hover { color:var(--text); background:rgba(127,127,127,.18) }
   #side h5 { margin:10px 8px 4px; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim) }
   #sideList { flex:1; overflow-y:auto; min-height:0; scrollbar-width:thin } #sideList .sproj { margin:8px 8px 2px; font-size:11.5px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:4px } #sideList .sproj .pn { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis } #sideList .sproj .px { border:0; background:none; color:var(--dim); cursor:pointer; padding:0 4px; font:inherit; opacity:0; border-radius:4px } #sideList .sproj:hover .px, #sideList .sproj .px:focus-visible { opacity:1 } #sideList .sproj .px:hover { color:var(--fg, #fff); background:rgba(127,127,127,.18) } #sideList .pask { margin:2px 8px 6px; padding:8px; border-radius:8px; background:rgba(127,127,127,.12); font-size:12px } #sideList .pask p { margin:0 0 6px } #sideList .pask button { font:inherit; font-size:12px; border:0; border-radius:6px; padding:3px 10px; cursor:pointer; margin-right:6px } #sideList .pask .yes { background:#d9534f; color:#fff } #sideList .pask .no { background:rgba(127,127,127,.25); color:inherit } #hidProj { padding:4px 0 } #hidProj .hp { display:flex; align-items:center; gap:8px; padding:3px 0; font-size:12.5px } #hidProj .hp span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap } #hidProj .hp button { font:inherit; font-size:12px; border:0; border-radius:6px; padding:2px 8px; cursor:pointer; background:rgba(127,127,127,.2); color:inherit } #sideList .none { padding:6px 8px; color:var(--dim); font-size:12px }
@@ -412,11 +404,36 @@
   #ctl { flex:none; display:flex; justify-content:center; align-items:flex-start; gap:4px; padding:5px 8px 6px; border-top:1px solid var(--line); background:var(--bg); position:relative; z-index:3 }
   #ctl .cb { display:flex; flex-direction:column; align-items:center; min-width:58px; padding:3px 8px; border-radius:9px; font-size:17px; line-height:1.2 } #ctl .cb::after { content:attr(data-l); font-size:10.5px; color:var(--dim); white-space:nowrap } #ctl .cb:hover { background:var(--panel2) } #ctl .cb.on { background:var(--panel2) } #ctl .cb.on::after { color:var(--text) }
   @media (max-width:560px) { #ctl .cb { min-width:40px; padding:3px 4px } #ctl .cb::after { display:none } }
-  /* the session tabs Chat, Changes, Tasks and the one composer under every tab: public/chat.html embedded (?embed=1), on only with the team */
-  #sessf { display:none; flex:none; width:100%; height:0; border:0; border-top:1px solid var(--line); background:var(--bg) } body.teamon #sessf { display:block; height:var(--compH,92px) }
-  body.v-chat main, body.v-diff main, body.v-tasks main { display:none } body.teamon.v-chat #sessf, body.teamon.v-diff #sessf, body.teamon.v-tasks #sessf { flex:1; height:auto; border-top:0 }
-  #sessOff { display:none; flex:1; padding:12vh 24px 0; text-align:center; color:var(--dim) } body.v-chat:not(.teamon) #sessOff, body.v-diff:not(.teamon) #sessOff, body.v-tasks:not(.teamon) #sessOff { display:block }
-  body.board #sessf, body.board #sessOff, body.fs #sessf { display:none !important } #vtabs .seg button.tm { display:none } body.team #vtabs .seg button.tm { display:inline-flex }
+  /* the Project page (in #boardv, body.board): header, agent cards, the room's chat beside its tasks or changes; and the Agent page's Changes and Tasks tabs (#agp) */
+  body.board #boardv { display:flex; flex-direction:column; padding:0; overflow:hidden } body.board #empty, body.board header .ttl, body.board #hst, body.board #bHand, body.board #bStop, body.board #bDet, body.board #bInsp, body.board #lim, body.board #insp, body.board #tabs, body.side-on:not(.v-call) #tabs { display:none !important }
+  body:not(.v-call) #vOffer, body:not(.v-call) #trNote { display:none !important }   /* the offers of voices and of the call's language are about the call: they wait for it instead of covering a page */
+  .pjh { flex:none; display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:14px 18px 10px } .pjh .pjt { min-width:0 } .pjh h2 { margin:0; font-size:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .pjh small { display:block; color:var(--dim); font-size:12px; overflow-wrap:anywhere } .pjh .pjk { color:var(--dim); font-size:12.5px } .pjh .sp { flex:1 } .pjh .btn.on { border-color:var(--accent); color:var(--accent) }
+  .btn.pri { background:var(--accent); color:#0b1020; border-color:var(--accent); font-weight:600 } .btn:disabled { opacity:.55; cursor:default }
+  .pjcards { flex:none; display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:8px; padding:0 18px 12px; max-height:34vh; overflow-y:auto }
+  .pjcard { display:flex; gap:9px; align-items:flex-start; text-align:left; padding:9px 11px; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--text); font:inherit; font-size:12.5px; cursor:pointer; min-width:0 } .pjcard:hover:not(:disabled) { border-color:var(--accent) } .pjcard:disabled { cursor:default } .pjcard.need { border-color:rgba(255,138,128,.7); background:rgba(255,138,128,.06) }
+  .pjcard .tb, #agp .tb { flex:none; width:18px; height:18px; margin-top:1px; border-radius:5px; font:700 11px/18px system-ui,sans-serif; text-align:center; font-style:normal; color:#14161c; background:var(--tc) } .pjcard .x { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px } .pjcard .n { font-weight:600; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .pjcard .l, .pjcard .ss { font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .pjcard .l { color:var(--dim) } .pjcard .ss b { font-weight:600 }
+  .pjcard .ss.working { color:#79c0ff } .pjcard .ss.need { color:#ff8a80 } .pjcard .ss.done { color:#58d68d } .pjcard .ss.idle, .pjcard .ss.stopped { color:var(--dim) } .pjmore { border:1px dashed var(--line); border-radius:10px; background:none; color:var(--dim); font:inherit; font-size:12.5px; cursor:pointer } .pjmore:hover { color:var(--text) }
+  .pjbody { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(280px,36%); border-top:1px solid var(--line) } #boardv.pjnone .pjbody { display:none }
+  .pjchat { display:flex; flex-direction:column; min-height:0; border-right:1px solid var(--line) } .pjst { margin:10px 18px 0; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); font-weight:600 }
+  #pjFeed { flex:1; min-height:0; overflow-y:auto; padding:10px 18px; display:flex; flex-direction:column; gap:10px }
+  .pjm { display:flex; gap:9px; max-width:780px } .pjm.me { margin-left:auto; flex-direction:row-reverse } .pja { flex:none; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; font:700 12px system-ui,sans-serif; font-style:normal; color:#0b1020 }
+  .pjb { min-width:0; padding:7px 11px; border:1px solid var(--line); border-radius:12px; background:var(--panel) } .pjm.me .pjb { background:#26305a; border-color:#34407a } .pjw { font-size:11.5px; color:var(--dim) } .pjw b { color:var(--text); font-weight:600 }
+  .pjre { margin-left:8px; padding:0; border:0; background:none; color:var(--dim); font:inherit; cursor:pointer } .pjre:hover, .pjre:focus-visible { color:var(--accent) } .pjq { margin:2px 0 4px; padding-left:8px; border-left:3px solid var(--line); color:var(--dim); font-size:12px } .pjx { white-space:pre-wrap; overflow-wrap:anywhere; font-size:13.5px; line-height:1.5 } .pjtk { font-size:12px; color:var(--dim); margin-top:2px } .pjtk b { color:var(--text) }
+  .pjempty { margin:auto; padding:30px 10px; color:var(--dim); text-align:center; max-width:420px } .pjdim { color:var(--dim); font-size:12.5px; margin:6px 0 }
+  .pjcomp { flex:none; padding:8px 18px 12px; border-top:1px solid var(--line) } .pjcomp form { display:flex; gap:8px; align-items:flex-end } .pjcomp textarea { flex:1; min-width:0; resize:none; max-height:160px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--text); font:inherit; font-size:13.5px }
+  .pjrep { font-size:12px; color:var(--dim); margin-bottom:6px } .pjrep button { border:0; background:none; color:var(--dim); cursor:pointer } .pjchips { display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; margin-top:6px; font-size:11.5px; color:var(--dim) } .pjat { padding:1px 8px; border:1px solid var(--line); border-radius:99px; background:var(--panel2); font:inherit; font-weight:600; cursor:pointer } .pjat:hover { border-color:var(--accent) }
+  .pjn { font-size:12px; color:#ffb347; min-height:0 } .pjn.ok { color:#58d68d } .pjn:empty { display:none }
+  .pjside { display:flex; flex-direction:column; min-height:0 } .pjtabs { flex:none; display:flex; gap:4px; padding:8px 10px; border-bottom:1px solid var(--line) } .pjtabs button { padding:4px 10px; border:0; border-radius:7px; background:none; color:var(--dim); font:inherit; font-size:12.5px; cursor:pointer } .pjtabs button.on { background:var(--panel2); color:var(--text) } .pjtabs i { font-style:normal; font-size:11px; padding:0 6px; border-radius:99px; background:var(--bg) }
+  #pjSide { flex:1; min-height:0; overflow-y:auto; padding:4px 12px 10px } #pjAdd { flex:none; padding:0 12px 12px } #pjAdd:empty { display:none }
+  .tkh { margin:12px 0 4px; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--dim) } .tk { display:flex; gap:8px; align-items:center; padding:6px 0; border-bottom:1px solid var(--line); font-size:13px } .tkx { flex:1; min-width:0; overflow-wrap:anywhere } .tkx small { display:block; color:var(--dim); font-size:11.5px } .tko { flex:none; font-size:11.5px; font-weight:600; max-width:30%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .tk select, .tadd select, .tadd input { padding:4px 8px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); font:inherit; font-size:12.5px; min-width:0 } .tadd { display:flex; gap:6px; margin-top:10px } .tadd input[name=t] { flex:1 }
+  .dfile { margin:0 0 8px; border:1px solid var(--line); border-radius:8px; overflow:hidden } .dfile summary { display:flex; gap:8px; padding:5px 8px; background:var(--panel2); font:12px ui-monospace,Menlo,monospace; cursor:pointer } .dfile summary .s { flex:none; width:18px; color:#f5c04a } .dfile summary .p { min-width:0; overflow-wrap:anywhere }
+  .dpatch { margin:0; padding:6px 0; overflow:auto; font:11.5px/1.45 ui-monospace,Menlo,monospace; white-space:pre } .dpatch span { display:block; padding:0 8px } .dpatch .a { background:#12301d; color:#9be9a8 } .dpatch .d { background:#3a1418; color:#ffb4b4 } .dpatch .h { color:var(--accent) }
+  #sideList .sproj button.pn { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; padding:2px 6px; margin-left:-6px; border:0; border-radius:6px; background:none; color:inherit; font:inherit; cursor:pointer } #sideList .sproj button.pn:hover { color:var(--text); background:var(--panel2) } #sideList .sproj.on button.pn { color:var(--text); font-weight:600; background:var(--panel2) } #agp .tko { display:none }
+  #agp { display:none; flex:1; min-height:0; overflow-y:auto; padding:14px max(14px,calc((100% - 860px) / 2)) } body.v-diff #agp, body.v-tasks #agp { display:block }
+  .agph { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px } .agpf { flex:1; min-width:0; overflow-wrap:anywhere } .agpf small { color:var(--dim) } .agpt { margin:8px 0 4px; font-size:14px }
+  @media (max-width:860px) { body.board #boardv { overflow-y:auto } .pjcards { max-height:none } .pjbody { display:flex; flex-direction:column; flex:none } .pjchat { border-right:0; height:70vh; min-height:360px } .pjside { border-top:1px solid var(--line) } #pjSide { overflow:visible } }
+  #vtabs .seg button.tm { display:none } body.team #vtabs .seg button.tm { display:inline-flex }
   #side .srow.snew { color:var(--dim); padding-left:14px } #side .srow.snew:hover { color:var(--text) }
   #tform { position:fixed; inset:0; z-index:16; background:rgba(5,6,12,.6); display:none; place-items:start center; padding-top:12vh } #tform.on { display:grid }
   #tform .box { width:min(420px,92vw); background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; display:grid; gap:10px; font-size:13px } #tform h3 { margin:0; font-size:14px } #tform .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center }
@@ -434,8 +451,8 @@
   #detm { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin-bottom:8px } #detm dt { color:var(--dim) } #detm dd { margin:0; overflow-wrap:anywhere } #detp .drow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px } #detp .drow:not(:has(:not([style*="none"]))) { display:none }
   #detp .tok:not([style*="none"]), #detp .ctxp:not([style*="none"]) { display:inline-block !important; max-width:none } #detMore { width:100% }
   #actv { display:none; flex:1; min-height:0; flex-direction:column } body.v-activity #actv { display:flex }
-  body.v-activity #stage, body.v-activity #tree, body.v-activity #boardv, body.v-activity #present, body.v-activity #gantt, body.v-activity #files, body.v-activity #hl, body.v-activity #reactBar, body.v-activity #roster, body.v-activity aside, body.v-activity #sessf, body.v-activity #detail { display:none !important }
-  body:not(.v-call) #ctl, body:not(.v-call) #board, body:not(.v-call) #sline, body:not(.v-call):not(.replay) #pill, body.v-activity #gate { display:none !important }
+  body.v-activity #stage, body.v-activity #tree, body.v-activity #boardv, body.v-activity #present, body.v-activity #gantt, body.v-activity #files, body.v-activity #hl, body.v-activity #reactBar, body.v-activity #roster, body.v-activity aside, body.v-activity #detail, body.v-diff #stage, body.v-diff #tree, body.v-diff #boardv, body.v-diff #present, body.v-diff #gantt, body.v-diff #files, body.v-diff #hl, body.v-diff #reactBar, body.v-diff #roster, body.v-diff aside, body.v-diff #detail, body.v-diff #actv, body.v-tasks #stage, body.v-tasks #tree, body.v-tasks #boardv, body.v-tasks #present, body.v-tasks #gantt, body.v-tasks #files, body.v-tasks #hl, body.v-tasks #reactBar, body.v-tasks #roster, body.v-tasks aside, body.v-tasks #detail, body.v-tasks #actv, body.v-project #stage, body.v-project #tree, body.v-project #present, body.v-project #gantt, body.v-project #files, body.v-project #hl, body.v-project #reactBar, body.v-project #roster, body.v-project aside, body.v-project #detail, body.v-project #actv { display:none !important }
+  body:not(.v-call) #ctl, body:not(.v-call) #board, body:not(.v-call) #sline, body:not(.v-call):not(.replay) #pill, body.v-activity #gate, body.v-diff #gate, body.v-tasks #gate, body.v-project #gate { display:none !important }
   #actl { flex:1; min-height:0; overflow-y:auto; padding:14px max(14px,calc((100% - 820px) / 2)) 10px; display:flex; flex-direction:column; gap:8px }
   #actl .ae { display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.5 } #actl .at { flex:none; width:58px; white-space:nowrap; padding-top:9px; font-size:11px; color:var(--dim); font-variant-numeric:tabular-nums; text-align:right }
   #actl .ab { flex:1; min-width:0; padding:8px 12px; border:1px solid var(--line); border-radius:10px; background:var(--panel) } #actl .ae.u .ab { background:var(--panel2); border-color:transparent } #actl .ae.tm .ab { border-style:dashed }
@@ -452,8 +469,6 @@
   <div class="sbrand"><img class="logo" src="icon.svg" alt="" width="22" height="22"><b>Tolai</b><button class="spnew" id="sNewProj" type="button">＋ <span data-fr="Projet" data-en="Project">Projet</span></button><button class="ic" id="sideX" type="button">«</button></div>
   <input id="sideQ" type="search" autocomplete="off" spellcheck="false">
   <button class="snav need" data-n="need" type="button"><span class="si">●</span><span data-fr="Vous attend" data-en="Needs you">Vous attend</span><em id="nNeed"></em></button>
-  <button class="snav" data-n="call" type="button"><span class="si">🎥</span><span data-fr="Standup" data-en="Standup">Standup</span><em id="nLive"></em></button>
-  <button class="snav" data-n="board" type="button"><span class="si">🏠</span><span data-fr="Accueil" data-en="Home">Accueil</span></button>
   <div class="sphead"><h5 data-fr="Projets" data-en="Projects">Projets</h5></div>
   <div id="sideList"></div>
   <div class="sfoot"><button class="ic" id="sideMenu" type="button">⚙</button><span id="sideStat"></span></div>
@@ -546,7 +561,7 @@
   <nav id="roster" aria-label="Agents"></nav>
   <section id="center">
     <div id="present"><div class="pwin term"><div class="pbar"><i class="r"></i><i class="y"></i><i class="g"></i><span id="ptitle"></span><span id="plive"></span><span id="pbadge"></span></div><div id="pbody"></div><div id="pstat"></div></div><div id="ptodo" style="display:none"></div><div id="pcap"></div><div id="pcam" class="tile working"></div></div>
-    <div id="stage"></div><div id="tree"></div><div id="boardv"></div><div id="actv"><div id="actl" role="log" aria-live="polite"></div><div id="actc"></div></div>
+    <div id="stage"></div><div id="tree"></div><div id="boardv"></div><div id="actv"><div id="actl" role="log" aria-live="polite"></div><div id="actc"></div></div><div id="agp"><div id="agpMain"></div><div id="agpAdd"></div></div>
     <div id="reactBar" aria-label="Reactions"><button data-e="👍">👍</button><button data-e="👏">👏</button><button data-e="☕">☕</button><button data-e="🔥">🔥</button><button data-e="🙌">🙌</button></div>
     <div id="files"></div>
     <div id="hl"></div>
@@ -555,19 +570,18 @@
     <div id="empty"><h2 id="eT"></h2><p id="eP"></p><div id="eMiss"></div><button class="cta" id="eNew" style="display:none"></button><button class="cta" id="eAll" style="display:none"></button><button class="cta" id="eDemo"></button></div>
     <div id="gate"><button class="cta" id="gB"></button></div>
     <div id="detail"><div class="hd"><b id="dname"></b><button class="ic" id="dren" type="button">✎</button><button class="ic" id="dclose">✕</button></div><div id="dbody"></div></div>
-    <div id="ctl" role="toolbar"><button class="cb" id="bMute" type="button">🔊</button><button class="cb" id="bPlay" type="button">⏸</button><button class="cb" id="bLog" type="button">☰</button><button class="cb" id="bReact" type="button">👍</button><button class="cb" id="bRecap" type="button">📋</button><button class="cb" id="bTeam" type="button" style="display:none">🤝</button><button class="cb" id="bFull" type="button">⛶</button></div>
+    <div id="ctl" role="toolbar"><button class="cb" id="bMute" type="button">🔊</button><button class="cb" id="bPlay" type="button">⏸</button><button class="cb" id="bLog" type="button">☰</button><button class="cb" id="bReact" type="button">👍</button><button class="cb" id="bRecap" type="button">📋</button><button class="cb" id="bFull" type="button">⛶</button></div>
   </section>
   <aside><h2 id="logH" data-fr="Transcription" data-en="Transcript">Transcript</h2><input id="logQ" type="search" placeholder="Search…" aria-label="Search the transcript" style="margin:8px 10px;width:calc(100% - 20px)"><div id="log"></div></aside>
   <div id="insp" role="complementary"></div>
 </main>
-<div id="sessOff"></div>
 <footer>
   <input id="seek" type="range" min="0" max="0" value="0"><span class="dim" id="pos">0 / 0</span>
   <label class="dim"><span data-fr="Vitesse" data-en="Speed">Vitesse</span> <input id="speed" type="range" min="0.5" max="8" step="0.25" value="1.25" style="width:80px;vertical-align:middle"></label>
   <span id="sps" class="dim" role="group" aria-label="Speed presets"><button data-s="1">1×</button><button data-s="2">2×</button><button data-s="4">4×</button><button data-s="8">8×</button></span>
   <form id="say" autocomplete="off"><label for="sayT" id="sayL"></label><textarea id="sayT" rows="1" enterkeyhint="send" maxlength="4000"></textarea><button id="sayB" type="submit"></button><div id="sayS" role="status" aria-atomic="true"></div></form>
 </footer>
-<div id="card"></div><div id="recap"><div class="box"></div></div><div id="team" role="dialog" aria-modal="true"><div class="box"></div></div><div id="tform" role="dialog" aria-modal="true"><div class="box"></div></div>
+<div id="card"></div><div id="recap"><div class="box"></div></div><div id="tform" role="dialog" aria-modal="true"><div class="box"></div></div>
 
 <script src="/api/prefs.js"></script>
 <script>
@@ -3210,7 +3224,7 @@ async function followCurrent() {
   if (S.cur && S.cur.id === cur.id && S.cur.proj === cur.proj) return false;
   const key = cur.proj + '/' + cur.id, was = S.lastKey, moved = !!was && was !== key && !S.locked; if (moved) S.left[was] = Date.now();   // what was said of the session the call leaves is not said again when it comes back to it
   if (!(await loadSession(cur.proj, cur.id))) return false;
-  S.lastKey = key; if (moved) { const r = rowOf(cur); toast('↪ ' + (r ? tabName(r) : niceProj(cur.proj))); } paintTabs(); sessPoll(); sayCheck();
+  S.lastKey = key; if (moved && prefs.view === 'call') { const r = rowOf(cur); toast('↪ ' + (r ? tabName(r) : niceProj(cur.proj))); } paintTabs(); sessPoll(); sayCheck();
   const start = liveStart(); if (!S.locked && !S.userPaused) run(start); return true;
 }
 // Live: a call starts when you join it. Only what happened since then, and was not said yet, is said (the last 16 events at most, when a session is picked up on the way);
@@ -3307,60 +3321,170 @@ $('#reactBar').onclick = (e) => {
 const BSTATE = { blocked: ['✋', 'needs you', 'vous attend'], working: ['⚙', 'working', 'au travail'], waiting: ['🔗', 'waiting on sub-agents', 'attend ses sous-agents'], turn: ['✓', 'your turn', 'à vous'], idle: ['💤', 'idle', 'inactif'] };
 const BORDER = ['blocked', 'working', 'waiting', 'turn', 'idle'];
 const agoStr = (ms) => (ms < 90e3 ? Math.max(1, Math.round(ms / 1000)) + 's' : ms < 7200e3 ? Math.round(ms / 60e3) + ' min' : Math.floor(ms / 3600e3) + ' h');
-const BGROUP = ['blocked', 'turn', 'working', 'waiting', 'idle'];   // the board is in sections, what waits for you first
-let boardBusy = false, boardAll = null, boardDoneOpen = false, boardIdleOpen = false;
-const BTOOLS = [['claude', 'Claude Code'], ['_codex', 'Codex'], ['_vibe', 'Mistral Vibe'], ['_antigravity', 'Antigravity'], ['_cowork', 'Cowork']], toolOf = (r) => (BTOOLS.some(([k]) => k === r.proj) ? r.proj : 'claude');   // the filter at the top of the board, shown when sessions of two tools or more are listed
-const isDone = (r) => !!r.done;   // put away by you, until the session moves again: the server says so, to every window
-function bcard(r, now, done) {
-  const g = r.state === 'turn' && r.gave ? r.gave : '', stop = r.state === 'turn' && !g ? limitTxt(r, true) : '', [ic, en0, fr0] = g ? ['⚠', 'gave up?', 'a abandonné ?'] : BSTATE[r.state], [en, fr] = [en0, fr0], waited = r.since ? now - r.since : r.state === 'blocked' ? r.ageMs : now - r.mtime, mine = r.state === 'blocked' || r.state === 'turn';   // how long it has waited on you
-  const head = r.state === 'blocked' ? [r.ask ? '' : esc(r.tool), r.ran ? '' : agoStr(waited)].filter(Boolean).join(' ') : r.state === 'working' && r.tool ? esc(r.tool) : r.state === 'idle' || (r.state === 'turn' && !r.ran) ? agoStr(waited) : '', extra = head ? ' · ' + head : '';
-  const took = mine && r.ran ? `⏱ ${L('a travaillé', 'worked')} ${agoStr(r.ran)} · ${L('vous attend depuis', 'waiting on you for')} ${agoStr(waited)}` : r.state === 'working' && r.asked ? `⏱ ${L('au travail depuis', 'working for')} ${agoStr(Math.max(0, now - r.asked))}` : '';   // the time it worked, apart from the time it has waited on you
-  const pr = r.pr ? `<button class="bpr" data-url="${esc(r.pr.url)}" title="${esc(L('Ouvrir la pull request', 'Open the pull request'))}">PR #${+r.pr.n} ↗</button>` : '';
-  const put = done ? `<button class="bdo" data-undo="1" title="${esc(L('Rouvrir', 'Reopen'))}" aria-label="${esc(L('Rouvrir', 'Reopen'))}">↩</button>` : r.state === 'turn' || r.state === 'idle' ? `<button class="bdo" title="${esc(L('Marquer comme traitée', 'Mark as done'))}" aria-label="${esc(L('Marquer comme traitée', 'Mark as done'))}">✓</button>` : '';
-  const about = r.menu && r.menu.about && r.state === 'blocked' ? `<div class="bm bab" title="${esc(r.menu.cmd || r.menu.about)}">${esc(r.menu.about)}</div>` : '', reset = stop && r.limit && r.limit.resets ? L('reprise à {0}', 'resets {0}').replace('{0}', () => r.limit.resets) : '';   // what the waiting command is for, as Claude Code wrote it; when a usage limit ends
-  return `<div class="bcard ${r.state}${g || stop ? ' gave' : ''}" tabindex="0" role="button" data-p="${esc(r.proj)}" data-i="${esc(r.id)}"><div class="bh"><span class="stc ${g || stop ? 'stalled' : r.state}">${stop ? esc(stop) : ic + ' ' + L(fr, en)}${extra}</span>${pr}${put}</div><div class="bt">${esc(/^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(r.title) ? L('Session sans titre', 'Untitled session') : r.title)}</div>${r.ask || g || reset ? `<div class="bq">${esc(r.ask || g || reset)}</div>` : ''}${about}<div class="bp">${esc(niceProj(r.proj))}</div>${took ? `<div class="bm">${took}</div>` : ''}${r.subTotal ? `<div class="bm">👥 ${r.subActive}/${r.subTotal} ${L('sous-agents actifs', 'sub-agents active')}</div>` : ''}</div>`;
+// ---------- the Project page: a project's folder is its team room. Its agents as cards, the room's chat with @mentions and /task, the room's tasks and the folder's uncommitted changes (read only), on one page; it replaces Home, the separate Chat page and the Team panel. Everything through /api/team/* (team-api.js)
+const PJ = { room: '', data: null, diff: null, dAt: 0, side: 'tasks', busy: false, re: '', more: false, want: 0 };
+const DOPEN = new Set();   /* the files of a diff opened by you, kept open when it is drawn again */
+const setH = (el, h) => { if (el && el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } };
+const pjDim = (t) => '<p class="pjdim">' + esc(t) + '</p>';
+const pjColor = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return 'hsl(' + h + ' 70% 68%)'; };
+const pjName = (R) => (R && (projNames().get(R) || pathParts(R).pop())) || R || '';
+const pjRows = (R) => (S.rows || []).filter((r) => { const p = projPath(r); return !!p && (p === R || p.startsWith(R + '/')); });
+const ownerOf = (t) => String((t.owner && typeof t.owner === 'object' ? t.owner.name : t.owner) || '');
+const TSTAT = () => ({ todo: L('à faire', 'to do'), working: L('en cours', 'working'), review: L('à relire', 'review'), done: L('fait', 'done'), blocked: L('bloqué', 'blocked') });
+const NOTEAM = () => L('La conversation, les modifications et les tâches passent par l’équipe : lancez Tolai avec --team (ou TOLAI_TEAM=on), puis rouvrez l’appel.', 'Chat, changes and tasks go through the team: start Tolai with --team (or TOLAI_TEAM=on), then open the call again.');
+async function roomOf(r) {   /* the team room (the git top folder) of a session's folder, asked once per folder */
+  const p = projPath(r); if (!p) return ''; roomOf.m = roomOf.m || new Map(); if (roomOf.m.has(p)) return roomOf.m.get(p);
+  let room = ''; if (window.TEAM_TOKEN) { const w = await teamApiCall('where?' + new URLSearchParams({ proj: r.proj, id: r.id })); room = (w && w.room) || ''; }
+  if (room) roomOf.m.set(p, room); return room || p;
 }
-function paintBoard() {
-  if (!boardAll || !document.body.classList.contains('board')) return; const now = Date.now(), recent = (a, b) => b.mtime - a.mtime;
-  const kinds = BTOOLS.filter(([k]) => boardAll.some((r) => toolOf(r) === k)), pick = kinds.some(([k]) => k === prefs.boardTool) ? prefs.boardTool : '', mine = boardAll.filter((r) => !pick || toolOf(r) === pick);
-  const filt = kinds.length < 2 ? '' : `<div class="bfilt" role="group" aria-label="${esc(L('Outil', 'Tool'))}">${[['', L('Tous', 'All')], ...kinds].map(([k, n]) => `<button class="bft${k === pick ? ' on' : ''}" data-tool="${esc(k)}" aria-pressed="${k === pick}">${esc(n)} <i>${k ? boardAll.filter((r) => toolOf(r) === k).length : boardAll.length}</i></button>`).join('')}</div>`;
-  const live = mine.filter((r) => !isDone(r)), done = mine.filter(isDone).sort(recent), head = (k, label, n) => `${BSTATE[k] ? BSTATE[k][0] : '✓'} <span class="bl">${label}</span><i>${n}</i>`;
-  const secs = filt + BGROUP.map((k) => [k, live.filter((r) => r.state === k).sort(recent)]).filter(([, rs]) => rs.length).map(([k, rs]) => k === 'idle'   /* idle: folded into one line, opened on demand (and kept open while the board is painted again) */
-    ? `<details class="bsec bidle"${boardIdleOpen ? ' open' : ''}><summary class="bhd ${k}">${head(k, L(BSTATE[k][2], BSTATE[k][1]), rs.length)}</summary><div class="bgrid">${rs.map((r) => bcard(r, now, false)).join('')}</div></details>`
-    : `<section class="bsec"><h3 class="bhd ${k}">${head(k, L(BSTATE[k][2], BSTATE[k][1]), rs.length)}</h3><div class="bgrid">${rs.map((r) => bcard(r, now, false)).join('')}</div></section>`).join('');
-  const lim = live.filter((r) => r.state === 'turn' && r.limit).sort(recent), rsAll = new Set(lim.map((r) => r.limit.resets || '')), rs0 = rsAll.size === 1 ? [...rsAll][0] : '';   // several sessions stopped by the same usage limit: said once, above them, with its reset time only when they all share it
-  const limLine = lim.length < 2 ? '' : `<div class="bnote">⏳ ${esc(L('Limite d’usage de Claude : {0} sessions arrêtées', 'Claude usage limit: {0} sessions stopped').replace('{0}', lim.length))}${rs0 ? ' · ' + esc(L('reprise à {0}', 'resets {0}').replace('{0}', () => rs0)) : ''}</div>`;
-  const put = done.length ? `<details class="bsec bdone"${boardDoneOpen ? ' open' : ''}><summary class="bhd">${head('', L('Traitées', 'Done'), done.length)}</summary><div class="bgrid">${done.map((r) => bcard(r, now, true)).join('')}</div></details>` : '';
-  $('#boardv').innerHTML = missHtml('b') + limLine + (secs + put || `<div class="bsum"><span>${L('Aucune session récente', 'No recent session')}</span></div>`);
+async function pjPick() { const r = (S.cur && S.rows && rowOf(S.cur)) || (S.rows || [])[0]; if (r) openProject(await roomOf(r)); else openProject(''); }
+function openProject(room) {
+  if (PJ.room !== room) { PJ.room = room || ''; PJ.data = null; PJ.diff = null; PJ.dAt = 0; PJ.re = ''; PJ.more = false; }
+  S.sideNeed = false; if (prefs.view !== 'project') setView('project'); else { pjHash(); paintProject(); pjLoad(); pjDiff(); } paintSide.html = ''; paintSide();
 }
-async function renderBoardView() {
-  if (!document.body.classList.contains('board') || boardBusy) return; boardBusy = true;
-  try {
-    boardAll = await (await fetch('/api/board')).json();
-    paintBoard();
-  } catch {} finally { boardBusy = false; }
+function pjHash() { try { const h = prefs.view === 'project' && PJ.room ? '#' + new URLSearchParams({ room: PJ.room }) : ''; if (location.hash !== h && (h || pjHash.mine)) { history.replaceState(null, '', location.pathname + location.search + h); pjHash.mine = !!h; } } catch {} }   /* the page's address names the project on screen; an address it did not write (an old Chat page link) waits for hashRoute */
+function hashRoute() {   /* #room=<folder>&t=<thread>, the address the Chat page used (the server sends its old links here): the project's page, or the agent's page for t=a:<pid> (an agent of the room) or s:<proj>:<id> (a session) */
+  const h = new URLSearchParams(location.hash.slice(1)), room = h.get('room') || '', t = h.get('t') || ''; if (!room || !/^(\/|[A-Za-z]:\\)/.test(room) || S.demo) return false; pjHash.mine = true;   /* read once: the page's own address takes over */
+  if (t.startsWith('s:')) { const [, proj, ...id] = t.split(':'); if (proj && id.length) { S.sideNeed = false; setView(AGV()); goSession(proj, id.join(':'), true); return true; } }
+  PJ.want = t.startsWith('a:') ? +t.slice(2) || 0 : 0; openProject(room); return true;
 }
-$('#boardv').addEventListener('toggle', (e) => { if (e.target.classList && e.target.classList.contains('bdone')) boardDoneOpen = e.target.open; if (e.target.classList && e.target.classList.contains('bidle')) boardIdleOpen = e.target.open; }, true);
-$('#boardv').onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('bcard')) { e.preventDefault(); e.target.click(); } };
+addEventListener('hashchange', hashRoute);
+async function pjLoad() {
+  const R = PJ.room; if (!R || PJ.busy || prefs.view !== 'project') return; if (!window.TEAM_TOKEN) { PJ.data = { error: 'off' }; paintProject(); return; }
+  PJ.busy = true; let d; try { d = await teamApiCall('room?' + new URLSearchParams({ room: R })); } finally { PJ.busy = false; }
+  if (PJ.room !== R) return; PJ.data = d || { error: 'net' };
+  if (PJ.want && d && d.agents) { const a = d.agents.find((x) => x.pid === PJ.want); PJ.want = 0; if (a && a.proj && a.id) { setView(AGV()); goSession(a.proj, a.id, true); return; } }
+  paintProject();
+}
+async function pjDiff() { const R = PJ.room; if (!R || !window.TEAM_TOKEN) return; PJ.dAt = Date.now(); const d = await teamApiCall('diff?' + new URLSearchParams({ room: R })); if (PJ.room === R) { PJ.diff = d; paintProject(); } }
+function diffHtml(d) {   /* a folder's uncommitted changes, file by file, read only (git status and git diff HEAD) */
+  if (!d) return pjDim('…'); if (d.error) return pjDim(d.error === 'git' ? L('Ce dossier n\'est pas un dépôt git.', 'This folder is not a git repository.') : teamErr(d));
+  if (!d.files || !d.files.length) return pjDim(L('Aucun changement non validé.', 'No uncommitted change.'));
+  const per = new Map(); let cur = null; for (const line of String(d.patch || '').split('\n')) { const m = /^diff --git a\/(.*) b\//.exec(line); if (m) { cur = m[1]; per.set(cur, []); continue; } if (cur && !/^(index |--- |\+\+\+ )/.test(line)) per.get(cur).push(line); }
+  return '<p class="pjdim">' + d.files.length + ' ' + esc(L('fichier(s) · lecture seule', 'file(s) · read only')) + (d.cut ? ' · ' + esc(L('diff coupé', 'diff cut')) : '') + '</p>' + d.files.map((f) => { const lines = per.get(f.path) || [];
+    return '<details class="dfile" data-f="' + esc(f.path) + '"' + (DOPEN.has(f.path) ? ' open' : '') + '><summary><span class="s">' + esc(f.status) + '</span><span class="p">' + esc(f.path) + '</span></summary>' + (lines.length ? '<pre class="dpatch">' + lines.slice(0, 1500).map((l) => '<span class="' + (l[0] === '+' ? 'a' : l[0] === '-' ? 'd' : l.startsWith('@@') ? 'h' : '') + '">' + (esc(l) || ' ') + '</span>').join('') + '</pre>' : f.status === '??' ? pjDim(L('Nouveau fichier, non suivi.', 'New file, not tracked.')) : '') + '</details>'; }).join('');
+}
+function tasksHtml(ts, room, empty) {   /* a room's tasks by where they stand, each with its status to change */
+  const st = TSTAT(); if (!ts.length) return pjDim(empty);
+  return ['working', 'review', 'blocked', 'todo', 'done'].map((k) => { const of = ts.filter((t) => t.status === k).reverse(); return of.length ? '<h4 class="tkh">' + esc(st[k]) + ' · ' + of.length + '</h4>' + of.map((t) => '<div class="tk"><div class="tkx">' + esc(t.text) + (t.note ? '<small>' + esc(t.note) + '</small>' : '') + '</div><span class="tko" style="color:' + pjColor(ownerOf(t)) + '">' + esc(ownerOf(t)) + '</span><select data-task="' + esc(t.id) + '" data-room="' + esc(room) + '" aria-label="' + esc(L('Statut', 'Status')) + '">' + Object.keys(st).map((x) => '<option value="' + x + '"' + (x === t.status ? ' selected' : '') + '>' + esc(st[x]) + '</option>').join('') + '</select></div>').join('') : ''; }).join('');
+}
+function taskAddHtml(room, agents, fixed) {   /* a new task, for one agent of the room (fixed: the agent of the page) */
+  if (!room || !agents.length) return '';
+  return '<form class="tadd" data-room="' + esc(room) + '">' + (fixed ? '<input type="hidden" name="o" value="' + esc(fixed) + '">' : '<select name="o" aria-label="' + esc(L('Pour', 'For')) + '">' + agents.map((a) => '<option value="' + esc(a.name) + '">' + esc(a.name) + '</option>').join('') + '</select>') + '<input name="t" maxlength="2000" autocomplete="off" placeholder="' + esc(L('Nouvelle tâche…', 'New task…')) + '" aria-label="' + esc(L('Nouvelle tâche', 'New task')) + '"><button class="btn" type="submit">' + esc(L('Ajouter', 'Add')) + '</button></form>';
+}
+function pjMsg(m, d) {
+  const me = m.from.tool === 'person', who = me ? L('Vous', 'You') : m.from.name, q = m.re && d.messages.find((x) => x.id === m.re), task = d.tasks.find((t) => t.msg === m.id), st = TSTAT();
+  const to = m.all ? L('tous', 'everyone') : (m.to || []).map((t) => t.name || t).join(', ');
+  return '<div class="pjm' + (me ? ' me' : '') + '"><i class="pja" style="background:' + (me ? 'var(--accent)' : pjColor(who)) + '">' + esc(String(who).slice(0, 1).toUpperCase()) + '</i><div class="pjb"><div class="pjw"><b>' + esc(who) + '</b> → ' + esc(to) + ' · ' + esc(actTime(m.at)) + '<button class="pjre" type="button" data-re="' + esc(m.id) + '">' + esc(L('Répondre', 'Reply')) + '</button></div>'
+    + (q ? '<div class="pjq">' + esc((q.from.tool === 'person' ? L('Vous', 'You') : q.from.name) + ': ' + clip(q.text, 160)) + '</div>' : '')
+    + (task ? '<div class="pjtk">☑ ' + esc(L('Tâche', 'Task')) + ' → <b>' + esc(ownerOf(task)) + '</b> <span class="tst ' + esc(task.status) + '">' + esc(st[task.status] || task.status) + '</span></div><div class="pjx">' + esc(task.text) + '</div>' : '<div class="pjx">' + esc(m.text) + '</div>') + '</div></div>';
+}
+function pjSkel() {
+  return '<div id="pjMiss"></div><div class="pjh" id="pjHead"></div><div class="pjcards" id="pjCards"></div><div class="pjbody"><section class="pjchat" aria-labelledby="pjCh"><h3 class="pjst" id="pjCh">' + esc(L('Conversation de la salle', 'Room chat')) + '</h3><div id="pjFeed" role="log" aria-live="polite"></div>'
+    + '<div class="pjcomp"><div class="pjrep" id="pjRep" hidden></div><form id="pjForm"><textarea id="pjText" rows="1" maxlength="8000" enterkeyhint="send" aria-label="' + esc(L('Message à la salle', 'Message to the room')) + '" placeholder="' + esc(L('Écrivez à toute la salle… @Nom pour un agent', 'Write to the whole room… @Name for one agent')) + '"></textarea><button class="btn pri" type="submit">' + esc(L('Envoyer', 'Send')) + '</button></form><div class="pjchips" id="pjChips"></div><div class="pjn" id="pjNote" role="status"></div></div></section>'
+    + '<section class="pjside"><div class="pjtabs" role="tablist" id="pjTabs"></div><div id="pjSide"></div><div id="pjAdd"></div></section></div>';
+}
+const pjNote = (t, ok) => { const n = $('#pjNote'); if (!n) return; n.textContent = t || ''; n.classList.toggle('ok', !!ok); clearTimeout(pjNote.t); if (t) pjNote.t = setTimeout(() => { n.textContent = ''; }, 6000); };
+function paintProject() {
+  const el = $('#boardv'); if (!el || prefs.view !== 'project') return;
+  if (el.dataset.sk !== prefs.lang) { el.dataset.sk = prefs.lang; el.innerHTML = pjSkel(); pjWire(); }
+  const R = PJ.room, d = PJ.data && !PJ.data.error ? PJ.data : null, here = d ? d.agents : [], rows = R ? pjRows(R) : [], team = !!window.TEAM_TOKEN;
+  el.classList.toggle('pjnone', !R); setH($('#pjMiss'), missHtml('b'));
+  if (!R) { setH($('#pjHead'), '<div class="pjt"><h2>' + esc(L('Aucun projet', 'No project yet')) + '</h2><small>' + esc(L('Un projet est un dossier où travaillent vos agents.', 'A project is a folder your agents work in.')) + '</small></div><span class="sp"></span>' + (team ? '<button class="btn pri" type="button" data-pj="newproj">＋ ' + esc(L('Projet', 'Project')) + '</button>' : '')); setH($('#pjCards'), ''); return; }
+  const nf = PJ.diff && !PJ.diff.error && PJ.diff.files ? PJ.diff.files.length : null, seen = new Set(rows.map(sessKey)), extra = here.filter((a) => !(a.proj && seen.has(a.proj + '/' + a.id))), na = rows.length + extra.length;
+  setH($('#pjHead'), '<div class="pjt"><h2>📁 ' + esc(pjName(R)) + '</h2><small>' + esc(R) + '</small></div><span class="pjk">' + esc(na === 1 ? L('1 agent', '1 agent') : L('{n} agents', '{n} agents').replace('{n}', na)) + (nf == null ? '' : ' · ' + esc(nf === 1 ? L('1 fichier non validé', '1 uncommitted file') : L('{n} fichiers non validés', '{n} uncommitted files').replace('{n}', nf))) + '</span><span class="sp"></span>'
+    + (team ? '<button class="btn' + (PJ.side === 'diff' ? ' on' : '') + '" type="button" data-pj="diff">± ' + esc(L('Changements', 'Changes')) + '</button><button class="btn pri" type="button" data-pj="new">＋ ' + esc(L('Agent', 'Agent')) + '</button>' : ''));
+  const ORD = { need: 0, working: 1, idle: 2, stopped: 3, done: 4 }, cs = rows.map((r) => ({ r, st: rowStatus(r) })).sort((a, b) => ORD[a.st.k] - ORD[b.st.k] || (b.r.mtime || 0) - (a.r.mtime || 0));
+  const card = (k, badge, name, st, line) => '<button class="pjcard ' + st.k + '" type="button"' + (k ? ' data-k="' + esc(k) + '"' : ' disabled') + ' title="' + esc(name + '\n' + st.w + (st.d ? ' · ' + st.d : '')) + '">' + badge + '<span class="x"><span class="n">' + esc(name) + '</span><span class="ss ' + st.k + '"><b>' + esc(st.w) + '</b>' + (st.d ? ' · ' + esc(st.d) : '') + '</span>' + (line ? '<span class="l">' + esc(line) + '</span>' : '') + '</span></button>';
+  const TB = { claude: '', codex: '_codex', antigravity: '_antigravity' }, AST = (a) => (a.state === 'working' ? { k: 'working', w: L('Au travail', 'Working'), d: '' } : (a.state === 'blocked' || (a.state === 'turn' && !a.worker)) ? { k: 'need', w: L('Vous attend', 'Needs you'), d: '' } : { k: 'idle', w: L('Inactif', 'Idle'), d: '' });
+  const all = [...cs.map(({ r, st }) => card(sessKey(r), toolBadge(r), agentName(r), st, st.k === 'working' && r.tool ? '⚙ ' + r.tool + (r.arg ? ' ' + clip(r.arg, 40) : '') : '')), ...extra.map((a) => card(a.proj && a.id ? a.proj + '/' + a.id : '', toolBadge({ proj: TB[a.tool] || '' }), a.name, AST(a), a.title ? clip(a.title, 60) : ''))];
+  const shown = PJ.more ? all : all.slice(0, Math.max(8, cs.filter((x) => x.st.k === 'need' || x.st.k === 'working').length));
+  setH($('#pjCards'), (shown.join('') || pjDim(L('Aucun agent dans ce projet pour l’instant.', 'No agent in this project yet.'))) + (all.length > shown.length ? '<button class="pjmore" type="button" data-pj="more">' + esc(L('{n} de plus', '{n} more').replace('{n}', all.length - shown.length)) + '</button>' : ''));
+  const f = $('#pjFeed'), stick = f.scrollHeight - f.scrollTop - f.clientHeight < 60;
+  setH(f, !team ? pjDim(NOTEAM()) : !PJ.data ? pjDim('…') : !d && PJ.data.error !== 'room' ? pjDim(teamErr(PJ.data)) : d && d.messages.length ? d.messages.map((m) => pjMsg(m, d)).join('') : '<p class="pjempty">' + esc(here.length ? L('Aucun message. Écrivez @ pour appeler un agent, ou /task @Nom … pour donner une tâche.', 'No message yet. Type @ to call an agent, or /task @Name … to give a task.') : L('Aucun agent dans cette salle. ＋ Agent en démarre un.', 'No agent in this room yet. ＋ Agent starts one.')) + '</p>');
+  if (stick) f.scrollTop = f.scrollHeight;
+  $('.pjcomp').hidden = !team; const m = PJ.re && d && d.messages.find((x) => x.id === PJ.re), rp = $('#pjRep'); rp.hidden = !m;
+  setH(rp, m ? '↩ ' + esc(L('Réponse à', 'Replying to')) + ' <b>' + esc(m.from.tool === 'person' ? L('Vous', 'You') : m.from.name) + '</b>: ' + esc(clip(m.text, 80)) + ' <button type="button" data-pj="unre" aria-label="' + esc(L('Annuler', 'Cancel')) + '">✕</button>' : '');
+  setH($('#pjChips'), (here.length > 1 ? '<button class="pjat" type="button" data-at="all">@all</button>' : '') + here.map((a) => '<button class="pjat" type="button" data-at="' + esc(String(a.name).replace(/\s+/g, '_')) + '" style="color:' + pjColor(a.name) + '">@' + esc(a.name) + '</button>').join('') + '<span>' + esc(L('Sans @, le message va à tous · /task @Nom … donne une tâche · Entrée pour envoyer', 'With no @, it goes to everyone · /task @Name … gives a task · Enter to send')) + '</span>');
+  const ts = d ? d.tasks : [];
+  setH($('#pjTabs'), team ? '<button type="button" role="tab" data-ps="tasks" aria-selected="' + (PJ.side !== 'diff') + '" class="' + (PJ.side !== 'diff' ? 'on' : '') + '">☑ ' + esc(L('Tâches', 'Tasks')) + (ts.length ? ' <i>' + ts.length + '</i>' : '') + '</button><button type="button" role="tab" data-ps="diff" aria-selected="' + (PJ.side === 'diff') + '" class="' + (PJ.side === 'diff' ? 'on' : '') + '">± ' + esc(L('Changements', 'Changes')) + (nf ? ' <i>' + nf + '</i>' : '') + '</button>' : '');
+  setH($('#pjSide'), !team ? '' : PJ.side === 'diff' ? diffHtml(PJ.diff) : !PJ.data ? pjDim('…') : tasksHtml(ts, R, L('Aucune tâche. Écrivez /task @Nom … dans le chat.', 'No task yet. Write /task @Name … in the chat.')));
+  setH($('#pjAdd'), team && PJ.side !== 'diff' ? taskAddHtml(R, here) : '');
+}
+function pjWire() {
+  const f = $('#pjForm'), ta = $('#pjText');
+  ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; };
+  ta.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } };
+  f.onsubmit = async (e) => { e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; try { await pjSend(ta); } finally { b.disabled = false; } };
+}
+const PJTOOL = { claude: 'claude', codex: 'codex', agy: 'agy', antigravity: 'agy', gemini: 'agy' }, PJTOOLN = { claude: 'claude', codex: 'codex', agy: 'antigravity' };
+function pjParse(text, here) {   /* the agents named (@Name, @all) and the tools named that have no agent in the room */
+  const names = new Set(), tools = new Set(); let all = false;
+  for (const m of text.matchAll(/(^|\s)@([\p{L}\p{N}._\-]+)/gu)) { const k = m[2].replace(/[.,;:!?]+$/, '').toLowerCase().replace(/_/g, ' ');
+    if (k === 'all' || k === 'everyone') { all = true; continue; } const a = here.find((x) => String(x.name).toLowerCase() === k); if (a) { names.add(a.name); continue; }
+    const tool = PJTOOL[k]; if (tool) { const of = here.filter((x) => x.tool === PJTOOLN[tool]); if (of.length === 1) names.add(of[0].name); else if (!of.length) tools.add(tool); } }
+  return { names: [...names], tools: [...tools], all };
+}
+async function pjSend(ta) {
+  const text = ta.value.trim(), d = PJ.data && !PJ.data.error ? PJ.data : null, here = d ? d.agents : [], done = () => { ta.value = ''; ta.oninput(); }; if (!text || !PJ.room) return;
+  const tk = /^\/task\s+/i.exec(text);
+  if (tk) { const body = text.slice(tk[0].length), p = pjParse(body, here), owner = p.names[0];
+    if (!owner) { pjNote(L('À qui ? /task @Nom …', 'For whom? /task @Name …')); return; }
+    const r = await teamApiCall('task', { room: PJ.room, owner, text: body.replace(/(^|\s)@[\p{L}\p{N}._\-]+/u, '$1').trim() || body });
+    if (r && r.ok) { done(); pjNote(L('Tâche donnée à {name}.', 'Task given to {name}.').replace('{name}', owner), true); pjLoad(); } else pjNote(teamErr(r)); return; }
+  const p = pjParse(text, here);
+  if (p.tools.length && !p.names.length && !p.all) { newAgent('', PJ.room, { tool: p.tools[0], task: text.replace(/(^|\s)@[\p{L}\p{N}._\-]+/u, '$1').trim() }); return; }
+  if (!here.length) { pjNote(L('Personne dans cette salle : démarrez un agent avec ＋ Agent.', 'Nobody is in this room: start an agent with ＋ Agent.')); return; }
+  const r = await teamApiCall('send', { room: PJ.room, to: p.all || !p.names.length ? 'all' : p.names, text, re: PJ.re || '' });
+  if (r && r.ok) { done(); PJ.re = ''; pjNote(L('Envoyé à {names}.', 'Sent to {names}.').replace('{names}', (r.to || []).join(', ')), true); pjLoad(); } else pjNote(teamErr(r));
+}
+$('#boardv').onclick = (e) => {
+  const t = e.target, b = t.closest('[data-pj]');
+  if (b) { const k = b.dataset.pj; if (k === 'diff') { PJ.side = 'diff'; pjDiff(); paintProject(); const s = $('#pjSide'); if (s) s.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } else if (k === 'new') newAgent('', PJ.room); else if (k === 'newproj') newProject(); else if (k === 'more') { PJ.more = true; paintProject(); } else if (k === 'unre') { PJ.re = ''; paintProject(); } else if (k === 'miss') {} return; }
+  const tab = t.closest('[data-ps]'); if (tab) { PJ.side = tab.dataset.ps; if (PJ.side === 'diff') pjDiff(); paintProject(); return; }
+  const c = t.closest('.pjcard[data-k]'); if (c) { const [p, ...i] = c.dataset.k.split('/'); S.sideNeed = false; setView(AGV()); goSession(p, i.join('/'), true); return; }
+  const re = t.closest('[data-re]'); if (re) { PJ.re = re.dataset.re; paintProject(); $('#pjText').focus(); return; }
+  const at = t.closest('[data-at]'); if (at) { const ta = $('#pjText'), v = ta.value, i = ta.selectionStart ?? v.length, w = '@' + at.dataset.at + ' ', pre = v.slice(0, i), sp = pre && !/\s$/.test(pre) ? ' ' : ''; ta.value = pre + sp + w + v.slice(i); const j = (pre + sp + w).length; ta.focus(); ta.setSelectionRange(j, j); ta.oninput(); }
+};
+// ---------- the Agent page's Changes and Tasks tabs: the folder's diff, and the room's tasks given to this agent ----------
+const AGP = { key: '', room: '', err: null, data: null, diff: null, dAt: 0, busy: false };
+async function agpLoad(force) {
+  if (prefs.view !== 'diff' && prefs.view !== 'tasks') return; const cur = S.cur, live = !!(S.live && !S.demo && cur && cur.id); if (!window.TEAM_TOKEN || !live) { paintAgp(); return; }
+  const key = sessKey(cur); if (AGP.key !== key) { Object.assign(AGP, { key, room: '', err: null, data: null, diff: null, dAt: 0 }); paintAgp(); }
+  if (AGP.busy) return; AGP.busy = true;
+  try { if (!AGP.room) { const w = await teamApiCall('where?' + new URLSearchParams({ proj: cur.proj, id: cur.id })); if (AGP.key !== key) return; AGP.room = (w && w.room) || ''; AGP.err = AGP.room ? null : w || { error: 'net' }; }
+    if (AGP.room && prefs.view === 'diff' && (force || Date.now() - AGP.dAt > 7000)) { AGP.dAt = Date.now(); const d = await teamApiCall('diff?' + new URLSearchParams({ room: AGP.room })); if (AGP.key === key) AGP.diff = d; }
+    if (AGP.room && prefs.view === 'tasks') { const d = await teamApiCall('room?' + new URLSearchParams({ room: AGP.room })); if (AGP.key === key) AGP.data = d; } } finally { AGP.busy = false; }
+  paintAgp();
+}
+function paintAgp() {
+  const el = $('#agp'); if (!el || (prefs.view !== 'diff' && prefs.view !== 'tasks')) return; const cur = S.cur, live = !!(S.live && !S.demo && cur && cur.id); let h, add = '';
+  if (!window.TEAM_TOKEN) h = pjDim(NOTEAM());
+  else if (!live) h = pjDim(S.demo || !S.live ? L('La conversation, les modifications et les tâches sont celles d’une session en direct.', 'Chat, changes and tasks belong to a live session.') : L('Choisissez une session à gauche.', 'Pick a session on the left.'));
+  else if (AGP.key !== sessKey(cur) || (!AGP.room && !AGP.err)) h = pjDim('…');
+  else if (!AGP.room) h = pjDim(teamErr(AGP.err));
+  else { const R = AGP.room, top = '<div class="agph"><span class="agpf">📁 <b>' + esc(pjName(R)) + '</b> <small>' + esc(R) + '</small></span><button class="btn" type="button" data-agp="proj">' + esc(L('Ouvrir le projet', 'Open the project')) + ' ›</button></div>';
+    if (prefs.view === 'diff') h = top + diffHtml(AGP.diff);
+    else { const d = AGP.data && !AGP.data.error ? AGP.data : null, me = d && d.agents.find((a) => a.proj === cur.proj && a.id === cur.id);
+      h = top + (!AGP.data ? pjDim('…') : !d ? pjDim(teamErr(AGP.data)) : !me ? pjDim(L('Cet agent n’est dans aucune salle d’équipe : on ne peut pas lui donner de tâche d’ici.', 'This agent is not in a team room, so it can’t be given tasks from here.')) : '<h3 class="agpt">☑ ' + esc(L('Tâches de {name}', 'Tasks of {name}').replace('{name}', me.name)) + '</h3>' + tasksHtml(d.tasks.filter((t) => ownerOf(t).toLowerCase() === String(me.name).toLowerCase()), R, L('Aucune tâche pour cet agent.', 'No task for this agent yet.')));
+      if (me) add = taskAddHtml(R, [me], me.name); } }
+  setH($('#agpMain'), h); setH($('#agpAdd'), add);
+}
+$('#agp').onclick = (e) => { if (e.target.closest('[data-agp="proj"]') && AGP.room) openProject(AGP.room); };
+document.addEventListener('change', async (e) => { const s = e.target.closest && e.target.closest('select[data-task]'); if (!s) return; s.disabled = true; const r = await teamApiCall('task', { room: s.dataset.room, id: s.dataset.task, status: s.value }); s.disabled = false; toast(r && r.ok ? L('Statut changé.', 'Status changed.') : teamErr(r)); pjLoad(); agpLoad(); });
+document.addEventListener('submit', async (e) => { const f = e.target.closest && e.target.closest('form.tadd'); if (!f) return; e.preventDefault(); const owner = f.elements.o.value, text = f.elements.t.value.trim(); if (!owner || !text) return; const b = f.querySelector('button'); b.disabled = true; const r = await teamApiCall('task', { room: f.dataset.room, owner, text }); b.disabled = false; if (r && r.ok) { f.elements.t.value = ''; toast(L('Tâche donnée à {name}.', 'Task given to {name}.').replace('{name}', owner)); pjLoad(); agpLoad(); } else toast(teamErr(r)); });
+document.addEventListener('toggle', (e) => { const d = e.target; if (d.classList && d.classList.contains('dfile')) { if (d.open) DOPEN.add(d.dataset.f); else DOPEN.delete(d.dataset.f); } }, true);
+setInterval(() => { if (document.hidden) return; if (prefs.view === 'project') { pjLoad(); if (Date.now() - PJ.dAt > 8000) pjDiff(); } else agpLoad(); }, 3000);
 async function openSession(proj, id) {
   if (!TOOL[proj]) prefs.proj = proj; S.pick = { proj, id }; savePrefs(); setView(prefs.view === 'call' ? 'call' : AGV());   // a Vibe or Codex session is listed under its tool, which is not a folder to follow: kept as the project, it left a window with no folder showing that tool's sessions only, for good
   if (S.live || S.demo) { if (S.demo) await setMode('live'); S.cur = null; fillProjects(); await followCurrent(); } else await setMode('live');
 }
-$('#boardv').onclick = (e) => {
-  const ft = e.target.closest('.bft'); if (ft) { prefs.boardTool = ft.dataset.tool; savePrefs(); paintBoard(); return; }
-  const pr = e.target.closest('.bpr'), put = e.target.closest('.bdo'), c = e.target.closest('.bcard'); if (pr) return openExternal(pr.dataset.url); if (!c) return;
-  if (put) { const proj = c.dataset.p, id = c.dataset.i, on = !put.dataset.undo;   // shown at once here, and told to the server, which the other windows ask
-    for (const list of [boardAll || [], S.rows]) { const r = list.find((x) => x.proj === proj && x.id === id); if (r) { if (on) r.done = 1; else delete r.done; } }
-    paintBoard(); paintTabs(); fetch('/api/done', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ proj, id, on }) }).catch(() => {}); return; }
-  openSession(c.dataset.p, c.dataset.i);
-};
 // Cmd/Ctrl+K: the palette. Go to any session from any view (those that need you first), or run a command of the app (Settings, a view, a new agent, Recap…)
 function palCmds() {
   const team = !!window.TEAM_TOKEN, sess = !!(S.cur && S.live && !S.demo), v = (k, ic, fr, en) => ({ ic, t: L(fr, en), run: () => { S.sideNeed = false; setView(k); } });
   return [
     { ic: '⚙', t: L('Réglages', 'Settings'), kb: '⌘,', run: () => openPrefs() },
-    { ic: '🎥', t: L('Standup', 'Standup'), run: () => { S.sideNeed = false; setView(prefs.view === 'board' ? AGV() : prefs.view); } },
-    v('board', '🏠', 'Accueil', 'Home'),
+    { ic: '📁', t: L('Projet', 'Project'), run: () => { S.sideNeed = false; setView('project'); } },
     { ic: '🔴', t: L('Vous attend', 'Needs you'), run: () => { S.sideNeed = true; if (!document.body.classList.contains('side-on')) document.body.classList.add('side-ov'); paintSide(); } },
     v('activity', '≡', 'Activité', 'Activity'), v('call', '👥', 'Appel', 'Call'), v('tree', '🌳', 'Arbre', 'Tree'),
     ...(team ? [v('diff', '±', 'Modifications', 'Changes'), v('tasks', '☑', 'Tâches', 'Tasks')] : []),
@@ -3387,7 +3511,7 @@ async function openSwitcher() {
         else { const [ic, en, fr] = BSTATE[x.state] || ['·', '', '']; html += `<div class="swr${i === sel ? ' on' : ''}" role="option" data-i="${i}"><span class="stc ${esc(x.state || '')}">${ic} ${esc(L(fr, en))}</span><b>${esc(title(x))}</b><i>${esc(niceProj(TOOL[x.proj] && x.dir ? x.dir : x.proj))}${TOOL[x.proj] ? ' · ' + esc(TOOL[x.proj]) : ''} · ${agoStr(now - x.mtime)}</i></div>`; } } }
     sel = Math.min(sel, Math.max(0, shown.length - 1)); $('#swl').innerHTML = html || `<div class="swr dim">${esc(L('Aucun résultat', 'No result'))}</div>`; const on = $('#swl .swr.on'); if (on) on.scrollIntoView({ block: 'nearest' });
   };
-  const pick = (i) => { const x = shown[i]; closeSwitcher(); if (!x) return; if (x.run) x.run(); else { S.sideNeed = false; if (prefs.view === 'board') setView(AGV()); openSession(x.proj, x.id); } };
+  const pick = (i) => { const x = shown[i]; closeSwitcher(); if (!x) return; if (x.run) x.run(); else { S.sideNeed = false; if (prefs.view === 'project') setView(AGV()); openSession(x.proj, x.id); } };
   $('#swq').oninput = () => { sel = 0; draw(); };
   $('#swq').onkeydown = (e) => { if (e.key === 'ArrowDown') { sel = Math.min(shown.length - 1, sel + 1); draw(); e.preventDefault(); } else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); draw(); e.preventDefault(); } else if (e.key === 'Enter') pick(sel); else if (e.key === 'Escape') closeSwitcher(); };
   $('#swl').onclick = (e) => { const r = e.target.closest('.swr[data-i]'); if (r) pick(+r.dataset.i); };
@@ -3397,7 +3521,7 @@ async function openSwitcher() {
   if ($('#swq')) draw();
 }
 function closeSwitcher() { const sw = $('#switcher'); if (sw) sw.remove(); }
-setInterval(() => { if (!document.hidden) { renderBoardView(); pollMissing(); } }, 2500);
+setInterval(() => { if (!document.hidden) { pollMissing(); } }, 2500);
 // ---------- Claude Code open in a folder, with no session file the app can find (GET /api/missing, server.js): one line in the Sessions view and on the empty call, with why ----------
 let MISSING = [], missOpen = false;
 function missHtml(w) {
@@ -3405,7 +3529,7 @@ function missHtml(w) {
   const why = L('Retirez CLAUDE_CODE_SKIP_PROMPT_HISTORY de votre profil de shell, puis relancez Claude Code.', 'Remove CLAUDE_CODE_SKIP_PROMPT_HISTORY from your shell profile, then start Claude Code again.'), v = (t) => esc(t).replace('CLAUDE_CODE_SKIP_PROMPT_HISTORY', '<code class="mv">CLAUDE_<wbr>CODE_<wbr>SKIP_<wbr>PROMPT_<wbr>HISTORY</code>');   // the one cause the app can see: Claude Code writes its status there but no transcript (an inherited CLAUDE_CODE_CHILD_SESSION writes neither; another CLAUDE_CONFIG_DIR writes its status elsewhere)
   return `<details class="miss" data-w="${w}"${missOpen ? ' open' : ''}><summary>${v(L('Claude Code est ouvert dans {0} mais n’enregistre aucun historique (CLAUDE_CODE_SKIP_PROMPT_HISTORY est défini) : Tolai ne peut pas le suivre.', 'Claude Code is open in {0} but saves no history (CLAUDE_CODE_SKIP_PROMPT_HISTORY is set), so Tolai cannot follow it.').replace('{0}', () => n))} <u title="${esc(why)}">${esc(L('Pourquoi ?', 'Why?'))}</u></summary><ul><li>${v(why)}</li></ul></details>`;
 }
-function paintMissing() { paintBoard(); const el = $('#eMiss'), h = missHtml('e'); if (el && el.dataset.k !== h) { el.dataset.k = h; el.innerHTML = h; } }
+function paintMissing() { paintProject(); const el = $('#eMiss'), h = missHtml('e'); if (el && el.dataset.k !== h) { el.dataset.k = h; el.innerHTML = h; } }
 async function pollMissing() {   // live only: the demo, a replay and an older server (no such address) ask nothing. Local, and the server looks at most every 10 s
   if (!S.live || S.demo || pollMissing.off || pollMissing.busy) { if (MISSING.length && (!S.live || S.demo)) { MISSING = []; paintMissing(); } return; } pollMissing.busy = true;
   try { const r = await fetch('/api/missing'); if (r.status === 404) pollMissing.off = true; const a = r.ok ? await r.json() : [], next = Array.isArray(a) ? a.filter((m) => m && typeof m === 'object') : []; if (JSON.stringify(next) !== JSON.stringify(MISSING)) { MISSING = next; paintMissing(); } } catch {} finally { pollMissing.busy = false; }
@@ -3529,22 +3653,22 @@ function paintHid() {   // ⚙ Settings → Display: the projects taken off the 
 }
 function needRows() { return (S.rows || []).filter((r) => (r.state === 'blocked' || r.state === 'turn') && !r.done); }
 function paintSide() {
-  const list = $('#sideList'); if (!list) return; const live = S.live && !S.demo, q = ($('#sideQ').value || '').trim().toLowerCase(), cur = S.cur, ck = cur ? sessKey(cur) : '', view = prefs.view === 'board' ? 'board' : 'call';
-  const need = live ? needRows() : []; $('#nNeed').textContent = need.length ? String(need.length) : ''; $('#side .snav.need').classList.toggle('has', need.length > 0); const nl = $('#nLive'); nl.textContent = live ? L('direct', 'live') : ''; nl.classList.toggle('live', live && (S.rows || []).some((r) => r.state === 'working' || r.state === 'waiting'));
-  document.querySelectorAll('#side .snav').forEach((b) => b.classList.toggle('on', b.dataset.n === 'need' ? S.sideNeed : !S.sideNeed && b.dataset.n === view));
+  const list = $('#sideList'); if (!list) return; const live = S.live && !S.demo, q = ($('#sideQ').value || '').trim().toLowerCase(), cur = S.cur, ck = cur ? sessKey(cur) : '', onPj = prefs.view === 'project' && PJ.room;
+  const need = live ? needRows() : []; $('#nNeed').textContent = need.length ? String(need.length) : ''; $('#side .snav.need').classList.toggle('has', need.length > 0);
+  $('#side .snav.need').classList.toggle('on', S.sideNeed);
   $('#sideStat').textContent = S.demo ? L('Démo', 'Demo') : S.live ? '● ' + L('En direct', 'Live') : L('Relecture', 'Replay');
   let html;
   if (!live) html = `<div class="none">${esc(S.demo ? L('La démo n’a qu’une session.', 'The demo has one session.') : L('Relecture : la liste des sessions est en direct.', 'Replay: the sessions list is live.'))}</div>`;
   else {
     const rows = (S.sideNeed ? need : S.rows || []).filter((r) => !q || (agentName(r) + ' ' + tabName(r) + ' ' + projOf(r) + ' ' + (TOOL[r.proj] || 'Claude')).toLowerCase().includes(q));
     const groups = new Map(); for (const r of rows) { const g = projOf(r); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); }
-    html = [...groups].map(([g, rs]) => `<div class="sproj" title="${esc(projPath(rs[0]) || g)}"><span class="pn">📁 ${esc(g)}</span>${S.sideNeed ? '' : `<button class="px" type="button" data-hide="${esc(g)}" title="${esc(L('Retirer ce projet de la liste', 'Remove this project from the list'))}" aria-label="${esc(L('Retirer ce projet de la liste', 'Remove this project from the list'))}">✕</button>`}</div>`
+    html = [...groups].map(([g, rs]) => { const gp = projPath(rs[0]), gon = !!onPj && !!gp && (gp === PJ.room || gp.startsWith(PJ.room + '/')); return `<div class="sproj${gon ? ' on' : ''}" title="${esc(gp || g)}"><button class="pn" type="button" data-pj="${esc(sessKey(rs[0]))}" aria-current="${gon ? 'page' : 'false'}">📁 ${esc(g)}</button>${S.sideNeed ? '' : `<button class="px" type="button" data-hide="${esc(g)}" title="${esc(L('Retirer ce projet de la liste', 'Remove this project from the list'))}" aria-label="${esc(L('Retirer ce projet de la liste', 'Remove this project from the list'))}">✕</button>`}</div>`
       + (S.hideAsk === g ? `<div class="pask"><p>${esc(L('Retirer {p} de la liste ? Ses fichiers de session restent ; ses agents en arrière-plan s’arrêtent. Il revient dès qu’une de ses sessions bouge, ou par ⚙ Réglages.', 'Remove {p} from the list? Its session files stay; its background agents stop. It comes back as soon as one of its sessions moves, or from ⚙ Settings.').replace('{p}', g))}</p><button class="yes" type="button" data-hideok="${esc(g)}">${esc(L('Retirer', 'Remove'))}</button><button class="no" type="button" data-hideno="1">${esc(L('Annuler', 'Cancel'))}</button></div>` : '') + rs.map((r) => { const k = sessKey(r), st = rowStatus(r), nm = agentName(r), sl = st.w + (st.d ? ' · ' + st.d : '');
-      return `<button class="srow${k === ck ? ' on' : ''}" type="button" data-k="${esc(k)}" data-st="${st.k}" title="${esc(nm + '\n' + (TOOL[r.proj] || 'Claude') + ' · ' + sl)}">${toolBadge(r)}<span class="sx"><span class="t">${esc(nm)}</span><span class="ss ${st.k}">${esc(sl)}</span></span></button>`; }).join('') + (window.TEAM_TOKEN && !S.sideNeed ? `<button class="srow snew" type="button" data-new="${esc(sessKey(rs[0]))}">＋ ${esc(L('Nouvel agent', 'New agent'))}</button>` : '')).join('')
+      return `<button class="srow${k === ck && !onPj ? ' on' : ''}" type="button" data-k="${esc(k)}" data-st="${st.k}" title="${esc(nm + '\n' + (TOOL[r.proj] || 'Claude') + ' · ' + sl)}">${toolBadge(r)}<span class="sx"><span class="t">${esc(nm)}</span><span class="ss ${st.k}">${esc(sl)}</span></span></button>`; }).join('') + (window.TEAM_TOKEN && !S.sideNeed ? `<button class="srow snew" type="button" data-new="${esc(sessKey(rs[0]))}">＋ ${esc(L('Nouvel agent', 'New agent'))}</button>` : ''); }).join('')
       || `<div class="none">${esc(S.sideNeed ? L('Personne ne vous attend.', 'Nobody needs you.') : L('Aucune session.', 'No session.'))}</div>` + (window.TEAM_TOKEN && !S.sideNeed ? `<button class="srow snew" type="button" data-proj="1">＋ ${esc(L('Nouveau projet', 'New project'))}</button>` : '');
   }
   if (html !== paintSide.html) list.innerHTML = paintSide.html = html;
-  sessFrame();
+  teamUI(); paintProject(); paintAgp();
   const cr = cur && S.rows ? rowOf(cur) : null, t = $('#crumb'); if (t) t.textContent = cur && cur.proj && !S.demo ? '📁 ' + projOf(cr || cur) + ' · ' + (TOOL[cur.proj] || 'Claude') : '';
   if (cr && live) { const nm = agentName(cr); if (nm && $('#subtitle').textContent !== nm) { S.title = nm; $('#subtitle').textContent = nm; } }   /* the title bar names the agent as the list does */
   paintHead(cr && live ? cr : null);
@@ -3556,7 +3680,7 @@ function paintHead(cr) {   /* the Agent page's header: the status in words (rowS
 }
 $('#bStop').onclick = async () => { const b = $('#bStop'), pid = +b.dataset.pid; if (!pid) return; b.disabled = true; const r = await teamApiCall('stop', { pid }); b.disabled = false; toast(r && r.ok ? '■ ' + L('Agent arrêté', 'Agent stopped') : teamErr(r)); teamNames(); };
 function shellText() {
-  [['#bMute', L('Voix', 'Voice'), L('Son (touche M)', 'Sound (M key)')], ['#bPlay', S.playing === false ? L('Lecture', 'Play') : L('Pause', 'Pause'), L('Pause / Lecture (espace)', 'Pause / Play (space)')], ['#bLog', L('Transcription', 'Transcript'), L('Transcription', 'Transcript')], ['#bReact', L('Réactions', 'Reactions'), L('Barre de réactions', 'Reactions bar')], ['#bRecap', L('Récap', 'Recap'), L('Récapitulatif', 'Recap')], ['#bTeam', L('Équipe', 'Team'), L('Équipe', 'Team')], ['#bFull', L('Plein écran', 'Full screen'), L('Plein écran (Échap pour sortir)', 'Full screen (Esc to leave)')], ['#bSide', '', L('Sessions', 'Sessions')], ['#sideX', '', L('Masquer la barre latérale', 'Hide the sidebar')], ['#sideMenu', '', L('Réglages', 'Settings')], ['#bInsp', '', L('Détails', 'Details')]].forEach(([id, l, t]) => { const b = $(id); if (!b) return; if (l) b.dataset.l = l; b.title = t; b.setAttribute('aria-label', t); });
+  [['#bMute', L('Voix', 'Voice'), L('Son (touche M)', 'Sound (M key)')], ['#bPlay', S.playing === false ? L('Lecture', 'Play') : L('Pause', 'Pause'), L('Pause / Lecture (espace)', 'Pause / Play (space)')], ['#bLog', L('Transcription', 'Transcript'), L('Transcription', 'Transcript')], ['#bReact', L('Réactions', 'Reactions'), L('Barre de réactions', 'Reactions bar')], ['#bRecap', L('Récap', 'Recap'), L('Récapitulatif', 'Recap')], ['#bFull', L('Plein écran', 'Full screen'), L('Plein écran (Échap pour sortir)', 'Full screen (Esc to leave)')], ['#bSide', '', L('Sessions', 'Sessions')], ['#sideX', '', L('Masquer la barre latérale', 'Hide the sidebar')], ['#sideMenu', '', L('Réglages', 'Settings')], ['#bInsp', '', L('Détails', 'Details')]].forEach(([id, l, t]) => { const b = $(id); if (!b) return; if (l) b.dataset.l = l; b.title = t; b.setAttribute('aria-label', t); });
   $('#sideQ').placeholder = L('Rechercher une session…', 'Search sessions…'); $('#sideQ').setAttribute('aria-label', L('Rechercher une session', 'Search sessions')); $('#ctl').setAttribute('aria-label', L('Commandes de l’appel', 'Call controls'));
   $('#side').setAttribute('aria-label', L('Sessions', 'Sessions')); paintSide.html = ''; paintSide(); prefsLabels(); paintInsp(); paintHid(); $('#sNewProj').title = L('Nouveau projet', 'New project'); $('#sNewProj').setAttribute('aria-label', L('Nouveau projet', 'New project'));
 }
@@ -3567,8 +3691,9 @@ $('#side').onclick = (e) => {
   const hk = e.target.closest('[data-hideok]'); if (hk) { hideProject(hk.dataset.hideok); return; }
   const nw = e.target.closest('.snew'); if (nw) { if (nw.dataset.proj) newProject(); else newAgent(nw.dataset.new); return; }
   if (e.target.closest('#sNewProj')) { newProject(); return; }
-  const r = e.target.closest('.srow'); if (r) { const [p, i] = r.dataset.k.split('/'); S.sideNeed = false; if (prefs.view === 'board') setView(AGV()); goSession(p, i, true); if (!document.body.classList.contains('side-on')) document.body.classList.remove('side-ov'); paintSide(); return; }
-  const n = e.target.closest('.snav'); if (n) { if (n.dataset.n === 'need') { S.sideNeed = !S.sideNeed; paintSide(); return; } S.sideNeed = false; setView(n.dataset.n === 'board' ? 'board' : prefs.view === 'board' ? AGV() : prefs.view); paintSide(); return; }
+  const pj = e.target.closest('#sideList [data-pj]'); if (pj) { const row = (S.rows || []).find((x) => sessKey(x) === pj.dataset.pj); if (row) roomOf(row).then(openProject); if (!document.body.classList.contains('side-on')) document.body.classList.remove('side-ov'); return; }
+  const r = e.target.closest('.srow'); if (r) { const [p, i] = r.dataset.k.split('/'); S.sideNeed = false; if (prefs.view === 'project') setView(AGV()); goSession(p, i, true); if (!document.body.classList.contains('side-on')) document.body.classList.remove('side-ov'); paintSide(); return; }
+  const n = e.target.closest('.snav'); if (n) { S.sideNeed = !S.sideNeed; paintSide(); return; }
   if (e.target.closest('#sideX')) sideToggle(); else if (e.target.closest('#sideMenu')) { e.stopPropagation(); $('#bMenu').click(); }
 };
 $('#sideQ').oninput = () => paintSide();
@@ -3578,7 +3703,7 @@ $('#bRecap').onclick = () => openRecap();
 $('#bReact').onclick = () => { const b = document.querySelector('#prefs .mi[data-t=reactions]'); if (b) b.click(); $('#bReact').classList.toggle('on', !!prefs.reactions); };
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('fs')) fullScreen(false); else if (e.key === 'Escape' && document.body.classList.contains('side-ov')) document.body.classList.remove('side-ov'); });
 addEventListener('resize', sideFit); sideFit(); setTimeout(() => $('#bReact').classList.toggle('on', !!prefs.reactions), 0);
-// ---- Phase B: the session tabs Chat, Changes, Tasks and the composer (public/chat.html embedded), a worker's name in the sidebar, a new agent, hand off. All only with the team on (TEAM_TOKEN).
+// ---- Phase B: a worker's name in the sidebar, a new agent, hand off. All only with the team on (TEAM_TOKEN).
 S.tAg = new Map();
 const GENERIC = /^(Claude|Claude Code|Codex|Antigravity|Gemini|Vibe|Mistral Vibe|Cowork)( \d+)?$/i, clip = (t, n = 60) => { t = (String(t || '').split('\n').find((x) => x.trim()) || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const agentTask = (r) => (r.title && !UNTITLED.test(r.title) && !/^You are "/.test(r.title) ? clip(r.title) : '');   /* what the session works on: its title, shortened */
@@ -3596,18 +3721,11 @@ function rowStatus(r) {   /* one status vocabulary for an agent: k (working, nee
   return { k: 'idle', w: L('Inactif', 'Idle'), d: ago };
 }
 async function teamNames() { try { const r = await (await fetch('/api/team/agents')).json(); const m = new Map(); S.tAgents = r.agents || []; S.tWork = (r.agents || []).filter((a) => a.worker && a.pid && a.proj && a.id); for (const a of r.agents || []) if (a.proj && a.id && a.name) m.set(a.proj + '/' + a.id, a.name); const was = [...S.tAg].join(); S.tAg = m; if ([...m].join() !== was) { paintSide.html = ''; paintSide(); } } catch {} }
-const SESS_PANES = ['chat', 'diff', 'tasks'];
-function sessFrame() {   // the embedded chat follows the session on screen and the tab: chat, changes, tasks, or only the composer under Call and Tree
-  const cur = S.cur, on = !!(window.TEAM_TOKEN && cur && cur.proj && cur.id && S.live && !S.demo && prefs.view !== 'board');
+function teamUI() {   /* with the team on: the body says so, and ⇄ Hand off is in the Agent page's header */
+  const cur = S.cur, on = !!(window.TEAM_TOKEN && cur && cur.proj && cur.id && S.live && !S.demo && prefs.view !== 'project');
   document.body.classList.toggle('team', !!window.TEAM_TOKEN); document.body.classList.toggle('teamon', on);
   const b = $('#bHand'); if (b) { b.style.display = on ? '' : 'none'; b.textContent = '⇄ ' + L('Passer à…', 'Hand off…'); }
-  $('#sessOff').textContent = window.TEAM_TOKEN ? (S.demo || !S.live ? L('La conversation, les modifications et les tâches sont celles d’une session en direct.', 'Chat, changes and tasks belong to a live session.') : L('Choisissez une session à gauche.', 'Pick a session on the left.')) : L('La conversation, les modifications et les tâches passent par l’équipe : lancez Tolai avec --team (ou TOLAI_TEAM=on), puis rouvrez l’appel.', 'Chat, changes and tasks go through the team: start Tolai with --team (or TOLAI_TEAM=on), then open the call again.');
-  if (!on || prefs.view === 'activity') return; const pane = SESS_PANES.includes(prefs.view) ? prefs.view : 'comp', key = cur.proj + '/' + cur.id;
-  let f = $('#sessf'); if (!f) { f = document.createElement('iframe'); f.id = 'sessf'; f.title = 'Chat'; $('#sessOff').before(f); }   /* made only with the team on: without it the page holds no frame */
-  if (sessFrame.key !== key) { sessFrame.key = key; sessFrame.pane = pane; f.src = '/chat.html?' + new URLSearchParams({ embed: '1', proj: cur.proj, id: cur.id, p: pane }); }
-  else if (sessFrame.pane !== pane) { sessFrame.pane = pane; try { f.contentWindow.postMessage({ asPane: pane }, location.origin); } catch {} }
 }
-addEventListener('message', (e) => { if (e.origin === location.origin && e.source === ($('#sessf') || {}).contentWindow && e.data && Number.isFinite(e.data.asComp)) document.body.style.setProperty('--compH', Math.max(48, Math.min(420, e.data.asComp + 2)) + 'px'); });
 // ⓘ The inspector, on the right: who is in the session on screen and what they are doing, the files made for you, the tasks of its room (team on), and the session in numbers. Read from what the call already holds; the tasks from /api/team (every 10 s, only while it is open)
 const INSP = { key: '', room: '', tasks: [], at: 0 };
 function inspToggle(on) { prefs.insp = on === undefined ? !prefs.insp : !!on; savePrefs(); document.body.classList.toggle('insp', !!prefs.insp); $('#bInsp').classList.toggle('on', !!prefs.insp); $('#bInsp').setAttribute('aria-pressed', String(!!prefs.insp)); paintInsp(); later('lay', layout); }
@@ -3643,11 +3761,11 @@ function tForm(html, go) {   // the small form of New agent and Hand off
   return { go: $('#tfGo'), msg: (m) => { $('#tfMsg').textContent = m; }, close };
 }
 const MODES = () => `<select id="tfMode"><option value="edit">${esc(L('Peut modifier les fichiers', 'May edit files'))}</option><option value="read">${esc(L('Lecture seule', 'Read only'))}</option><option value="full">⚠ ${esc(L('Accès complet : toute commande, apps, navigateur', 'Full access: any command, apps, browser'))}</option></select>`;
-async function newAgent(k) {   // ＋ New agent: a worker of the team started in the folder of this group's sessions
-  const [proj, id] = k.split('/'), w = await teamApiCall('where?proj=' + encodeURIComponent(proj) + '&id=' + encodeURIComponent(id));
+async function newAgent(k, room, pre) {   // ＋ New agent: a worker of the team started in the folder of this group's sessions
+  const [proj, id] = String(k || '').split('/'), w = room ? { room } : await teamApiCall('where?proj=' + encodeURIComponent(proj) + '&id=' + encodeURIComponent(id));   /* room: the Project page's folder */
   if (!w.room) { toast(teamErr(w)); return; }
   const f = tForm(`<h3>${esc(L('Nouvel agent dans {folder}', 'New agent in {folder}').replace('{folder}', w.room.split('/').pop()))}</h3><div class="row"><select id="tfTool"><option value="claude">Claude</option><option value="codex">Codex</option><option value="agy">Antigravity</option></select><input id="tfName" maxlength="40" placeholder="${esc(L('Nom (facultatif)', 'Name (optional)'))}">${MODES()}</div><label class="row"><input type="checkbox" id="tfNet"> ${esc(L('Réseau pour ses commandes (Codex)', 'Network for its commands (Codex)'))}</label><label class="row" title="${esc(L('Sans cette case, l\'agent navigue sans fenêtre (headless) : vous voyez ses pages dans l\'appel, par ses captures. Cochée : une fenêtre Chrome s\'ouvre aussi sur votre écran.', 'Unchecked, the agent browses without a window (headless): you see its pages in the call, through its screenshots. Checked: a Chrome window also opens on your screen.'))}"><input type="checkbox" id="tfShow"> ${esc(L('Afficher le navigateur', 'Show the browser'))}</label><textarea id="tfTask" maxlength="4000" placeholder="${esc(L('Que doit-il faire ?', 'What should it do?'))}"></textarea>`);
-  f.go.textContent = L('Démarrer', 'Start'); $('#tfTask').focus();
+  f.go.textContent = L('Démarrer', 'Start'); if (pre) { if (pre.tool) $('#tfTool').value = pre.tool; if (pre.task) $('#tfTask').value = pre.task; } $('#tfTask').focus();
   f.go.onclick = async () => { f.go.disabled = true; const r = await teamApiCall('start', { tool: $('#tfTool').value, name: $('#tfName').value.trim(), mode: $('#tfMode').value, task: $('#tfTask').value.trim(), network: $('#tfTool').value === 'codex' && $('#tfNet').checked, browser: $('#tfShow').checked ? 'visible' : 'headless', room: w.room }); f.go.disabled = false; if (!r.ok) { f.msg(teamErr(r)); return; } f.close(); toast(L('L\'agent démarre…', 'The agent is starting…')); setTimeout(teamNames, 2500); };
 }
 async function newProject() {   // ＋ New project: an agent in a folder of yours, even one no session has used yet (made if asked)
@@ -3796,7 +3914,7 @@ function applyLang() {
   document.querySelectorAll('#viewSeg button').forEach((b) => { b.title = b.textContent; });   // in a narrow window they are icons: the name stays as a tooltip
   $('#callTrMi').style.display = CALL_LANG[prefs.lang] && !FR() ? '' : 'none'; $('#callTrMi').dataset.t = NATURAL.has(CALL_LANG[prefs.lang]) ? 'callNew' : 'callTr';   /* German, Danish, Japanese, Korean: a yes of their own (callNew), off until given */
   const sel = $('#langSel'); if (!sel.options.length) sel.innerHTML = LANGS.map(([c, n]) => `<option value="${c}">${n}</option>`).join(''); sel.value = prefs.lang;
-  [['#bPlay', L('Pause / Lecture (espace)', 'Pause / Play (space)')], ['#bLog', L('Transcription', 'Transcript')], ['#bMute', L('Son (touche M)', 'Sound (M key)')], ['#bTeam', L('Équipe', 'Team')], ['#bMenu', L('Réglages', 'Settings')], ['#dclose', L('Fermer', 'Close')], ['#officeVol', L('Volume de l’ambiance', 'Ambience volume')], ['#voiceVol', L('Volume des voix', 'Voice volume')], ['#musicVol', L('Volume de la musique', 'Music volume')], ['#liveProj', L('Projet à suivre', 'Project to follow')], ['#reactBar', L('Réactions', 'Reactions')], ['#logQ', L('Rechercher dans la transcription', 'Search the transcript')], ['#roster', L('Agents', 'Agents')], ['#leadName', L('Nom de l’agent principal', 'Lead agent name')], ['#dren', L('Renommer', 'Rename')]].forEach(([q, t]) => { const el = $(q); if (!el) return; el.title = t; el.setAttribute('aria-label', t); }); $('#logQ').placeholder = L('Rechercher…', 'Search…'); $('#menuQ').placeholder = L('Chercher un réglage…', 'Search settings…'); $('#menuQ').setAttribute('aria-label', $('#menuQ').placeholder); $('#sps').setAttribute('aria-label', L('Vitesses prédéfinies', 'Speed presets')); document.querySelectorAll('#reactBar button').forEach((b) => b.setAttribute('aria-label', b.dataset.e));
+  [['#bPlay', L('Pause / Lecture (espace)', 'Pause / Play (space)')], ['#bLog', L('Transcription', 'Transcript')], ['#bMute', L('Son (touche M)', 'Sound (M key)')], ['#bMenu', L('Réglages', 'Settings')], ['#dclose', L('Fermer', 'Close')], ['#officeVol', L('Volume de l’ambiance', 'Ambience volume')], ['#voiceVol', L('Volume des voix', 'Voice volume')], ['#musicVol', L('Volume de la musique', 'Music volume')], ['#liveProj', L('Projet à suivre', 'Project to follow')], ['#reactBar', L('Réactions', 'Reactions')], ['#logQ', L('Rechercher dans la transcription', 'Search the transcript')], ['#roster', L('Agents', 'Agents')], ['#leadName', L('Nom de l’agent principal', 'Lead agent name')], ['#dren', L('Renommer', 'Rename')]].forEach(([q, t]) => { const el = $(q); if (!el) return; el.title = t; el.setAttribute('aria-label', t); }); $('#logQ').placeholder = L('Rechercher…', 'Search…'); $('#menuQ').placeholder = L('Chercher un réglage…', 'Search settings…'); $('#menuQ').setAttribute('aria-label', $('#menuQ').placeholder); $('#sps').setAttribute('aria-label', L('Vitesses prédéfinies', 'Speed presets')); document.querySelectorAll('#reactBar button').forEach((b) => b.setAttribute('aria-label', b.dataset.e));
   shellText();   /* the sidebar, the title bar's ☰ and the meeting control bar: their names in this language */
   leadField(); subField();
   $('#gB').textContent = L('🔊 Activer le son', '🔊 Turn on sound'); $('#gB').title = L('Ou cliquez n’importe où dans l’appel', 'Or click anywhere in the call');
@@ -3819,7 +3937,7 @@ async function audioSync(claim) {   // heartbeat + ownership: avoids two Tolai w
 const claimAudio = () => { S.owner = CID; applyMute(); audioSync(true); };
 setInterval(() => audioSync(false), 1500);
 function toggleMute() { if (S.hush) return joinSound(); if (elsewhere()) { AUD.muted = false; claimAudio(); return; } if (AUD.muted) { AUD.muted = false; prefs.zen = false; } else if (prefs.zen) AUD.muted = true; else prefs.zen = true; savePrefs(); document.querySelectorAll('.mi[data-t="zen"] .sw').forEach((w) => w.classList.toggle('on', !!prefs.zen)); syncSwitches(); applyMute(); }   // 🔊 everything → 🔔 zen (only the alerts) → 🔇 nothing
-function setView(v) { if (v === 'chat' || !v) v = AGV(); if (v === 'board' && document.body.classList.contains('fs')) fullScreen(false); prefs.view = v; savePrefs(); setTimeout(paintSide, 0); document.body.classList.toggle('tree', v === 'tree'); document.body.classList.toggle('board', v === 'board'); for (const k of ['diff', 'tasks', 'call', 'activity']) document.body.classList.toggle('v-' + k, v === k); sessFrame(); if (v === 'board') renderBoardView(); document.querySelectorAll('#viewSeg button').forEach((b) => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-selected', b.dataset.v === v); }); renderTree(); if (v === 'activity') renderAct(true); }
+function setView(v) { if (v === 'chat' || !v) v = AGV(); if (v === 'board') v = 'project'; if (v === 'project' && document.body.classList.contains('fs')) fullScreen(false); prefs.view = v; savePrefs(); setTimeout(paintSide, 0); document.body.classList.toggle('tree', v === 'tree'); document.body.classList.toggle('board', v === 'project'); for (const k of ['diff', 'tasks', 'call', 'activity', 'project']) document.body.classList.toggle('v-' + k, v === k); teamUI(); pjHash(); if (v === 'project') { if (!PJ.room) pjPick(); paintProject(); pjLoad(); pjDiff(); } if (v === 'diff' || v === 'tasks') { paintAgp(); agpLoad(true); } document.querySelectorAll('#viewSeg button').forEach((b) => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-selected', b.dataset.v === v); }); renderTree(); if (v === 'activity') renderAct(true); }
 const AGV = () => (prefs.home === 'call' ? 'call' : 'activity');   /* the screen a session opens on: its Activity, or the call (⚙ → Display → Default screen) */
 const ACT = { k: '', s: '' }, STEPN = { Read: 'read', NotebookRead: 'read', Grep: 'search', Glob: 'search', LS: 'search', ToolSearch: 'search', Edit: 'edit', MultiEdit: 'edit', NotebookEdit: 'edit', Write: 'write', Bash: 'run', WebFetch: 'web', WebSearch: 'web', Task: 'delegate', Agent: 'delegate', TodoWrite: 'plan', ExitPlanMode: 'plan' };
 const actTime = (ts) => { const d = new Date(typeof ts === 'number' ? ts : Date.parse(ts || '')); if (isNaN(d)) return ''; try { return d.toLocaleTimeString(prefs.lang || undefined, { hour: '2-digit', minute: '2-digit' }); } catch { return d.toTimeString().slice(0, 5); } };
@@ -4044,7 +4162,7 @@ $('#mExport').onclick = () => { $('#menu').classList.remove('on'); exportVideo()
 $('#mClip').onclick = () => { $('#menu').classList.remove('on'); exportVideo(0, 0, 25000); };
 $('#mBrowser').onclick = () => { $('#menu').classList.remove('on'); window.parent.postMessage({ tolai: 'openBrowser' }, '*'); };
 $('#seek').oninput = (e) => seekTo(+e.target.value);
-$('#eNew').onclick = () => teamOpen();   /* the Team panel: start an agent in a room */
+$('#eNew').onclick = () => newProject();   /* no session yet: an agent in a folder of yours */
 $('#eAll').onclick = () => { prefs.allSessions = true; savePrefs(); document.querySelectorAll('.mi[data-t=allSessions] .sw').forEach((x) => x.classList.add('on')); allSessionsChanged(); };   /* every session again, as ⚙ Settings → Display */
 $('#eDemo').onclick = async () => { await setMode('demo'); if (S.demo && !S.playing) togglePlay(); };   // "Watch the demo" plays it
 // The live call plays as soon as the page opens, silent: a browser lets a page make sound only after a click or a key. The first one, anywhere, turns the sound on (the chip at the top says so).
@@ -4079,7 +4197,7 @@ function answerAt(c) {
 function goAttn(others, open) {   // the next thing that needs you: an agent of this session, or another session (which the call goes to); others: only the other sessions (the red line shows those); open: a click, which also opens it where it can be answered (G only moves, so that it can be pressed again)
   const a = attnItems(Date.now()).filter((x) => !others || x.r); if (!a.length) { toast(L('Personne n’a besoin de vous pour le moment', 'Nobody needs you right now')); return; }
   goAttn.i = ((goAttn.i || 0) + (goAttn.at && Date.now() - goAttn.at < 30000 ? 1 : 0)) % a.length; goAttn.at = Date.now(); const x = a[goAttn.i];
-  if (x.r) { goAttn.i = 0; if (prefs.view === 'board' || prefs.view === 'tree') setView(AGV()); goSession(x.r.proj, x.r.id); if (open) answerAt(x.r); return; }
+  if (x.r) { goAttn.i = 0; if (prefs.view === 'project' || prefs.view === 'tree') setView(AGV()); goSession(x.r.proj, x.r.id); if (open) answerAt(x.r); return; }
   if (open && x.sure) answerAt(S.cur);
   if (document.body.classList.contains('tree') || document.body.classList.contains('board')) setView('call');
   S.focusLock = Date.now() + 25000; setFocus(x.id); const t = $('#t-' + x.id); if (t) { t.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); popTile(x.id); }
@@ -4191,83 +4309,10 @@ function openKeys() {
   $('#recapx').onclick = () => $('#recap').classList.remove('on'); $('#recap').classList.add('on');
 }
 $('#mKeys').onclick = () => { $('#menu').classList.remove('on'); openKeys(); };
-// The Team panel (team-api.js on the server): the agents' rooms, their messages, a line to write to them, and background workers to start and stop.
-// Only when the server was started with the team on (--team, tolai.team): it then gives the page TEAM_TOKEN. Polled every 4 s while open, never otherwise.
-const TEAM = { room: '', data: null, t: 0, busy: false };
-const TEAM_TOOLS = { claude: 'Claude Code', codex: 'Codex', antigravity: 'Antigravity' };
 const teamErr = (r) => {
   const m = { token: L('Jeton refusé : rechargez la page.', 'Token refused: reload the page.'), room: L('Personne dans cette salle.', 'Nobody is in this room.'), text: L('Message vide ou trop long.', 'The message is empty or too long.'), none: L('Aucun agent de ce nom dans la salle.', 'No agent by that name in the room.'), tool: L('Outil inconnu.', 'Unknown tool.'), mode: L('Mode inconnu.', 'Unknown mode.'), name: L('Nom invalide (40 caractères au plus).', 'Invalid name (40 characters at most).'), task: L('Tâche trop longue.', 'The task is too long.'), cwd: L('Ce dossier n’est ni une salle ni le dossier d’une session connue.', 'This folder is neither a room nor the folder of a known session.'), exited: L('L’agent s’est arrêté aussitôt :', 'The agent stopped at once:'), pid: L('Ce n’est pas un agent en arrière-plan.', 'This is not a background agent.'), gone: L('Cet agent est déjà parti.', 'This agent has already left.') };
   return (m[r && r.error] || L('Échec.', 'Failed.')) + (r && r.error === 'exited' && r.message ? ' ' + r.message : '');
 };
-async function teamPost(what, body) {
-  let r; try { r = await (await fetch('/api/team/' + what, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, token: window.TEAM_TOKEN }) })).json(); } catch { r = { error: 'net' }; }
-  return r || { error: 'net' };
-}
-const teamSay = (t, bad) => { const el = $('#teamMsg'); el.textContent = t || ''; el.classList.toggle('tmbad', !!bad); };
-function teamOpen() {
-  if (!window.TEAM_TOKEN) return;
-  $('#menu').classList.remove('on');
-  const tools = Object.entries(TEAM_TOOLS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
-  $('#team .box').innerHTML = `<button class="ic" id="teamx" style="float:right" aria-label="${esc(L('Fermer', 'Close'))}">✕</button><h1>${esc(L('Équipe', 'Team'))}</h1><p><a class="btn" href="/chat.html" target="_blank" rel="noopener">💬 ${esc(L('Ouvrir le chat de l\'équipe', 'Open the team chat'))}</a></p>`
-    + `<label class="lbl" for="teamRoom">${esc(L('Salle (dossier du projet)', 'Room (project folder)'))}</label><select id="teamRoom"></select>`
-    + `<h3>${esc(L('Agents dans la salle', 'Agents in the room'))}</h3><div id="teamAgents"></div>`
-    + `<h3>${esc(L('Messages récents', 'Recent messages'))}</h3><div id="teamLog"></div>`
-    + `<div class="trow"><select id="teamTo" aria-label="${esc(L('Destinataire', 'Recipient'))}"></select><textarea id="teamText" rows="2" maxlength="8000" placeholder="${esc(L('Votre message aux agents…', 'Your message to the agents…'))}"></textarea><button class="btn" id="teamSend">${esc(L('Envoyer', 'Send'))}</button></div>`
-    + `<h3>${esc(L('Ajouter un agent', 'Add an agent'))}</h3><div class="hint2">${esc(L('Il travaille en arrière-plan dans ce dossier et se réveille quand on lui écrit.', 'It works in the background in this folder and wakes up when messaged.'))}</div>`
-    + `<div class="trow"><select id="teamTool" aria-label="${esc(L('Outil', 'Tool'))}">${tools}</select><input id="teamName" maxlength="40" placeholder="${esc(L('Nom (facultatif)', 'Name (optional)'))}"><select id="teamMode" aria-label="${esc(L('Droits', 'Permissions'))}"><option value="edit">${esc(L('Peut modifier les fichiers', 'May edit files'))}</option><option value="read">${esc(L('Lecture seule', 'Read only'))}</option><option value="full">⚠ ${esc(L('Accès complet : toute commande, apps, navigateur', 'Full access: any command, apps, browser'))}</option></select></div>`
-    + `<textarea id="teamTask" rows="2" maxlength="4000" placeholder="${esc(L('Tâche pour commencer (facultatif)', 'Task to start with (optional)'))}"></textarea>`
-    + `<label class="tnet" id="teamNetBox"><input type="checkbox" id="teamNet"> ${esc(L('Réseau pour ses commandes (Codex)', 'Network for its commands (Codex)'))}</label>`
-    + `<label class="tnet" title="${esc(L('Sans cette case, l\'agent navigue sans fenêtre (headless) : vous voyez ses pages dans l\'appel, par ses captures. Cochée : une fenêtre Chrome s\'ouvre aussi sur votre écran.', 'Unchecked, the agent browses without a window (headless): you see its pages in the call, through its screenshots. Checked: a Chrome window also opens on your screen.'))}"><input type="checkbox" id="teamShow"> ${esc(L('Afficher le navigateur', 'Show the browser'))}</label>`
-    + `<div class="trow"><button class="btn" id="teamStart">${esc(L('Démarrer', 'Start'))}</button><button class="btn" id="teamPreset" title="${esc(L('Démarre Antigravity (« Gemini ») et Codex (« Reviewer »), tous deux autorisés à modifier les fichiers, dans cette salle.', 'Starts Antigravity ("Gemini") and Codex ("Reviewer"), both allowed to edit files, in this room.'))}">${esc(L('Plan · Build · Review', 'Plan · Build · Review'))}</button></div>`
-    + `<div id="teamMsg" aria-live="polite"></div>`;
-  $('#teamx').onclick = teamClose;
-  $('#teamRoom').onchange = () => { TEAM.room = $('#teamRoom').value; teamDraw(); };
-  const net = () => { $('#teamNetBox').style.display = $('#teamTool').value === 'codex' ? '' : 'none'; }; $('#teamTool').onchange = net; net();
-  $('#teamSend').onclick = async () => {
-    const text = $('#teamText').value.trim(); if (!text || !TEAM.room) return;
-    const r = await teamPost('send', { room: TEAM.room, to: $('#teamTo').value, text });
-    if (r.ok) { $('#teamText').value = ''; teamSay(L('Envoyé.', 'Sent.')); teamLoad(); } else teamSay(teamErr(r), true);
-  };
-  const start = async (o) => { const r = await teamPost('start', { room: TEAM.room, ...o }); if (!r.ok) teamSay(teamErr(r), true); return r.ok; };
-  $('#teamStart').onclick = async () => {
-    if (!TEAM.room) return; $('#teamStart').disabled = true; teamSay(L('Démarrage…', 'Starting…'));
-    const ok = await start({ tool: $('#teamTool').value, name: $('#teamName').value.trim(), task: $('#teamTask').value.trim(), mode: $('#teamMode').value, network: $('#teamTool').value === 'codex' && $('#teamNet').checked, browser: $('#teamShow').checked ? 'visible' : 'headless' });
-    $('#teamStart').disabled = false; if (ok) { $('#teamName').value = ''; $('#teamTask').value = ''; teamSay(L('Agent démarré.', 'Agent started.')); } teamLoad();
-  };
-  $('#teamPreset').onclick = async () => {
-    if (!TEAM.room) return; $('#teamPreset').disabled = true; teamSay(L('Démarrage…', 'Starting…'));
-    const a = await start({ tool: 'agy', name: 'Gemini', mode: 'edit' }), b = await start({ tool: 'codex', name: 'Reviewer', mode: 'edit' });
-    $('#teamPreset').disabled = false; if (a && b) teamSay(L('Gemini et Reviewer ont rejoint la salle.', 'Gemini and Reviewer joined the room.')); teamLoad();
-  };
-  $('#team').classList.add('on'); teamLoad();
-  clearInterval(TEAM.t); TEAM.t = setInterval(() => { if (!document.hidden) teamLoad(); }, 4000);
-}
-function teamClose() { clearInterval(TEAM.t); TEAM.t = 0; $('#team').classList.remove('on'); }
-async function teamLoad() {
-  if (TEAM.busy) return; TEAM.busy = true;
-  try { const r = await fetch('/api/team/rooms'); if (r.ok) { TEAM.data = await r.json(); teamDraw(); } } catch {} finally { TEAM.busy = false; }
-}
-function teamDraw() {
-  const d = TEAM.data; if (!d || !$('#team').classList.contains('on')) return;
-  const rooms = d.rooms || [], names = [...new Set([...rooms.map((r) => r.room), ...(d.folders || [])])];
-  if (!names.includes(TEAM.room)) TEAM.room = (S.cur && names.find((n) => rooms.some((r) => r.room === n && r.agents.length))) || names[0] || '';
-  const sel = $('#teamRoom'), want = names.map((n) => n + ':' + ((rooms.find((x) => x.room === n) || { agents: [] }).agents.length)).join('\n');
-  if (sel.dataset.k !== want) { sel.dataset.k = want; sel.innerHTML = names.map((n) => { const r = rooms.find((x) => x.room === n), k = r ? r.agents.length : 0; return `<option value="${esc(n)}">${esc(n)}${k ? ' · ' + k : ''}</option>`; }).join(''); }
-  sel.value = TEAM.room;
-  const room = rooms.find((r) => r.room === TEAM.room) || { agents: [], messages: [] }, hm = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  $('#teamAgents').innerHTML = room.agents.length ? room.agents.map((a) => `<div class="tmag"><b>${esc(a.name)}</b><span class="tb">${esc(TEAM_TOOLS[a.tool] || a.tool)}</span><span class="tb ${a.worker ? 'tmw' : ''}">${esc(a.worker ? L('arrière-plan', 'background') : L('interactif', 'interactive'))}</span><span class="tmsp"></span>${a.worker ? `<button class="btn tstop" data-pid="${+a.pid}">${esc(L('Arrêter', 'Stop'))}</button>` : ''}</div>`).join('') : `<div class="dim">${esc(L('Personne pour l’instant.', 'Nobody yet.'))}</div>`;
-  $('#teamAgents').querySelectorAll('.tstop').forEach((b) => (b.onclick = async () => { b.disabled = true; const r = await teamPost('stop', { pid: +b.dataset.pid }); if (!r.ok) teamSay(teamErr(r), true); setTimeout(teamLoad, 600); }));
-  const log = $('#teamLog'), stick = log.scrollTop + log.clientHeight >= log.scrollHeight - 8;
-  log.innerHTML = room.messages.length ? room.messages.map((m) => `<div class="tmsg"><span class="dim">${hm(m.at)}</span> <b>${esc(m.from.tool === 'person' ? L('Vous', 'You') : m.from.name)}</b> → ${esc(m.all ? L('tous', 'all') : m.to.join(', '))}<div>${esc(m.text)}</div></div>`).join('') : `<div class="dim">${esc(L('Aucun message.', 'No message.'))}</div>`;
-  if (stick) log.scrollTop = log.scrollHeight;
-  const to = $('#teamTo'), keep = to.value, opts = [['all', L('Tous', 'Everyone')], ...room.agents.map((a) => [a.name, a.name])];
-  to.innerHTML = opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(''); if (opts.some(([v]) => v === keep)) to.value = keep;
-  $('#teamSend').disabled = !room.agents.length;
-}
-$('#bTeam').onclick = () => ($('#team').classList.contains('on') ? teamClose() : teamOpen());
-$('#team').onclick = (e) => { if (e.target.id === 'team') teamClose(); };
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#team').classList.contains('on')) teamClose(); });
-if (window.TEAM_TOKEN) $('#bTeam').style.display = '';
 // ⚙ › Report a problem: the last errors of the local log, shown exactly as they would be sent, and the draft of an issue on GitHub that carries them. Nothing leaves from here:
 // the person reads the draft on GitHub, says what happened and sends it. The text of the report is in English whatever the language: it is read by the developer.
 const ISSUES = 'https://github.com/dongphuongman/tolai/issues/new';
@@ -4303,7 +4348,7 @@ if (EMBED) $('#mBrowser').style.display = $('#mFollowTab').style.display = '';
 (async function init() {
   if (!prefs.firstDay) { prefs.firstDay = HAD_PREFS ? '2000-01-01' : new Date().toISOString().slice(0, 10); savePrefs(); }   // the first day the call is in view asks nothing (see firstDay); someone who used the app before has had theirs
   if (!LANGS.some((l) => l[0] === prefs.lang)) prefs.lang = 'en'; await loadLocale(prefs.lang); voiceOffer(); kokoroUI(); await loadChars();
-  document.body.classList.toggle('rost', !!prefs.roster); document.body.classList.toggle('react', !!prefs.reactions); document.body.classList.toggle('focusl', !!prefs.focusLayout); setView(['call', 'activity', 'chat'].includes(prefs.view) || !prefs.view ? AGV() : prefs.view); menuInit(); addEventListener('click', () => { try { if (prefs.notify && !EMBED && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {} }, { once: true }); applyLang(); applyMute(); TTS.init().then(updateHint);
+  document.body.classList.toggle('rost', !!prefs.roster); document.body.classList.toggle('react', !!prefs.reactions); document.body.classList.toggle('focusl', !!prefs.focusLayout); setView(['call', 'activity', 'chat', 'board', 'project'].includes(prefs.view) || !prefs.view ? AGV() : prefs.view); menuInit(); addEventListener('click', () => { try { if (prefs.notify && !EMBED && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {} }, { once: true }); applyLang(); applyMute(); TTS.init().then(updateHint);
   loadHealth().then(() => {   // French by default only if translation can actually work; otherwise stay in English without a warning
     const h = S.health || {};
     if (!prefs.langChosen && FR() && h.claude === null && !h.apiKey) { prefs.lang = 'en'; applyLang(); }
@@ -4317,7 +4362,7 @@ if (EMBED) $('#mBrowser').style.display = $('#mFollowTab').style.display = '';
     return;
   }
   S.live = Q.get('live') !== '0'; document.querySelectorAll('#modeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.m === (S.live ? 'live' : 'replay')));
-  if (S.live) { S.hush = true; S.locked = false; $('#gate').classList.add('on'); applyMute(); S.cur = null; syncUI(); fillProjects(); await followCurrent(); } else { S.live = true; await setMode('replay'); if (Q.get('at') != null && S.events.length) seekTo(Math.max(0, Math.min(S.events.length - 1, +Q.get('at') || 0))); }
+  if (S.live) { S.hush = true; S.locked = false; $('#gate').classList.add('on'); applyMute(); S.cur = null; syncUI(); fillProjects(); await followCurrent(); await sessPoll(); if (!hashRoute() && !S.cur && (S.rows || []).length) pjPick(); } else { S.live = true; await setMode('replay'); if (Q.get('at') != null && S.events.length) seekTo(Math.max(0, Math.min(S.events.length - 1, +Q.get('at') || 0))); }
   syncUI();
 })();
 </script>

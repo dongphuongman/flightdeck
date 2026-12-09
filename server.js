@@ -716,7 +716,7 @@ function liveStatus() {   // session id → { status, since, pid, ep (where it r
   }
   return out;
 }
-teamApi.useSessions({   // the Chat page (public/chat.html): where each tool's session is listed and how it stands (the board's state), the sessions with their folders, and a session's events
+teamApi.useSessions({   // the Project page of the call (public/index.html): where each tool's session is listed and how it stands (the board's state), the sessions with their folders, and a session's events
   sessionOf: (tool, sid) => { const proj = tool === 'codex' ? '_codex' : tool === 'antigravity' ? '_antigravity' : ((listSessions().find((r) => r.id === sid) || {}).proj || ''); if (!proj) return null; const b = boardRows().find((r) => r.id === sid) || {}, l = listSessions().find((r) => r.id === sid) || {}; return { proj, id: sid, state: b.state || '', title: b.title || l.title || '' }; },
   inRoom: () => { const board = new Map(boardRows().map((r) => [r.id, r.state])); return listSessions().slice(0, 200).map((r) => { const sx = r && r.proj ? sourceOf(r.proj) : null; if (!r || !r.proj || (sx && r.proj !== '_codex' && r.proj !== '_antigravity')) return null; const cwd = sx ? (sx.cwd ? guard(() => sx.cwd(r.id), '') : '') : projCwd(r.proj); return { proj: r.proj, id: r.id, title: r.title, mtime: r.mtime, cwd, state: board.get(r.id) || '' }; }).filter(Boolean); },
   events: (proj, id) => (sourceOf(proj) ? sourceOf(proj).fileOf(id) : fs.existsSync(path.join(projDir(proj, id), id + '.jsonl'))) ? timelineEntry(proj, id).tl.events : [],
@@ -1545,6 +1545,8 @@ function start(port = PORT) {
   };
   const textList = (x) => (Array.isArray(x) ? x : []).slice(0, 200).map((t) => String(t).slice(0, 2000));
   try {
+    /* The team chat page is gone: its rooms and threads are the call's Project page. An old link /chat.html?room=X&t=Y goes to /#room=X&t=Y; a bare /chat.html goes to /, and the browser keeps the old link's own #room=…&t=… across the redirect. */
+    if (url.pathname === '/chat.html') { const h = new URLSearchParams(); for (const k of ['room', 't', 'proj', 'id', 'p']) { const v = url.searchParams.get(k); if (v) h.set(k, v); } res.writeHead(302, { location: '/' + (String(h) ? '#' + h : ''), 'cache-control': 'no-store' }); return res.end(); }
     if (url.pathname === '/api/translate' && req.method === 'POST') return readBody(async (body) => { try { const b = JSON.parse(body); json(await translate(textList(b.texts), trLang(b.lang))); } catch (e) { json({ error: String(e) }, 400); } });
     if (url.pathname === '/api/quips' && req.method === 'POST') return readBody(async (body) => { try { const b = JSON.parse(body); json(await quips(textList(b.texts), Object.hasOwn(TR_LANG, b.lang) ? b.lang : 'en')); } catch (e) { json({ error: String(e) }, 400); } });
     if (url.pathname === '/api/sessions') return json(listSessions());
