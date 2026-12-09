@@ -595,5 +595,7 @@
  "What to show": "Hiển thị gì",
  "at ": "lúc ",
  "watched for ": "đã theo dõi ",
- "{n} agents on the call": "{n} agent trong cuộc gọi"
+ "{n} agents on the call": "{n} agent trong cuộc gọi",
+ "Starting…": "Đang khởi động…",
+ "Waiting for a first message": "Đang chờ tin nhắn đầu tiên"
 }

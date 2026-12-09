@@ -595,5 +595,7 @@
  "What to show": "显示内容",
  "at ": "位于 ",
  "watched for ": "已观看 ",
- "{n} agents on the call": "通话中有 {n} 个智能体"
+ "{n} agents on the call": "通话中有 {n} 个智能体",
+ "Starting…": "正在启动…",
+ "Waiting for a first message": "等待第一条消息"
 }

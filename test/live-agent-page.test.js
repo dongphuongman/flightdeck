@@ -23,6 +23,14 @@ test('the Agent page: Done, Stop with a second click, the dot on ⚙', { skip: m
   await page.evaluate(() => openPrefs()); await page.evaluate(() => closePrefs());
   assert.equal(await page.evaluate(() => document.querySelector('#bMenu').classList.contains('gdot') || document.querySelector('#sideMenu').classList.contains('gdot')), false);
   assert.equal(await page.evaluate(() => prefs.setSeen), 1);
+  // an agent of a new project, with no session yet: listed at once under its folder, and its row opens the project's page
+  const NEW = path.join(tmp, 'work', 'newshop'); fs.mkdirSync(NEW, { recursive: true });
+  const s2 = spawn('sleep', ['300'], { stdio: 'ignore' }); t.after(() => { try { s2.kill(); } catch {} });
+  fs.writeFileSync(path.join(process.env.TOLAI_TEAM_DIR, 'agents', s2.pid + '.json'), JSON.stringify({ name: 'Newbie', tool: 'codex', sid: '', pid: s2.pid, room: NEW, cwd: NEW, since: Date.now(), at: Date.now(), worker: 1 }));
+  await page.waitForFunction(() => [...document.querySelectorAll('#side .srow.pend')].some((b) => /Newbie/.test(b.textContent) && /Waiting for a first message/.test(b.textContent)), { timeout: 15000 });
+  assert.match(await page.$eval('#side', (e) => e.textContent), /newshop/);
+  await page.evaluate(() => document.querySelector('#side .srow.pend').click()); await page.waitForFunction((r) => prefs.view === 'project' && [r, '/private' + r, r.replace(/^\/private/, '')].includes(PJ.room), { timeout: 8000 }, NEW);
+  await page.evaluate(() => setView('activity'));
   // ✓ Done puts the agent away, ↺ Not done brings it back
   await page.waitForFunction(() => getComputedStyle(document.querySelector('#bDone')).display !== 'none', { timeout: 10000 });
   await page.click('#bDone'); await page.waitForFunction(() => /Done/.test(document.querySelector('#hst').textContent) && /Not done/.test(document.querySelector('#bDone').textContent), { timeout: 8000 });

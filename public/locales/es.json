@@ -595,5 +595,7 @@
  "What to show": "Qué mostrar",
  "at ": "en ",
  "watched for ": "seguido desde hace ",
- "{n} agents on the call": "{n} agentes en la llamada"
+ "{n} agents on the call": "{n} agentes en la llamada",
+ "Starting…": "Iniciando…",
+ "Waiting for a first message": "Esperando un primer mensaje"
 }

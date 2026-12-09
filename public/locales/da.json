@@ -594,5 +594,7 @@
  "What to show": "Hvad der vises",
  "at ": "ved ",
  "watched for ": "fulgt i ",
- "{n} agents on the call": "{n} agenter i opkaldet"
+ "{n} agents on the call": "{n} agenter i opkaldet",
+ "Starting…": "Starter…",
+ "Waiting for a first message": "Venter på en første besked"
 }

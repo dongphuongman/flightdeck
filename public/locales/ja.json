@@ -595,5 +595,7 @@
  "What to show": "表示する内容",
  "at ": "位置 ",
  "watched for ": "視聴時間 ",
- "{n} agents on the call": "通話中のエージェント {n} 人"
+ "{n} agents on the call": "通話中のエージェント {n} 人",
+ "Starting…": "起動中…",
+ "Waiting for a first message": "最初のメッセージを待っています"
 }
