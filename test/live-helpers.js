@@ -57,6 +57,7 @@ async function open(s, join = true, more = '') {   // more: what else the addres
     window.__voice = []; const v = window.speakLine; window.speakLine = function (text, p, primary, token, fr, always) { window.__voice.push({ id: p && p.id, text: String(text), silent: !!(S.hurry && !always) }); return v.apply(this, arguments); };   // silent: shown without a voice because the call is behind
   }));
   await page.goto(`http://localhost:${port}/?proj=${s.proj}${more}`); await page.waitForFunction('typeof S !== "undefined" && S.cur', { timeout: 15000 });
+  await page.evaluate(() => { if (prefs.home !== 'call') { prefs.home = 'call'; savePrefs(); } if (prefs.view !== 'call') setView('call'); });   // these tests watch the call: the page opens on Activity by default, so they make the call their default screen (also after a reload)
   if (join) await page.click('#gB');
   const call = {
     page, errors,
