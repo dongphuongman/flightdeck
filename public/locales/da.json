@@ -596,5 +596,7 @@
  "watched for ": "fulgt i ",
  "{n} agents on the call": "{n} agenter i opkaldet",
  "Starting…": "Starter…",
- "Waiting for a first message": "Venter på en første besked"
+ "Waiting for a first message": "Venter på en første besked",
+ "every agent in the room": "alle agenter i rummet",
+ "Agents in the room": "Agenterne i rummet"
 }

@@ -597,5 +597,7 @@
  "watched for ": "verfolgt seit ",
  "{n} agents on the call": "{n} Agenten im Anruf",
  "Starting…": "Startet…",
- "Waiting for a first message": "Wartet auf eine erste Nachricht"
+ "Waiting for a first message": "Wartet auf eine erste Nachricht",
+ "every agent in the room": "alle Agenten im Raum",
+ "Agents in the room": "Die Agenten im Raum"
 }

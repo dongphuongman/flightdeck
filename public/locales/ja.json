@@ -597,5 +597,7 @@
  "watched for ": "視聴時間 ",
  "{n} agents on the call": "通話中のエージェント {n} 人",
  "Starting…": "起動中…",
- "Waiting for a first message": "最初のメッセージを待っています"
+ "Waiting for a first message": "最初のメッセージを待っています",
+ "every agent in the room": "ルームのすべてのエージェント",
+ "Agents in the room": "ルームのエージェント"
 }

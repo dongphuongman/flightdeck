@@ -597,5 +597,7 @@
  "watched for ": "已觀看 ",
  "{n} agents on the call": "通話中有 {n} 個代理",
  "Starting…": "正在啟動…",
- "Waiting for a first message": "等待第一則訊息"
+ "Waiting for a first message": "等待第一則訊息",
+ "every agent in the room": "房間裡的所有代理",
+ "Agents in the room": "房間裡的代理"
 }

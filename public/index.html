@@ -412,6 +412,7 @@
   .pjb { min-width:0; padding:7px 11px; border:1px solid var(--line); border-radius:12px; background:var(--panel) } .pjm.me .pjb { background:#26305a; border-color:#34407a } .pjw { font-size:11.5px; color:var(--dim) } .pjw b { color:var(--text); font-weight:600 }
   .pjre { margin-left:8px; padding:0; border:0; background:none; color:var(--dim); font:inherit; cursor:pointer } .pjre:hover, .pjre:focus-visible { color:var(--accent) } .pjq { margin:2px 0 4px; padding-left:8px; border-left:3px solid var(--line); color:var(--dim); font-size:12px } .pjx { white-space:pre-wrap; overflow-wrap:anywhere; font-size:13.5px; line-height:1.5 } .pjtk { font-size:12px; color:var(--dim); margin-top:2px } .pjtk b { color:var(--text) }
   .pjempty { margin:auto; padding:30px 10px; color:var(--dim); text-align:center; max-width:420px } .pjdim { color:var(--dim); font-size:12.5px; margin:6px 0 }
+  #pjAc { display:flex; flex-direction:column; max-height:210px; overflow:auto; margin-bottom:6px; padding:4px; border:1px solid var(--line); border-radius:10px; background:var(--panel); box-shadow:0 8px 24px rgba(0,0,0,.35) } #pjAc[hidden] { display:none } .pjaco { display:flex; gap:10px; align-items:baseline; padding:6px 9px; border:0; border-radius:7px; background:none; color:var(--text); font:inherit; text-align:left; cursor:pointer } .pjaco.on, .pjaco:hover { background:var(--panel2) } .pjaco small { color:var(--dim); font-size:11.5px }
   .pjcomp { flex:none; padding:8px 18px 12px; border-top:1px solid var(--line) } .pjcomp form { display:flex; gap:8px; align-items:flex-end } .pjcomp textarea { flex:1; min-width:0; resize:none; max-height:160px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--text); font:inherit; font-size:13.5px }
   .pjrep { font-size:12px; color:var(--dim); margin-bottom:6px } .pjrep button { border:0; background:none; color:var(--dim); cursor:pointer } .pjchips { display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; margin-top:6px; font-size:11.5px; color:var(--dim) } .pjat { padding:1px 8px; border:1px solid var(--line); border-radius:99px; background:var(--panel2); font:inherit; font-weight:600; cursor:pointer } .pjat:hover { border-color:var(--accent) }
   .pjn { font-size:12px; color:#ffb347; min-height:0 } .pjn.ok { color:#58d68d } .pjn:empty { display:none }
@@ -3395,7 +3396,7 @@ function paintProject() {
   const ORD = { need: 0, working: 1, idle: 2, stopped: 3, done: 4 }, cs = rows.map((r) => ({ r, st: rowStatus(r) })).sort((a, b) => ORD[a.st.k] - ORD[b.st.k] || (b.r.mtime || 0) - (a.r.mtime || 0));
   const card = (k, badge, name, st, line) => '<button class="pjcard ' + st.k + '" type="button"' + (k ? ' data-k="' + esc(k) + '"' : ' disabled') + ' title="' + esc(name + '\n' + st.w + (st.d ? ' · ' + st.d : '')) + '">' + badge + '<span class="x"><span class="n">' + esc(name) + '</span><span class="ss ' + st.k + '"><b>' + esc(st.w) + '</b>' + (st.d ? ' · ' + esc(st.d) : '') + '</span>' + (line ? '<span class="l">' + esc(line) + '</span>' : '') + '</span></button>';
   const TB = { claude: '', codex: '_codex', antigravity: '_antigravity' }, AST = (a) => (a.state === 'working' ? { k: 'working', w: L('Au travail', 'Working'), d: '' } : (a.state === 'blocked' || (a.state === 'turn' && !a.worker)) ? { k: 'need', w: L('Vous attend', 'Needs you'), d: '' } : !(a.proj && a.id) && !a.state ? { k: 'idle', w: a.worker ? L('Attend un premier message', 'Waiting for a first message') : L('Démarre…', 'Starting…'), d: '' } : { k: 'idle', w: L('Inactif', 'Idle'), d: '' })   /* no session yet: said as the list says it */;
-  const all = [...cs.map(({ r, st }) => card(sessKey(r), toolBadge(r), agentName(r), st, st.k === 'working' && r.tool ? '⚙ ' + r.tool + (r.arg ? ' ' + clip(r.arg, 40) : '') : '')), ...extra.map((a) => card(a.proj && a.id ? a.proj + '/' + a.id : '', toolBadge({ proj: TB[a.tool] || '' }), a.name, AST(a), a.title ? clip(a.title, 60) : ''))];
+  const all = [...cs.map(({ r, st }) => card(sessKey(r), toolBadge(r), agentName(r), st, st.k === 'working' && r.tool ? '⚙ ' + r.tool + (r.arg ? ' ' + clip(r.arg, 40) : '') : '')), ...extra.map((a) => card(a.proj && a.id ? a.proj + '/' + a.id : '', toolBadge({ proj: TB[a.tool] || '' }), a.name, AST(a), a.title && !/^You are "/.test(a.title) ? clip(a.title, 60) : ''))];
   const shown = PJ.more ? all : all.slice(0, Math.max(8, cs.filter((x) => x.st.k === 'need' || x.st.k === 'working').length));
   setH($('#pjCards'), (shown.join('') || pjDim(L('Aucun agent dans ce projet pour l’instant.', 'No agent in this project yet.'))) + (all.length > shown.length ? '<button class="pjmore" type="button" data-pj="more">' + esc(L('{n} de plus', '{n} more').replace('{n}', all.length - shown.length)) + '</button>' : ''));
   const f = $('#pjFeed'), stick = f.scrollHeight - f.scrollTop - f.clientHeight < 60;
@@ -3411,9 +3412,34 @@ function paintProject() {
 }
 function pjWire() {
   const f = $('#pjForm'), ta = $('#pjText');
-  ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; };
-  ta.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } };
+  ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; pjAc(ta); };
+  ta.onkeydown = (e) => { e.stopPropagation(); const ac = PJ.ac;
+    if (ac && !e.isComposing) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); ac.i = (ac.i + (e.key === 'ArrowDown' ? 1 : -1) + ac.opts.length) % ac.opts.length; pjAcPaint(); return; } if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); pjAcPick(ta, ac.i); return; } if (e.key === 'Escape') { e.preventDefault(); pjAcHide(); return; } }
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } };
+  ta.onclick = () => pjAc(ta); ta.onblur = () => setTimeout(pjAcHide, 150);
   f.onsubmit = async (e) => { e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; try { await pjSend(ta); } finally { b.disabled = false; } };
+}
+// @ in the room's chat: the agents of the room to pick from (↑ ↓, Enter or Tab, a click), as the chips under it insert them
+function pjAc(ta) {
+  const d = PJ.data && !PJ.data.error ? PJ.data : null, here = d ? d.agents || [] : [], pre = ta.value.slice(0, ta.selectionStart ?? ta.value.length), m = /(^|\s)@([\p{L}\p{N}._\-]*)$/u.exec(pre);
+  if (!m || !here.length) { pjAcHide(); return; }
+  const q = m[2].toLowerCase().replace(/_/g, ' '), TN = { claude: 'Claude', codex: 'Codex', antigravity: 'Antigravity', agy: 'Antigravity' };
+  const opts = [...(here.length > 1 ? [{ at: 'all', name: 'all', sub: L('tous les agents de la salle', 'every agent in the room') }] : []), ...here.map((a) => ({ at: String(a.name).replace(/\s+/g, '_'), name: String(a.name), sub: TN[a.tool] || a.tool || '', color: pjColor(a.name) }))]
+    .filter((o) => !q || o.name.toLowerCase().includes(q)).sort((a, b) => (b.name.toLowerCase().startsWith(q) ? 1 : 0) - (a.name.toLowerCase().startsWith(q) ? 1 : 0));
+  if (!opts.length) { pjAcHide(); return; }
+  PJ.ac = { opts, i: PJ.ac && PJ.ac.q === q ? Math.min(PJ.ac.i, opts.length - 1) : 0, from: pre.length - m[2].length - 1, q }; pjAcPaint();
+}
+function pjAcPaint() {
+  const ac = PJ.ac, comp = $('.pjcomp'); if (!ac || !comp) return; let el = $('#pjAc');
+  if (!el) { el = document.createElement('div'); el.id = 'pjAc'; el.setAttribute('role', 'listbox'); el.onmousedown = (e) => { const b = e.target.closest('[data-aci]'); if (!b) return; e.preventDefault(); pjAcPick($('#pjText'), +b.dataset.aci); }; comp.insertBefore(el, $('#pjForm')); }
+  el.setAttribute('aria-label', L('Agents de la salle', 'Agents in the room')); el.hidden = false;
+  el.innerHTML = ac.opts.map((o, i) => '<button type="button" role="option" class="pjaco' + (i === ac.i ? ' on' : '') + '" data-aci="' + i + '" aria-selected="' + (i === ac.i) + '"><b' + (o.color ? ' style="color:' + o.color + '"' : '') + '>@' + esc(o.name) + '</b><small>' + esc(o.sub) + '</small></button>').join('');
+  const on = el.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+}
+function pjAcHide() { PJ.ac = null; const el = $('#pjAc'); if (el) el.hidden = true; }
+function pjAcPick(ta, i) {
+  const ac = PJ.ac, o = ac && ac.opts[i]; if (!o || !ta) return; const v = ta.value, end = ta.selectionStart ?? v.length, ins = '@' + o.at + ' ';
+  ta.value = v.slice(0, ac.from) + ins + v.slice(end).replace(/^\s+/, ''); const c = ac.from + ins.length; pjAcHide(); ta.focus(); ta.setSelectionRange(c, c); ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px';
 }
 const PJTOOL = { claude: 'claude', codex: 'codex', agy: 'agy', antigravity: 'agy', gemini: 'agy' }, PJTOOLN = { claude: 'claude', codex: 'codex', agy: 'antigravity' };
 function pjParse(text, here) {   /* the agents named (@Name, @all) and the tools named that have no agent in the room */
@@ -3631,8 +3657,8 @@ function fullScreen(on) {
 S.sideNeed = false;
 const oldProjOf = (r) => niceProj(TOOL[r.proj] && r.dir ? r.dir : r.proj) || niceProj(r.proj);   /* the name the list gave a project before it showed folder names: prefs.hideProj may still hold it */
 const PROJ_PATHS = new Map(), pathParts = (p) => String(p).split(/[\\/]/).filter(Boolean);   /* every project folder seen since the page opened, by its folder key: a hidden project keeps its name */
-function seeProj(rows) { for (const r of rows || []) { const p = String((TOOL[r.proj] && r.dir) || r.cwd || '').replace(/[\\/]+$/, ''); if (p && !PROJ_PATHS.has(p.replace(/[^a-zA-Z0-9]/g, '-'))) { PROJ_PATHS.set(p.replace(/[^a-zA-Z0-9]/g, '-'), p); projNames.n = -1; } } return rows; }
-const projPath = (r) => (!r ? '' : String((TOOL[r.proj] && r.dir) || r.cwd || (!TOOL[r.proj] && PROJ_PATHS.get(r.proj)) || '').replace(/[\\/]+$/, ''));   /* the project's folder: a Codex or Antigravity session goes under the folder it was started in */
+function seeProj(rows) { for (const r of rows || []) { const p = String((TOOL[r.proj] && r.dir) || r.cwd || '').replace(/[\\/]+$/, ''); if (p && /^([\\/]|[A-Za-z]:)/.test(p) && !PROJ_PATHS.has(p.replace(/[^a-zA-Z0-9]/g, '-'))) {   /* a path only: a Codex row's folder given as a key would map that key to itself */ PROJ_PATHS.set(p.replace(/[^a-zA-Z0-9]/g, '-'), p); projNames.n = -1; } } return rows; }
+const projPath = (r) => { if (!r) return ''; let p = String((TOOL[r.proj] && r.dir) || r.cwd || (!TOOL[r.proj] && PROJ_PATHS.get(r.proj)) || ''); if (p && !/^([\\/]|[A-Za-z]:)/.test(p)) p = PROJ_PATHS.get(p) || ''; return p.replace(/[\\/]+$/, ''); };   /* a Codex or Antigravity row may give its folder as Claude Code's key for it (-Users-me-app): the path of that key, else none (projOf then names it from the key) */   /* the project's folder: a Codex or Antigravity session goes under the folder it was started in */
 function projNames() { if (projNames.n === PROJ_PATHS.size) return projNames.m; const by = new Map(), m = new Map(); for (const p of PROJ_PATHS.values()) { const b = pathParts(p).pop() || p; if (!by.has(b)) by.set(b, new Set()); by.get(b).add(p); } for (const [b, ps] of by) for (const p of ps) m.set(p, ps.size > 1 ? pathParts(p).slice(-2).join('/') : b); projNames.n = PROJ_PATHS.size; projNames.m = m; return m; }   /* a folder's base name, with its parent when two projects share one */
 const projOf = (r) => { const p = projPath(r); return (p && (projNames().get(p) || pathParts(p).pop())) || oldProjOf(r).split('/').pop(); };   /* the name a project goes by everywhere in the page; its full path is the tooltip (projPath) */
 const hidProj = () => (prefs.hideProj && typeof prefs.hideProj === 'object' && !Array.isArray(prefs.hideProj) ? prefs.hideProj : {});   // projects taken off the list: { name: when }; a session that moves after that brings its project back

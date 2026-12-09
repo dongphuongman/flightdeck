@@ -597,5 +597,7 @@
  "watched for ": "đã theo dõi ",
  "{n} agents on the call": "{n} agent trong cuộc gọi",
  "Starting…": "Đang khởi động…",
- "Waiting for a first message": "Đang chờ tin nhắn đầu tiên"
+ "Waiting for a first message": "Đang chờ tin nhắn đầu tiên",
+ "every agent in the room": "mọi agent trong phòng",
+ "Agents in the room": "Các agent trong phòng"
 }

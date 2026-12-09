@@ -597,5 +597,7 @@
  "watched for ": "已观看 ",
  "{n} agents on the call": "通话中有 {n} 个智能体",
  "Starting…": "正在启动…",
- "Waiting for a first message": "等待第一条消息"
+ "Waiting for a first message": "等待第一条消息",
+ "every agent in the room": "房间里的所有智能体",
+ "Agents in the room": "房间里的智能体"
 }

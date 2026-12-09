@@ -597,5 +597,7 @@
  "watched for ": "시청 시간 ",
  "{n} agents on the call": "통화 중인 에이전트 {n}명",
  "Starting…": "시작하는 중…",
- "Waiting for a first message": "첫 메시지를 기다리는 중"
+ "Waiting for a first message": "첫 메시지를 기다리는 중",
+ "every agent in the room": "룸의 모든 에이전트",
+ "Agents in the room": "룸의 에이전트"
 }

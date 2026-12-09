@@ -14,6 +14,7 @@
 - `tolai team install` also gives the background agents a browser (Playwright, headless unless you tick Show the browser); `--no-browser` leaves it out.
 - In VS Code, ＋ Agent, New project and Hand off start their agent again.
 - A Mistral Vibe session's project page and Changes tab open too.
+- Typing @ in a project's chat lists its agents to pick from (↑ ↓, Enter or Tab, or a click); Codex and Antigravity agents of a folder show under that project instead of a second one named after Claude Code's key for it.
 - A new project, and an agent still waiting for its first message, show in the list at once; the new project's page opens by itself, and a folder that is not a git repository says so instead of failing.
 - In the call, an agent of a team room goes by its name in the room, as in the list and its page.
 - Details says how many agents are on the call and for how long you have watched, in words; the empty screen no longer asks you to type a command and hides the tabs of a session it does not have; Settings labels the Live / Replay / Demo switch and no longer shows Voices ready in the warning colour; a replay names its project by its folder, as the rest of the app does.
