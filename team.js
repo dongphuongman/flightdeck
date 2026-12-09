@@ -237,18 +237,41 @@ const realPath = (f) => { try { return fs.realpathSync(f); } catch { return f; }
 const launch = () => [realPath(process.execPath), realPath(path.join(__dirname, 'bin', 'tolai.js')), 'team', 'mcp'];   /* the real paths: a version manager's shell (fnm, nvm) may run node from a folder that goes away */   // this very copy, run by this very node: no download when an agent starts
 const agyConfig = () => path.join(os.homedir(), '.gemini', 'config', 'mcp_config.json');
 const has = (bin) => !!run(process.platform === 'win32' ? 'where' : 'which', [bin]).trim();
-function install(only, remove) {
+const PW = { playwright: true, playwright_visible: false };   /* the two Playwright MCP servers a worker browses with (team-worker.js): headless, and one with a window */
+const shotDir = () => path.join(path.dirname(DIR()), 'playwright');   // their screenshots, which the call shows (pwShot in server.js) and the worker prunes
+function npxPath() { const n = realPath(path.join(path.dirname(process.execPath), process.platform === 'win32' ? 'npx.cmd' : 'npx')); if (fs.existsSync(n)) return n; const w = run(process.platform === 'win32' ? 'where' : 'which', ['npx']).trim().split('\n')[0]; return w ? realPath(w) : ''; }
+function pwServer(headless) {   // { command, args, env } of one, run by the npx beside this node (its real path: an agent starts with a PATH of its own)
+  const npx = npxPath(); if (!npx) throw new Error('npx not found');
+  return { command: npx, args: ['-y', '@playwright/mcp@0.0.86', '--isolated', ...(headless ? ['--headless'] : []), '--output-dir', shotDir()], env: { PATH: [path.dirname(npx), '/usr/bin', '/bin'].join(path.delimiter), ...(headless ? {} : { PLAYWRIGHT_MCP_HEADLESS: 'false' }) } };
+}
+const pwOurs = (text) => String(text || '').includes('@playwright/mcp') && String(text || '').includes(shotDir());   // one Tolai added: a server of the person's own under that name is never changed
+function install(only, remove, browser = true) {
   const [cmd, ...args] = launch(), out = [];
   const step = (tool, fn, label = tool) => { if (only.length && !only.includes(tool)) return; try { out.push(label + ': ' + fn()); } catch (e) { out.push(label + ': failed, ' + (e && e.message || e)); } };
   const sh = (bin, a) => { const r = spawnSync(bin, a, { encoding: 'utf8', timeout: 30000 }); if (r.status !== 0) throw new Error(String(r.stderr || r.stdout || 'exit ' + r.status).trim().split('\n').pop()); };
   step('claude', () => { if (!has('claude')) return 'not installed'; try { sh('claude', ['mcp', 'remove', '-s', 'user', NAME]); } catch {} if (remove) return 'removed'; sh('claude', ['mcp', 'add', '-s', 'user', NAME, '-e', 'TOLAI_TEAM_TOOL=claude', '--', cmd, ...args]);   /* the name before -e, which takes every value after it */ return 'added (every project)'; });
   step('claude', () => { if (!has('claude')) return 'not installed'; const f = hooks(remove); return (remove ? 'removed from ' : 'Stop and UserPromptSubmit added to ') + f; }, 'claude hooks');
   step('codex', () => { if (!has('codex')) return 'not installed'; try { sh('codex', ['mcp', 'remove', NAME]); } catch {} if (remove) return 'removed'; sh('codex', ['mcp', 'add', '--env', 'TOLAI_TEAM_TOOL=codex', NAME, '--', cmd, ...args]); return 'added'; });
+  for (const tool of ['claude', 'codex']) step(tool, () => {   /* the browser of a background agent: added only where the tool has no server by that name */
+    if (!has(tool) || (!browser && !remove)) return !has(tool) ? 'not installed' : 'skipped (--no-browser)';
+    const scope = tool === 'claude' ? ['-s', 'user'] : [], done = [];
+    for (const [name, headless] of Object.entries(PW)) {
+      const r = spawnSync(tool, ['mcp', 'get', name], { encoding: 'utf8', timeout: 30000 }), there = r.status === 0;
+      if (remove) { if (there && pwOurs(r.stdout)) { sh(tool, ['mcp', 'remove', ...scope, name]); done.push(name + ' removed'); } continue; }
+      if (there) { done.push(name + (pwOurs(r.stdout) ? ' already there' : ' kept (your own)')); continue; }
+      const s = pwServer(headless), env = Object.entries(s.env).map(([k, v]) => k + '=' + v);
+      if (tool === 'claude') sh('claude', ['mcp', 'add', ...scope, name, ...env.flatMap((e) => ['-e', e]), '--', s.command, ...s.args]);
+      else sh('codex', ['mcp', 'add', ...env.flatMap((e) => ['--env', e]), name, '--', s.command, ...s.args]);
+      done.push(name + ' added');
+    }
+    return done.join(', ') || 'none of Tolai\'s';
+  }, tool + ' browser');
   step('antigravity', () => {
     const f = agyConfig(); if (!has('agy') && !fs.existsSync(path.dirname(f))) return 'not installed';
     let c = {}; if (fs.existsSync(f) && fs.readFileSync(f, 'utf8').trim()) { c = readJson(f, null);   /* an empty file (agy writes one) is an empty config */ if (!c || typeof c !== 'object') throw new Error(f + ' is not JSON; left as it is'); fs.copyFileSync(f, f + '.bak'); }
     c.mcpServers = c.mcpServers && typeof c.mcpServers === 'object' ? c.mcpServers : {};
     if (remove) delete c.mcpServers[NAME]; else c.mcpServers[NAME] = { command: cmd, args, env: { TOLAI_TEAM_TOOL: 'antigravity' } };
+    for (const [name, headless] of Object.entries(PW)) { const s = c.mcpServers[name]; if (remove) { if (s && pwOurs(JSON.stringify(s))) delete c.mcpServers[name]; } else if (browser && !s) c.mcpServers[name] = pwServer(headless); }   /* the browser, as for the others */
     fs.mkdirSync(path.dirname(f), { recursive: true }); const t = f + '.tmp'; fs.writeFileSync(t, JSON.stringify(c, null, 2) + '\n'); fs.renameSync(t, f);
     return (remove ? 'removed from ' : 'added to ') + f;
   });
@@ -309,7 +332,10 @@ function setTask(id, status, note, by, room) {   // by: who changed it (an agent
 // ---- the command line
 const HELP =`tolai team: a room where the coding agents of this computer message one another
 
-  tolai team install [claude] [codex] [antigravity]   add the team server to these agents (all installed ones by default)
+  tolai team install [claude] [codex] [antigravity]   add the team server to these agents (all installed ones by default),
+                             and a browser for their background agents: the Playwright MCP servers playwright
+                             (headless) and playwright_visible, where the tool has none by those names
+      --no-browser           the team server only
   tolai team uninstall [claude] [codex] [antigravity] take it away
   tolai team who                                       the agents in each room now
   tolai team send NAME|all "message"                  write to an agent of this folder's room yourself
@@ -340,7 +366,7 @@ async function main(argv) {
   if (sub === 'mcp') { serve(); return new Promise(() => {}); }
   if (sub === 'hook') { try { await hook(rest[0]); } catch {} return 0; }   // never in the way of the session: a hook that fails says nothing
   if (sub === 'start') return require('./team-worker.js').main(rest);
-  if (sub === 'install' || sub === 'uninstall') { console.log(install(only, sub === 'uninstall').join('\n')); if (sub === 'install') console.log('\nRestart the agents that are running: they read their MCP servers when they start.'); return 0; }
+  if (sub === 'install' || sub === 'uninstall') { console.log(install(only, sub === 'uninstall', !rest.includes('--no-browser')).join('\n')); if (sub === 'install') console.log('\nRestart the agents that are running: they read their MCP servers when they start.'); return 0; }
   if (sub === 'send') {   // the person writes in the room: `team send NAME|all "text"`, from the folder of the room
     const [to, ...words] = rest.filter((x) => x !== '--');
     if (!to || !clean(words.join(' '), 10)) { console.error('tolai team send NAME|all "message"'); return 2; }

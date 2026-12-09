@@ -60,6 +60,7 @@ Only these can leave your computer, each when you turn it on or start it yoursel
 - **Translation and jokes:** with the interface in French, Spanish or Brazilian Portuguese (translation is on for those languages, and can be switched off for the last two), in German, Danish, Japanese, Korean, Vietnamese or Chinese once you answer Yes when the call asks, or with the jokes turned on, short lines of the session go to Anthropic through your own Claude Code login, or your own API key if you set one.
 - **Office radio:** a request for the audio stream, to Radio France.
 - **Natural voices:** installing them downloads a voice package from the npm registry and its model from Hugging Face.
+- **The team's browser:** `tolai team install` gives the background agents a browser (Playwright's MCP server, `--no-browser` to leave it out); the first time one opens it, `npx` downloads that server from the npm registry and Playwright its Chrome. The pages it visits are the agent's.
 - **Report a problem:** opens a draft issue on GitHub with the app’s version, your system, browser and language, and its last errors. Nothing is sent unless you submit it on GitHub yourself.
 - **Artifact libraries:** when you ask for them, an artifact shown in the call loads the scripts and fonts it names from the servers claude.ai lets artifacts use. The page runs in a frame that cannot send anything out.
 

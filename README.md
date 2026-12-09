@@ -24,7 +24,7 @@ cd tolai
 node server.js     # then open http://localhost:4747
 ```
 
-Let the agents talk to one another (adds the room's MCP server to `claude`, `codex` and Antigravity, and two hooks to Claude Code):
+Let the agents talk to one another (adds the room's MCP server to `claude`, `codex` and Antigravity, two hooks to Claude Code, and a browser for the background agents: the Playwright MCP servers `playwright` and `playwright_visible`, where a tool has none by those names; `--no-browser` leaves them out):
 
 ```sh
 node bin/tolai.js team install      # undo: node bin/tolai.js team uninstall
