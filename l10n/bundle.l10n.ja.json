@@ -1,0 +1,18 @@
+{
+  "Open the live Tolai call": "Tolai のライブ通話を開く",
+  "{0} needs you": "{0} 件が呼び出し中",
+  "{0} working": "{0} 件作業中",
+  "your turn": "あなたの番",
+  "Click to open the call": "クリックして通話を開く",
+  "{0} is waiting for you: {1}": "{0} があなたを待っています: {1}",
+  "{0} is waiting for you": "{0} があなたを待っています",
+  "a plan to approve": "承認待ちのプラン",
+  "Go to session": "セッションへ移動",
+  "Open call": "通話を開く",
+  "usage limit · resets {0}": "使用量の上限 · {0} にリセット",
+  "usage limit": "使用量の上限",
+  "logged out": "ログアウト中",
+  "for less than a minute": "1 分未満",
+  "for {0} min": "{0} 分間",
+  "for {0} h {1} min": "{0} 時間 {1} 分"
+}

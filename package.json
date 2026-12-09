@@ -1,0 +1,191 @@
+{
+  "name": "tolai",
+  "displayName": "Tolai: Claude Code & Codex Agent Monitor",
+  "description": "%extension.description%",
+  "version": "0.1.0",
+  "publisher": "dongphuongman",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Visualization",
+    "AI",
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "scripts": {
+    "start": "node server.js",
+    "package": "npx --yes @vscode/vsce package --allow-missing-repository --skip-license",
+    "plugin": "node scripts/sync-plugin.js",
+    "i18n": "node scripts/i18n.js check",
+    "i18n:extract": "node scripts/i18n.js extract",
+    "build:cli": "node scripts/build-cli.js",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "jieba-wasm": "2.4.0",
+    "opencc-js": "1.4.2",
+    "pinyin-pro": "3.29.5",
+    "puppeteer-core": "^25.13.0"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "tolai.open",
+        "title": "%command.open.title%"
+      },
+      {
+        "command": "tolai.openInBrowser",
+        "title": "%command.openInBrowser.title%"
+      },
+      {
+        "command": "tolai.focus",
+        "title": "%command.focus.title%"
+      },
+      {
+        "command": "tolai.openCharacters",
+        "title": "%command.openCharacters.title%"
+      }
+    ],
+    "configuration": {
+      "title": "Tolai",
+      "properties": {
+        "tolai.port": {
+          "type": "number",
+          "default": 0,
+          "description": "%config.port.description%"
+        },
+        "tolai.autoOpen": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.autoOpen.description%"
+        },
+        "tolai.onlyThisWorkspace": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.onlyThisWorkspace.description%"
+        },
+        "tolai.statusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.statusBar.description%"
+        },
+        "tolai.notifyNeedsYou": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.notifyNeedsYou.description%"
+        },
+        "tolai.codex": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.codex.description%"
+        },
+        "tolai.vibe": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.vibe.description%"
+        },
+        "tolai.antigravity": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.antigravity.description%"
+        },
+        "tolai.reply": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.reply.description%"
+        },
+        "tolai.team": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.team.description%"
+        },
+        "tolai.claudePath": {
+          "type": "string",
+          "default": "",
+          "description": "%config.claudePath.description%"
+        },
+        "tolai.charactersPath": {
+          "type": "string",
+          "default": "",
+          "description": "%config.charactersPath.description%"
+        },
+        "tolai.leadName": {
+          "type": "string",
+          "default": "",
+          "maxLength": 24,
+          "description": "%config.leadName.description%"
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "tolai",
+          "title": "Tolai",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "tolai": [
+        {
+          "type": "webview",
+          "id": "tolai.view",
+          "name": "%view.name%"
+        }
+      ]
+    }
+  },
+  "icon": "media/icon.png",
+  "keywords": [
+    "claude code",
+    "claude code agents",
+    "claude code monitor",
+    "claude code dashboard",
+    "claude code sessions",
+    "claude",
+    "claude agent",
+    "codex",
+    "openai codex",
+    "codex cli",
+    "mistral",
+    "mistral vibe",
+    "cowork",
+    "agents",
+    "ai agents",
+    "subagents",
+    "sub-agents",
+    "multi-agent",
+    "parallel agents",
+    "coding agent",
+    "agentic",
+    "agent monitor",
+    "agent dashboard",
+    "monitor",
+    "dashboard",
+    "sessions",
+    "token usage",
+    "observability",
+    "notifications",
+    "standup"
+  ],
+  "galleryBanner": {
+    "color": "#12131a",
+    "theme": "dark"
+  },
+  "qna": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dongphuongman/tolai.git"
+  },
+  "homepage": "https://github.com/dongphuongman/tolai",
+  "bugs": {
+    "url": "https://github.com/dongphuongman/tolai/issues"
+  },
+  "l10n": "./l10n"
+}

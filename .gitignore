@@ -1,0 +1,33 @@
+node_modules/
+*.vsix
+.DS_Store
+
+# social media exports (not part of the site)
+docs/media/story*.mp4
+
+dist-cli/
+website/dist/
+.vercel
+dist-desktop/
+desktop/node_modules/
+desktop/core/
+dist-release/
+dist-release-*/
+
+# research notes and reports written during a session: never part of the repository or of a package
+research_notes/
+reports/
+.env*
+# the art of the Halloween pack, which is sold: its layers and its build never go in this public repository (only the free vampire, examples/vampire, and the public previews do)
+4 persos/
+halloween-src/
+# the YouTube videos are too heavy for the repository (GitHub refuses files over 100 MB): their scripts, thumbnails and texts are kept, the videos stay local and on YouTube
+brand/youtube/**/*.mp4
+# working copies left by agents
+.claude/worktrees/
+
+# private exports left at the root by hand (the Marketplace publisher report): never in the public repository
+*.xlsx
+*.csv
+# the art of the Grove pack, which is sold: its drawing code and its build never go in this public repository (only the public previews do)
+grove-src/

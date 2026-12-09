@@ -1,0 +1,20 @@
+{
+  "name": "tolai",
+  "version": "0.1.0",
+  "description": "Watch the Claude Code, Codex and Mistral Vibe sessions on your computer as a live team call: who is working, who waits on whom, who needs you. Opens a local page and reads only local session files.",
+  "author": {
+    "name": "Đông Mẫn Phương",
+    "url": "https://github.com/dongphuongman"
+  },
+  "homepage": "https://github.com/dongphuongman/tolai",
+  "repository": "https://github.com/dongphuongman/tolai",
+  "license": "MIT",
+  "keywords": [
+    "agents",
+    "sub-agents",
+    "sessions",
+    "monitoring",
+    "standup",
+    "codex"
+  ]
+}

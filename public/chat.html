@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tolai · Chat</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#12131a; --panel:#1b1d27; --panel2:#232634; --line:#2a2d3b; --text:#e9eaf0; --dim:#9aa0b6; --accent:#7c9cff; --gold:#f5c04a; --ok:#58d68d; --warn:#f0a020; --red:#ff5a5a }
+  * { box-sizing:border-box }
+  html, body { height:100%; margin:0 }
+  body { background:var(--bg); color:var(--text); font:13.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"PingFang SC","Hiragino Sans","Noto Sans CJK SC",sans-serif; display:grid; grid-template-columns:260px minmax(0,1fr) 0; overflow:hidden }
+  body.side { grid-template-columns:260px minmax(0,1fr) minmax(320px,38%) }
+  button, select, input, textarea { font:inherit; color:inherit }
+  button { cursor:pointer } button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:1px }
+  a { color:var(--accent) }
+  .dim { color:var(--dim) } .sm { font-size:11.5px }
+  .btn { background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:4px 10px; font-size:12.5px } .btn:hover { border-color:var(--accent) } .btn.pri { background:var(--accent); color:#0b1020; border-color:var(--accent); font-weight:600 } .btn:disabled { opacity:.5; cursor:default }
+  select, input, textarea { background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:4px 8px }
+  /* sidebar */
+  #side { border-right:1px solid var(--line); background:var(--panel); display:flex; flex-direction:column; min-height:0 }
+  #side header { padding:12px; display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--line) } #side header b { flex:1 } #side header a { font-size:12px; text-decoration:none }
+  #rooms { overflow:auto; flex:1; padding:6px 0 }
+  .room > button { display:flex; width:100%; gap:6px; align-items:center; background:none; border:0; padding:6px 12px; text-align:left; color:var(--dim) } .room > button:hover { color:var(--text) } .room.on > button { color:var(--text); font-weight:600 }
+  .room .rn { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap } .room .cnt { font-size:11px; background:var(--panel2); border-radius:99px; padding:0 7px }
+  .threads { padding:0 0 8px }
+  .th { display:flex; align-items:center; gap:7px; width:100%; background:none; border:0; padding:5px 12px 5px 24px; text-align:left; color:var(--text); border-radius:0 } .th:hover { background:var(--panel2) } .th.on { background:var(--panel2); box-shadow:inset 3px 0 var(--accent) }
+  .th .nm { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap } .th.old { color:var(--dim) }
+  .dot { width:8px; height:8px; border-radius:50%; background:#4a4f63; flex:none } .dot.working { background:var(--gold); animation:pulse 1.2s infinite } .dot.turn { background:var(--accent) } .dot.blocked { background:var(--red) } .dot.idle { background:var(--ok) }
+  @keyframes pulse { 50% { opacity:.35 } }
+  .tag { font-size:10.5px; border-radius:5px; padding:0 5px; background:var(--panel2); color:var(--dim); flex:none }
+  .sub { padding:6px 12px 2px 24px; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--dim) }
+  /* main */
+  #main { display:flex; flex-direction:column; min-width:0; min-height:0 }
+  #top { display:flex; align-items:center; gap:8px; padding:10px 14px; border-bottom:1px solid var(--line); min-height:49px }
+  #top h1 { font-size:15px; margin:0; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap } #top h1 small { font-weight:400; color:var(--dim); margin-left:6px }
+  #banner { display:none; margin:10px 14px 0; padding:8px 12px; border-radius:8px; background:#3a1d22; border:1px solid #6b2a32 } #banner.turn { background:#1d2340; border-color:#34407a }
+  #stream { flex:1; overflow:auto; padding:14px 14px 4px }
+  .msg { display:flex; gap:10px; margin:0 0 14px; max-width:900px } .msg.me { margin-left:auto; flex-direction:row-reverse }
+  .av { width:30px; height:30px; border-radius:50%; flex:none; display:grid; place-items:center; font-weight:700; font-size:12px; color:#0b1020 }
+  .bub { min-width:0; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:8px 11px; overflow-wrap:anywhere } .msg.me .bub { background:#26305a; border-color:#34407a }
+  .bub .who { font-size:12px; color:var(--dim); margin-bottom:2px } .bub .who b { color:var(--text) } .bub .who .rp { margin-left:8px; background:none; border:0; color:var(--dim); font-size:11.5px; padding:0 } .bub .who .rp:hover { color:var(--accent) }
+  .bub .q { border-left:3px solid var(--line); padding-left:8px; color:var(--dim); font-size:12px; margin:2px 0 6px; max-height:3em; overflow:hidden }
+  .bub pre { background:#0d0e14; border-radius:8px; padding:8px; overflow:auto; font:12px/1.4 ui-monospace,Menlo,monospace; margin:6px 0 } .bub code { font:12px ui-monospace,Menlo,monospace; background:#0d0e14; border-radius:4px; padding:0 4px }
+  .bub p { margin:0 0 6px } .bub p:last-child { margin:0 }
+  .steps { margin:0 0 14px 40px; max-width:860px } .steps summary { cursor:pointer; color:var(--dim); font-size:12px; list-style:none } .steps summary::before { content:'▸ '; } .steps[open] summary::before { content:'▾ ' }
+  .step { font:12px/1.5 ui-monospace,Menlo,monospace; color:#c3c6d4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-left:12px } .step.err { color:#ff7b72 } .step i { font-style:normal; color:var(--dim) }
+  .card { margin:0 0 14px 40px; max-width:620px; border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:10px; padding:8px 11px; background:var(--panel) }
+  .card .hd { display:flex; gap:8px; align-items:center; font-size:12px; color:var(--dim) } .card .hd b { color:var(--text) } .card .tx { margin:4px 0 0; white-space:pre-wrap }
+  .st { font-size:11px; border-radius:99px; padding:0 8px; background:var(--panel2) } .st.working { color:var(--gold) } .st.review { color:var(--accent) } .st.done { color:var(--ok) } .st.blocked { color:var(--red) }
+  .offer { margin:0 0 14px; padding:10px 12px; border-radius:10px; border:1px dashed var(--accent); background:#171b2e; display:flex; flex-wrap:wrap; gap:8px; align-items:center }
+  .empty { color:var(--dim); text-align:center; margin-top:18vh }
+  /* composer */
+  #comp { border-top:1px solid var(--line); padding:10px 14px 12px; position:relative }
+  #reply { display:none; font-size:12px; color:var(--dim); margin-bottom:6px } #reply button { background:none; border:0; color:var(--dim) }
+  #box { display:flex; gap:8px; align-items:flex-end } #text { flex:1; resize:none; min-height:40px; max-height:220px; padding:9px 11px; border-radius:10px }
+  #opts { display:flex; gap:8px; align-items:center; margin-top:6px; font-size:12px; color:var(--dim); flex-wrap:wrap }
+  #pop { position:absolute; bottom:100%; left:14px; min-width:240px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:4px; display:none; box-shadow:0 10px 30px rgba(0,0,0,.5); z-index:5 }
+  #pop button { display:flex; gap:8px; align-items:center; width:100%; background:none; border:0; padding:5px 8px; border-radius:6px; text-align:left } #pop button.on, #pop button:hover { background:var(--panel) }
+  #note { min-height:18px; font-size:12px; color:var(--warn); margin-top:4px }
+  /* new thread form, hand off */
+  .form { max-width:560px; margin:6vh auto; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; display:grid; gap:10px } .form h2 { margin:0; font-size:15px } .form .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center } .form textarea { min-height:110px; resize:vertical }
+  #hand { position:absolute; right:14px; top:46px; z-index:6; width:340px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:12px; display:none; gap:8px; box-shadow:0 10px 30px rgba(0,0,0,.5) } #hand.on { display:grid }
+  /* right panel */
+  #panel { border-left:1px solid var(--line); background:var(--panel); display:none; flex-direction:column; min-width:0; min-height:0 } body.side #panel { display:flex }
+  #tabs { display:flex; gap:4px; padding:8px; border-bottom:1px solid var(--line); align-items:center } #tabs button { background:none; border:0; padding:4px 10px; border-radius:7px; color:var(--dim) } #tabs button.on { background:var(--panel2); color:var(--text) } #tabs .x { margin-left:auto }
+  #pbody { overflow:auto; flex:1; padding:10px }
+  .file { border:1px solid var(--line); border-radius:8px; margin:0 0 8px; overflow:hidden } .file summary { cursor:pointer; padding:5px 8px; font:12px ui-monospace,Menlo,monospace; background:var(--panel2); display:flex; gap:8px } .file summary .s { color:var(--gold); width:18px }
+  .patch { margin:0; font:11.5px/1.45 ui-monospace,Menlo,monospace; white-space:pre; overflow:auto; padding:6px 0 } .patch span { display:block; padding:0 8px } .patch .a { background:#12301d; color:#9be9a8 } .patch .d { background:#3a1418; color:#ffb4b4 } .patch .h { color:var(--accent) }
+  .tcol h4 { margin:10px 0 6px; font-size:12px; color:var(--dim); text-transform:uppercase; letter-spacing:.05em }
+  .tcol .card { margin:0 0 8px }
+  /* embedded in the call (?embed=1): one session's chat, changes or tasks, or only the composer; no sidebar, no title bar (the call has its own) */
+  body.embed { display:flex; flex-direction:column } body.embed #side, body.embed #top, body.embed #tabs, body.embed #hand { display:none !important }
+  body.embed #main { flex:1 } body.embed #panel { display:none; order:0; flex:1; border:0 } body.embed #main { order:1 }
+  body.embed.p-diff #panel, body.embed.p-tasks #panel { display:flex } body.embed.p-diff #main, body.embed.p-tasks #main, body.embed.p-comp #main { flex:none } body.embed.p-diff #stream, body.embed.p-tasks #stream, body.embed.p-comp #stream, body.embed.p-diff #banner, body.embed.p-tasks #banner, body.embed.p-comp #banner { display:none !important }
+  body.embed.p-comp #pop { position:static; margin-bottom:6px } body.embed.p-comp #comp { border-top:0 } html.embed, body.embed { background:transparent }
+  @media (max-width:900px) { body, body.side { grid-template-columns:200px minmax(0,1fr) } body.side #panel { position:fixed; inset:0 0 0 auto; width:min(100vw,420px); z-index:9 } }
+  .fullw { color:#ffb347; font-size:12px } .fullw:empty { display:none }
+</style>
+<script src="/api/prefs.js"></script>
+</head>
+<body>
+<nav id="side" aria-label="Rooms">
+  <header><b>Tolai</b><a href="/" id="toCall"></a></header>
+  <div id="rooms"></div>
+</nav>
+<main id="main">
+  <div id="top"><h1 id="title"></h1><button class="btn" id="bHand" style="display:none"></button><button class="btn" id="bStop" style="display:none"></button><button class="btn" id="bDiff"></button><button class="btn" id="bTasks"></button></div>
+  <div id="hand" role="dialog"></div>
+  <div id="banner" role="status"></div>
+  <div id="stream" aria-live="polite"></div>
+  <div id="comp">
+    <div id="pop" role="listbox"></div>
+    <div id="reply"></div>
+    <div id="box"><textarea id="text" rows="1" maxlength="8000"></textarea><button class="btn pri" id="send"></button></div>
+    <div id="opts"></div>
+    <div id="note" aria-live="polite"></div>
+  </div>
+</main>
+<aside id="panel"><div id="tabs"></div><div id="pbody"></div></aside>
+<script>
+'use strict';
+// The Chat page: the agents' rooms (team.js) as threads, in the way of a coding-agent client. A room is a project folder; its threads are the agents in it now (each one's own session, read
+// like the call reads it) and the room itself (every message). The person writes with @mentions, gives tasks (/task @Name …), starts an agent by tagging a tool that is not there, hands a
+// thread over to another tool, and sees the folder's uncommitted changes. Everything goes through /api/team/* (team-api.js), on only when the server was started with the team on.
+const $ = (s) => document.querySelector(s);
+const prefs = window.SAVED_PREFS || {}, TOKEN = window.TEAM_TOKEN || '';
+let LOC = {};
+const WAKE = /^You are "[^"\n]{1,40}", an? [^\n]{1,40} agent working in /;   // the prompt team-worker.js wakes a worker with (brief()): folded, even once the worker has left the room
+const LANG = () => prefs.lang || (navigator.language || 'en').replace(/^fr.*/, 'fr');
+const L = (fr, en) => (LANG() === 'fr' ? fr : LANG() === 'en' ? en : LOC[en] || en);
+const F = (t, o) => t.replace(/\{(\w+)\}/g, (m, k) => (k in o ? String(o[k]) : m));   // a text with its {placeholders} filled
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const TOOLN = { claude: 'Claude', codex: 'Codex', antigravity: 'Antigravity', person: '' };
+const TOOLTAG = { claude: 'claude', codex: 'codex', agy: 'antigravity', antigravity: 'antigravity', gemini: 'antigravity' };
+const hue = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+const color = (name) => `hsl(${hue(name)} 70% 68%)`;
+const base = (p) => String(p).split('/').filter(Boolean).pop() || p;
+const when = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const STATE = () => ({ working: L('travaille', 'working'), turn: L('attend votre réponse', 'waiting for you'), blocked: L('attend votre accord', 'needs your approval'), idle: L('libre', 'idle') });
+const TSTATUS = () => ({ todo: L('à faire', 'to do'), working: L('en cours', 'working'), review: L('à relire', 'review'), done: L('fait', 'done'), blocked: L('bloqué', 'blocked') });
+
+const C = { rooms: [], room: '', data: null, thread: { kind: 'room' }, feed: null, side: '', diff: null, re: '', offer: null, form: false };
+// ?embed=1&proj=…&id=…&p=chat|diff|tasks|comp: the call (public/index.html) shows one session's thread, its folder's changes or tasks, or only the composer, and tells which with postMessage
+const Q = new URLSearchParams(location.search), EMBED = Q.get('embed') === '1', PANES = ['chat', 'diff', 'tasks', 'comp'];
+let WAIT = EMBED;   // embedded: the session's room is being looked up
+let PANE = PANES.includes(Q.get('p')) ? Q.get('p') : 'chat';
+
+async function api(what, body) {
+  if (!body) { try { const r = await fetch('/api/team/' + what); return await r.json(); } catch { return { error: 'net' }; } }
+  try { const r = await fetch('/api/team/' + what, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, token: TOKEN }) }); return await r.json(); } catch { return { error: 'net' }; }
+}
+const note = (t, ok) => { $('#note').textContent = t || ''; $('#note').style.color = ok ? 'var(--ok)' : 'var(--warn)'; if (t) setTimeout(() => { if ($('#note').textContent === t) $('#note').textContent = ''; }, 6000); };
+const errText = (r) => (r && r.message) || ({ net: L('Serveur injoignable.', 'The server cannot be reached.'), token: L('Rechargez la page.', 'Reload the page.'), room: L('Ce dossier n\'est pas connu.', 'This folder is not known.'), cwd: L('Ce dossier n\'est pas connu.', 'This folder is not known.'), spawn: L('Impossible de lancer l\'agent ici.', 'The agent cannot be started here.') }[r && r.error] || L('Échec.', 'It failed.'));
+
+// ---- markdown, the little an agent writes: fences, inline code, bold, links, paragraphs
+function md(s) {
+  const parts = String(s || '').split(/```[^\n]*\n?/), out = [];
+  parts.forEach((p, i) => {
+    if (i % 2) { out.push('<pre>' + esc(p.replace(/\n$/, '')) + '</pre>'); return; }
+    const h = esc(p).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/\bhttps?:\/\/[^\s<>"')]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+    for (const para of h.split(/\n{2,}/)) if (para.trim()) out.push('<p>' + para.replace(/\n/g, '<br>') + '</p>');
+  });
+  return out.join('');
+}
+
+// ---- the sidebar
+async function loadRooms() {
+  const r = await api('list'); if (r.error) return; C.rooms = r.rooms || [];
+  if (!C.room && C.rooms.length) pickRoom((C.rooms.find((x) => x.agents) || C.rooms[0]).room);
+  drawSide();
+}
+function drawSide() {
+  const d = C.data, roomHtml = C.rooms.map((r) => {
+    const on = r.room === C.room;
+    let threads = '';
+    if (on && d && !d.error) {
+      const th = (key, inner, cls = '') => `<button class="th ${cls} ${threadKey() === key ? 'on' : ''}" data-t="${esc(key)}">${inner}</button>`;
+      threads = '<div class="threads">' + th('room', `<span class="dot" style="background:transparent">#</span><span class="nm">${esc(L('Salle', 'Room'))}</span><span class="tag">${d.messages.length}</span>`)
+        + d.agents.map((a) => th('a:' + a.pid, `<span class="dot ${esc(a.worker && a.state === 'turn' ? 'idle' : a.state)}" title="${esc(STATE()[a.worker && a.state === 'turn' ? 'idle' : a.state] || '')}"></span><span class="nm" style="color:${color(a.name)}">${esc(a.name)}</span><span class="tag">${esc(TOOLN[a.tool] || a.tool)}${a.worker ? ' · bg' : ''}</span>`)).join('')
+        + `<button class="th" data-new="1"><span class="dot" style="background:transparent">+</span><span class="nm dim">${esc(L('Nouveau fil', 'New thread'))}</span></button>`
+        + (d.sessions.length ? `<div class="sub">${esc(L('Sessions récentes', 'Recent sessions'))}</div>` + d.sessions.slice(0, 12).map((x) => th('s:' + x.proj + ':' + x.id, `<span class="dot ${esc(x.state)}"></span><span class="nm">${esc(x.title || x.id.slice(0, 8))}</span><span class="tag">${esc(TOOLN[x.tool])}</span>`, 'old')).join('') : '')
+        + '</div>';
+    }
+    return `<div class="room ${on ? 'on' : ''}"><button data-room="${esc(r.room)}" title="${esc(r.room)}"><span class="rn">${esc(base(r.room))}</span>${r.agents ? `<span class="cnt">${r.agents}</span>` : ''}</button>${threads}</div>`;
+  }).join('') || `<p class="dim sm" style="padding:12px">${esc(L('Aucun dossier pour l\'instant.', 'No folder yet.'))}</p>`;
+  $('#rooms').innerHTML = roomHtml;
+}
+$('#rooms').addEventListener('click', (e) => {
+  const r = e.target.closest('[data-room]'), t = e.target.closest('[data-t]'), n = e.target.closest('[data-new]');
+  if (r) { pickRoom(r.dataset.room); return; }
+  if (n) { C.form = true; C.thread = { kind: 'new' }; draw(); return; }
+  if (t) pickThread(t.dataset.t);
+});
+function threadKey() { const t = C.thread; return t.kind === 'room' ? 'room' : t.kind === 'agent' ? 'a:' + t.pid : t.kind === 'session' ? 's:' + t.proj + ':' + t.id : ''; }
+function pickRoom(room) { if (C.room !== room) { C.room = room; C.data = null; C.thread = { kind: 'room' }; C.feed = null; C.diff = null; C.form = false; } saveHash(); loadRoom(); }
+function pickThread(key) {
+  C.form = false; C.re = ''; C.offer = null; $('#hand').classList.remove('on');
+  if (key === 'room') C.thread = { kind: 'room' };
+  else if (key.startsWith('a:')) C.thread = { kind: 'agent', pid: +key.slice(2) };
+  else if (key.startsWith('s:')) { const [, proj, id] = key.split(':'); C.thread = { kind: 'session', proj, id }; }
+  C.feed = null; C.html = ''; C.drawn = false; saveHash(); draw(); loadFeed();
+}
+const saveHash = () => { history.replaceState(null, '', '#' + new URLSearchParams({ room: C.room, t: threadKey() }).toString()); };
+
+// ---- the room and the thread
+async function loadRoom() {
+  if (!C.room) return; const r = await api('room?room=' + encodeURIComponent(C.room)); if (r.error) { C.data = { error: r.error }; draw(); return; }
+  const was = C.data; C.data = r;
+  if (C.thread.kind === 'agent' && !r.agents.some((a) => a.pid === C.thread.pid)) { const gone = was && was.agents && was.agents.find((a) => a.pid === C.thread.pid); if (gone && gone.proj) C.thread = { kind: 'session', proj: gone.proj, id: gone.id }; else C.thread = { kind: 'room' }; C.feed = null; }
+  drawSide(); draw(); if (C.thread.kind !== 'room' && C.thread.kind !== 'new' && !C.feed) loadFeed();
+}
+function current() {   // the session behind the thread: { proj, id, name, tool, agent }
+  const d = C.data; if (!d || d.error) return null;
+  if (C.thread.kind === 'agent') { const a = d.agents.find((x) => x.pid === C.thread.pid); return a ? { proj: a.proj, id: a.id, name: a.name, tool: a.tool, sid: a.sid, agent: a, state: a.worker && a.state === 'turn' ? 'idle' : a.state } : null; }   /* a worker between two wakes waits for messages, not for the person */
+  if (C.thread.kind === 'session') { const s = d.sessions.find((x) => x.proj === C.thread.proj && x.id === C.thread.id) || { proj: C.thread.proj, id: C.thread.id, tool: C.thread.proj === '_codex' ? 'codex' : C.thread.proj === '_antigravity' ? 'antigravity' : 'claude' }; return { proj: s.proj, id: s.id, name: s.title || TOOLN[s.tool], tool: s.tool, sid: s.id, state: s.state }; }
+  return null;
+}
+async function loadFeed() {   // the thread's session as the call reads it, then only what changed (ep, seq)
+  const s = current(); if (!s || !s.proj || !s.id) return;
+  const key = s.proj + '/' + s.id, q = 'proj=' + encodeURIComponent(s.proj) + '&id=' + encodeURIComponent(s.id);
+  try {
+    if (!C.feed || C.feed.key !== key) {
+      const r = await (await fetch('/api/session?' + q)).json(); if (r.error) return;
+      C.feed = { key, ep: r.ep, seq: r.seq, map: new Map(r.events.filter(keep).map((e) => [e.k || e.ts + e.kind, e])) };
+    } else {
+      const r = await (await fetch('/api/session?' + q + '&after=' + C.feed.seq + '&ep=' + encodeURIComponent(C.feed.ep))).json();
+      if (r.resync) { C.feed = null; return loadFeed(); }
+      if (!r.events || !r.events.length) return; C.feed.seq = r.seq; for (const e of r.events.filter(keep)) C.feed.map.set(e.k || e.ts + e.kind, e);
+    }
+    draw();
+  } catch {}
+}
+const keep = (e) => (e.agent === 'main' || e.agent === 'user') && ['user', 'say', 'tools', 'results'].includes(e.kind) && !e.team;
+
+// ---- drawing the main pane
+function draw() {
+  const d = C.data, s = current();
+  if (EMBED) { C.side = PANE === 'diff' || PANE === 'tasks' ? PANE : ''; for (const k of PANES) document.body.classList.toggle('p-' + k, PANE === k); }
+  document.body.classList.toggle('side', !!C.side);
+  $('#bDiff').textContent = '± ' + L('Changements', 'Changes'); $('#bTasks').textContent = '☑ ' + L('Tâches', 'Tasks');
+  $('#bDiff').classList.toggle('pri', C.side === 'diff'); $('#bTasks').classList.toggle('pri', C.side === 'tasks');
+  $('#send').textContent = L('Envoyer', 'Send'); $('#toCall').textContent = '← ' + L('L\'appel', 'The call');
+  $('#bHand').textContent = '⇄ ' + L('Passer à…', 'Hand off…'); $('#bHand').style.display = s ? '' : 'none';
+  $('#bStop').textContent = '■ ' + L('Arrêter', 'Stop'); $('#bStop').style.display = s && s.agent && s.agent.worker ? '' : 'none';
+  if (!TOKEN) { $('#title').textContent = 'Chat'; $('#stream').innerHTML = `<p class="empty">${esc(L('L\'équipe est éteinte. Lancez Tolai avec --team (ou TOLAI_TEAM=on), puis rouvrez cette page.', 'The team is off. Start Tolai with --team (or TOLAI_TEAM=on), then open this page again.'))}</p>`; $('#comp').style.display = 'none'; return; }
+  if (!C.room) { $('#title').textContent = 'Chat'; $('#stream').innerHTML = `<p class="empty">${esc(EMBED ? WAIT ? '…' : L('Le dossier de cette session n\'est pas connu de l\'équipe.', 'The team does not know this session\'s folder.') : L('Choisissez un dossier à gauche.', 'Pick a folder on the left.'))}</p>`; if (EMBED) { $('#comp').style.display = 'none'; $('#pbody').innerHTML = $('#stream').innerHTML; } return; }
+  const head = C.thread.kind === 'room' ? '# ' + base(C.room) : C.thread.kind === 'new' ? L('Nouveau fil', 'New thread') : s ? s.name : '…';
+  $('#title').innerHTML = esc(head) + (s ? `<small>${esc(TOOLN[s.tool] || '')}${s.state ? ' · ' + esc(STATE()[s.state] || s.state) : ''}</small>` : `<small>${esc(C.room)}</small>`);
+  const b = $('#banner'); b.className = ''; b.style.display = 'none';
+  if (s && (s.state === 'blocked' || s.state === 'turn')) { b.style.display = 'block'; b.className = s.state; b.textContent = s.state === 'blocked' ? F(L('{name} attend votre accord dans sa propre fenêtre (terminal ou éditeur) : répondez-y là-bas.', '{name} is waiting for your approval in its own window (terminal or editor): answer it there.'), { name: s.name }) : F(L('{name} a fini son tour et attend votre réponse.', '{name} finished its turn and is waiting for you.'), { name: s.name }); }
+  $('#comp').style.display = C.thread.kind === 'new' || (C.thread.kind === 'session' && !EMBED) ? 'none' : '';   /* embedded, a session not in the room still has the composer: to the room, with @ */
+  drawOpts();
+  if (C.thread.kind === 'new') { if (!$('#fTool')) drawForm(); C.html = ''; if (C.side) drawPanel(); return; }
+  const html = (C.thread.kind === 'room' ? drawRoom() : drawThread(s)) + (C.offer ? drawOffer() : '');
+  if (html !== C.html) {   // drawn again only when it changed: an open list of steps and a selection stay
+    const st = $('#stream'), atBottom = st.scrollHeight - st.scrollTop - st.clientHeight < 60, open = new Set([...st.querySelectorAll('details[open]')].map((x) => x.dataset.k));
+    st.innerHTML = html; C.html = html; for (const x of st.querySelectorAll('details[data-k]')) if (open.has(x.dataset.k)) x.open = true;
+    if (atBottom || !C.drawn) st.scrollTop = st.scrollHeight; C.drawn = true;
+  }
+  if (C.side) drawPanel();
+}
+const nameOf = (p) => (p.tool === 'person' ? L('Vous', 'You') : p.name);
+function bubble(m) {
+  const me = m.from.tool === 'person', d = C.data, q = m.re && d.messages.find((x) => x.id === m.re), task = d.tasks.find((t) => t.msg === m.id);
+  if (task) return taskCard(task);
+  const to = m.all ? L('tous', 'everyone') : m.to.map((t) => t.name).join(', ');
+  return `<div class="msg ${me ? 'me' : ''}"><div class="av" style="background:${me ? '#7c9cff' : color(m.from.name)}">${esc(nameOf(m.from).slice(0, 1).toUpperCase())}</div><div class="bub">`
+    + `<div class="who"><b>${esc(nameOf(m.from))}</b> → ${esc(to)} · ${when(m.at)}<button class="rp" data-re="${esc(m.id)}">${esc(L('Répondre', 'Reply'))}</button></div>`
+    + (q ? `<div class="q">${esc(nameOf(q.from))}: ${esc(q.text.slice(0, 200))}</div>` : '') + md(m.text) + '</div></div>';
+}
+function taskCard(t) {
+  const st = TSTATUS();
+  return `<div class="card" style="border-left-color:${color(t.owner.name)}"><div class="hd">☑ <b>${esc(L('Tâche', 'Task'))} ${esc(t.id)}</b> → ${esc(t.owner.name)}<span class="st ${esc(t.status)}">${esc(st[t.status] || t.status)}</span><span style="margin-left:auto">${when(t.changed)}</span></div><div class="tx">${esc(t.text)}</div>${t.note ? `<div class="dim sm">${esc(t.note)}</div>` : ''}</div>`;
+}
+function drawRoom() {
+  const d = C.data; if (!d) return `<p class="empty">…</p>`; if (d.error) return `<p class="empty">${esc(errText(d))}</p>`;
+  if (!d.messages.length) return `<p class="empty">${esc(d.agents.length ? L('Aucun message. Écrivez @ pour appeler un agent, ou /task @Nom … pour donner une tâche.', 'No message yet. Type @ to call an agent, or /task @Name … to give a task.') : L('Aucun agent ici. Écrivez @claude, @codex ou @agy pour en démarrer un, ou « Nouveau fil ».', 'No agent here. Type @claude, @codex or @agy to start one, or use "New thread".'))}</p>`;
+  return d.messages.map(bubble).join('');
+}
+function drawThread(s) {
+  if (!s) return `<p class="empty">…</p>`;
+  if (!C.feed) return `<p class="empty">${esc(s.id ? L('Chargement…', 'Loading…') : L('Sa session n\'est pas encore écrite.', 'Its session is not written yet.'))}</p>`;
+  const evs = [...C.feed.map.values()], d = C.data;
+  const mine = d.messages.filter((m) => (s.sid && (m.from.sid === s.sid || m.to.some((t) => t.sid === s.sid))) || (s.agent && (m.from.name === s.name || m.to.some((t) => t.name === s.name)))).map((m) => ({ ts: m.at, kind: 'room', m }));
+  const all = [...evs, ...mine].sort((a, b) => a.ts - b.ts), out = [], res = new Map();
+  for (const e of evs) if (e.kind === 'results') for (const it of e.items || []) res.set(it.id, it);
+  let steps = [];
+  const flush = () => { if (!steps.length) return; out.push(`<details class="steps" data-k="${esc(steps[0].id || '')}"><summary>${esc(F(L('{n} étape(s)', '{n} step(s)'), { n: steps.length }))}: ${esc([...new Set(steps.map((t) => t.name))].slice(0, 5).join(', '))}</summary>` + steps.map((t) => { const r = res.get(t.id); return `<div class="step ${r && r.err ? 'err' : ''}"><i>${esc(t.step || '')}</i> ${esc(t.name)} ${esc(String(t.arg || '').slice(0, 200))}</div>`; }).join('') + '</details>'); steps = []; };
+  for (const e of all) {
+    if (e.kind === 'tools') { steps.push(...(e.tools || [])); continue; }
+    if (e.kind === 'results') continue;
+    flush();
+    if (e.kind === 'room') out.push(bubble(e.m));
+    else if (e.kind === 'user' && ((s.agent && s.agent.worker) || WAKE.test(String(e.text || '')))) out.push(`<details class="steps" data-k="u${e.ts}"><summary>${esc(L('Réveillé', 'Woken up'))} · ${when(e.ts)}</summary><div class="step" style="white-space:pre-wrap">${esc(String(e.text).slice(0, 3000))}</div></details>`);
+    else if (e.kind === 'user') out.push(`<div class="msg me"><div class="av" style="background:#7c9cff">${esc(L('V', 'Y'))}</div><div class="bub"><div class="who"><b>${esc(L('Vous', 'You'))}</b> · ${when(e.ts)}</div>${md(String(e.text).slice(0, 6000))}</div></div>`);
+    else if (e.kind === 'say') out.push(`<div class="msg"><div class="av" style="background:${color(s.name)}">${esc(String(s.name).slice(0, 1).toUpperCase())}</div><div class="bub"><div class="who"><b>${esc(s.name)}</b> · ${when(e.ts)}</div>${md(e.text)}</div></div>`);
+  }
+  flush();
+  return out.join('') || `<p class="empty">${esc(L('Rien encore.', 'Nothing yet.'))}</p>`;
+}
+function drawOffer() {
+  const o = C.offer;
+  return `<div class="offer">${esc(F(L('{tool} n\'est pas dans cette salle. Le démarrer avec ce message comme tâche ?', '{tool} is not in this room. Start it with this message as its task?'), { tool: TOOLN[o.tool] }))}`
+    + `<button class="btn pri" data-start="edit">${esc(L('Démarrer (modifie les fichiers)', 'Start (may edit files)'))}</button><button class="btn" data-start="read">${esc(L('Démarrer (lecture seule)', 'Start (read only)'))}</button><button class="btn" data-start="">${esc(L('Annuler', 'Cancel'))}</button></div>`;
+}
+$('#stream').addEventListener('click', async (e) => {
+  const rp = e.target.closest('[data-re]'); if (rp) { C.re = rp.dataset.re; drawOpts(); $('#text').focus(); return; }
+  const st = e.target.closest('[data-start]'); if (st) {
+    const o = C.offer; C.offer = null; if (!st.dataset.start) return draw();
+    const r = await api('start', { tool: o.tool, mode: st.dataset.start, room: C.room, task: o.text, network: o.tool === 'codex' && $('#oNet') && $('#oNet').checked });
+    note(r.ok ? F(L('{tool} démarre…', '{tool} is starting…'), { tool: TOOLN[o.tool] }) : errText(r), r.ok); draw(); setTimeout(loadRoom, 1500); return;
+  }
+  const go = e.target.closest('[data-go]'); if (go) startForm();
+});
+
+// ---- the composer: @mentions, /task, reply
+function drawOpts() {
+  const s = current(), net = `<label><input type="checkbox" id="oNet"${C.net ? ' checked' : ''}> ${esc(L('Réseau pour Codex', 'Network for Codex'))}</label>`;
+  $('#opts').innerHTML = (C.thread.kind === 'agent' && s ? esc(L('À', 'To')) + ` <b style="color:${color(s.name)}">${esc(s.name)}</b> · ` : '')
+    + `<span>${esc(L('@ pour appeler · /task @Nom … pour une tâche · Entrée pour envoyer, Maj+Entrée pour une ligne', '@ to call · /task @Name … for a task · Enter to send, Shift+Enter for a new line'))}</span> · ${net}`;
+  $('#oNet').onchange = (e) => { C.net = e.target.checked; };
+  $('#reply').style.display = C.re ? 'block' : 'none';
+  if (EMBED) postHeight();
+  if (C.re) { const m = C.data && C.data.messages.find((x) => x.id === C.re); $('#reply').innerHTML = `↩ ${esc(L('Réponse à', 'Replying to'))} <b>${esc(m ? nameOf(m.from) : C.re)}</b>: ${esc(m ? m.text.slice(0, 80) : '')} <button aria-label="${esc(L('Annuler', 'Cancel'))}">✕</button>`; $('#reply button').onclick = () => { C.re = ''; drawOpts(); }; }
+  $('#text').placeholder = C.thread.kind !== 'agent' ? L('Écrivez à la salle… @Nom pour adresser', 'Write to the room… @Name to address') : L('Écrivez à cet agent…', 'Write to this agent…');
+}
+function choices() {   // what @ offers: the agents of the room, all, and the tools that are not there (to start one)
+  const d = C.data, here = d && !d.error ? d.agents : [], out = here.map((a) => ({ k: a.name, label: a.name, sub: TOOLN[a.tool], color: color(a.name) }));
+  if (here.length > 1) out.push({ k: 'all', label: 'all', sub: L('tous les agents', 'every agent') });
+  for (const [k, t] of [['claude', 'claude'], ['codex', 'codex'], ['agy', 'antigravity']]) if (!here.some((a) => a.tool === t)) out.push({ k, label: k, sub: F(L('démarrer {tool}', 'start {tool}'), { tool: TOOLN[t] }), start: 1 });
+  return out;
+}
+let popSel = 0, popList = [];
+function mentionAt() { const t = $('#text'), v = t.value.slice(0, t.selectionStart), m = /(^|\s)@([\p{L}\p{N}._\-]{0,40})$/u.exec(v); return m ? { q: m[2], at: v.length - m[2].length - 1 } : null; }
+function postHeight() { if (EMBED && PANE === 'comp' && parent !== window) requestAnimationFrame(() => parent.postMessage({ asComp: Math.ceil($('#comp').getBoundingClientRect().height) }, location.origin)); }
+function drawPop() {
+  postHeight();
+  const m = mentionAt(); if (!m) { $('#pop').style.display = 'none'; popList = []; return; }
+  const q = m.q.toLowerCase(); popList = choices().filter((c) => c.k.toLowerCase().startsWith(q) || c.label.toLowerCase().includes(q)).slice(0, 8);
+  if (!popList.length) { $('#pop').style.display = 'none'; return; }
+  popSel = Math.min(popSel, popList.length - 1);
+  $('#pop').innerHTML = popList.map((c, i) => `<button role="option" class="${i === popSel ? 'on' : ''}" data-i="${i}"><b style="color:${c.color || 'var(--text)'}">@${esc(c.label)}</b><span class="dim sm">${esc(c.sub)}</span></button>`).join('');
+  $('#pop').style.display = 'block'; postHeight();
+}
+function takePop(i) {
+  const c = popList[i], m = mentionAt(); if (!c || !m) return; const t = $('#text'), v = t.value, end = t.selectionStart;
+  const word = /\s/.test(c.k) ? c.k.replace(/\s+/g, '_') : c.k;
+  t.value = v.slice(0, m.at) + '@' + word + ' ' + v.slice(end); const p = m.at + word.length + 2; t.setSelectionRange(p, p); $('#pop').style.display = 'none'; popList = []; t.focus();
+}
+$('#pop').addEventListener('mousedown', (e) => { const b = e.target.closest('[data-i]'); if (b) { e.preventDefault(); takePop(+b.dataset.i); } });
+$('#text').addEventListener('input', () => { const t = $('#text'); t.style.height = 'auto'; t.style.height = Math.min(220, t.scrollHeight) + 'px'; popSel = 0; drawPop(); });
+$('#text').addEventListener('keydown', (e) => {
+  if (popList.length && $('#pop').style.display === 'block') {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); popSel = (popSel + (e.key === 'ArrowDown' ? 1 : popList.length - 1)) % popList.length; drawPop(); return; }
+    if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); takePop(popSel); return; }
+    if (e.key === 'Escape') { $('#pop').style.display = 'none'; popList = []; return; }
+  }
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
+});
+$('#send').onclick = () => send();
+function parse(text) {   // the agents named (@Name, @all) and the tools named that are not in the room
+  const d = C.data, here = d && !d.error ? d.agents : [], names = new Set(), tools = new Set(); let all = false;
+  for (const m of text.matchAll(/(^|\s)@([\p{L}\p{N}._\-]+)/gu)) {
+    const w = m[2].replace(/[.,;:!?]+$/, ''), k = w.toLowerCase().replace(/_/g, ' ');
+    if (k === 'all' || k === 'everyone') { all = true; continue; }
+    const a = here.find((x) => String(x.name).toLowerCase() === k); if (a) { names.add(a.name); continue; }
+    const tool = TOOLTAG[k]; if (tool) { const of = here.filter((x) => x.tool === tool); if (of.length === 1) names.add(of[0].name); else if (!of.length) tools.add(tool); }
+  }
+  return { names: all ? here.map((a) => a.name) : [...names], tools: [...tools] };
+}
+async function send() {
+  const t = $('#text'), text = t.value.trim(); if (!text || !C.room) return;
+  const s = current(), task = /^\/task\s+/i.exec(text);
+  if (task) {
+    const body = text.slice(task[0].length), p = parse(body), owner = p.names[0] || (C.thread.kind === 'agent' && s ? s.name : '');
+    if (!owner) { note(p.tools.length ? F(L('Démarrez d\'abord cet agent (@{tool} …), puis donnez-lui la tâche.', 'Start that agent first (@{tool} …), then give it the task.'), { tool: p.tools[0] }) : L('À qui ? /task @Nom …', 'For whom? /task @Name …')); return; }
+    const r = await api('task', { room: C.room, owner, text: body.replace(/(^|\s)@[\p{L}\p{N}._\-]+/u, '$1').trim() || body });
+    if (r.ok) { t.value = ''; t.style.height = ''; note(F(L('Tâche donnée à {name}.', 'Task given to {name}.'), { name: owner }), true); loadRoom(); } else note(errText(r)); return;
+  }
+  const p = parse(text); let to = p.names;
+  if (!to.length && C.thread.kind === 'agent' && s) to = [s.name];
+  if (p.tools.length) { C.offer = { tool: p.tools[0], text }; if (!to.length) { t.value = ''; t.style.height = ''; draw(); return; } }
+  if (!to.length) { note(L('Adressez le message : @Nom, ou @all.', 'Say who it is for: @Name, or @all.')); return; }
+  const r = await api('send', { room: C.room, to, text, re: C.re });
+  if (r.ok) { t.value = ''; t.style.height = ''; C.re = ''; note(F(L('Envoyé à {names}.', 'Sent to {names}.'), { names: r.to.join(', ') }), true); loadRoom(); } else note(errText(r));
+}
+
+// ---- a new thread: an agent started in the room
+function drawForm() {
+  $('#stream').innerHTML = `<div class="form"><h2>${esc(F(L('Nouveau fil dans {folder}', 'New thread in {folder}'), { folder: base(C.room) }))}</h2>`
+    + `<div class="row"><select id="fTool"><option value="claude">Claude</option><option value="codex">Codex</option><option value="agy">Antigravity</option></select><input id="fName" maxlength="40" placeholder="${esc(L('Nom (facultatif)', 'Name (optional)'))}"><select id="fMode"><option value="edit">${esc(L('Peut modifier les fichiers', 'May edit files'))}</option><option value="read">${esc(L('Lecture seule', 'Read only'))}</option><option value="full">⚠ ${esc(L('Accès complet : toute commande, apps, navigateur', 'Full access: any command, apps, browser'))}</option></select></div>`
+    + `<textarea id="fTask" maxlength="4000" placeholder="${esc(L('Que doit-il faire ?', 'What should it do?'))}"></textarea>`
+    + `<label class="sm dim"><input type="checkbox" id="fNet"> ${esc(L('Réseau pour ses commandes (Codex)', 'Network for its commands (Codex)'))}</label>`
+    + `<div class="row"><button class="btn pri" data-go="1">${esc(L('Démarrer', 'Start'))}</button><span class="dim sm">${esc(L('L\'agent tourne en arrière-plan avec les droits de son outil, et se réveille à chaque message.', 'The agent runs in the background with its tool\'s own permissions, and wakes at each message.'))}</span></div></div>`;
+  $('#fTask').focus();
+}
+async function startForm() {
+  const before = new Set((C.data && C.data.agents || []).map((a) => a.pid));
+  const r = await api('start', { tool: $('#fTool').value, name: $('#fName').value.trim(), mode: $('#fMode').value, task: $('#fTask').value.trim(), network: $('#fNet').checked, room: C.room });
+  if (!r.ok) { note(errText(r)); return; }
+  note(L('L\'agent démarre…', 'The agent is starting…'), true); C.form = false; C.thread = { kind: 'room' }; draw();
+  for (let i = 0; i < 8; i++) { await new Promise((ok) => setTimeout(ok, 1500)); await loadRoom(); const a = C.data && C.data.agents && C.data.agents.find((x) => !before.has(x.pid)); if (a) { pickThread('a:' + a.pid); break; } }
+}
+
+// ---- hand off, stop
+$('#bHand').onclick = () => {
+  const h = $('#hand'), s = current(); if (h.classList.toggle('on')) {
+    h.innerHTML = `<b>${esc(L('Passer ce fil à un autre agent', 'Hand this thread to another agent'))}</b><span class="dim sm">${esc(L('Il démarre dans ce dossier avec ce que le fil a demandé et dit.', 'It starts in this folder with what the thread asked and said.'))}</span>`
+      + `<select id="hTool">${[['codex', 'Codex'], ['agy', 'Antigravity'], ['claude', 'Claude']].filter(([k]) => TOOLTAG[k] !== s.tool).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>`
+      + `<select id="hMode"><option value="edit">${esc(L('Peut modifier les fichiers', 'May edit files'))}</option><option value="read">${esc(L('Lecture seule (relecture)', 'Read only (review)'))}</option><option value="full">⚠ ${esc(L('Accès complet : toute commande, apps, navigateur', 'Full access: any command, apps, browser'))}</option></select>`
+      + `<textarea id="hNote" rows="3" maxlength="1000" placeholder="${esc(L('Consigne (facultatif) : « relis et teste », « finis l\'API »…', 'Instruction (optional): "review and test", "finish the API"…'))}"></textarea>`
+      + `<div><button class="btn pri" id="hGo">${esc(L('Passer', 'Hand off'))}</button> <button class="btn" id="hNo">${esc(L('Annuler', 'Cancel'))}</button></div>`;
+    $('#hNo').onclick = () => h.classList.remove('on');
+    $('#hGo').onclick = async () => { const r = await api('handoff', { room: C.room, proj: s.proj, id: s.id, tool: $('#hTool').value, mode: $('#hMode').value, note: $('#hNote').value.trim() }); h.classList.remove('on'); note(r.ok ? L('Passé. L\'agent démarre…', 'Handed off. The agent is starting…') : errText(r), r.ok); if (r.ok) setTimeout(loadRoom, 1500); };
+  }
+};
+$('#bStop').onclick = async () => { const s = current(); if (!s || !s.agent) return; const r = await api('stop', { pid: s.agent.pid }); note(r.ok ? L('Arrêté.', 'Stopped.') : errText(r), r.ok); setTimeout(loadRoom, 800); };
+
+// ---- the right panel: changes (git diff of the folder), tasks
+$('#bDiff').onclick = () => { C.side = C.side === 'diff' ? '' : 'diff'; draw(); if (C.side) loadDiff(); };
+$('#bTasks').onclick = () => { C.side = C.side === 'tasks' ? '' : 'tasks'; draw(); };
+async function loadDiff() { if (!C.room) return; C.diff = await api('diff?room=' + encodeURIComponent(C.room)); if (C.side === 'diff') drawPanel(); }
+function drawPanel() {
+  $('#tabs').innerHTML = `<button class="${C.side === 'diff' ? 'on' : ''}" data-p="diff">± ${esc(L('Changements', 'Changes'))}</button><button class="${C.side === 'tasks' ? 'on' : ''}" data-p="tasks">☑ ${esc(L('Tâches', 'Tasks'))}</button><button class="x" data-p="" aria-label="${esc(L('Fermer', 'Close'))}">✕</button>`;
+  const open = new Set([...document.querySelectorAll('#pbody details[open]')].map((x) => x.dataset.f));
+  if (C.side === 'diff') {
+    const d = C.diff; if (!d) { $('#pbody').innerHTML = '<p class="dim">…</p>'; return; }
+    if (d.error) { $('#pbody').innerHTML = `<p class="dim">${esc(d.error === 'git' ? L('Ce dossier n\'est pas un dépôt git.', 'This folder is not a git repository.') : errText(d))}</p>`; return; }
+    if (!d.files.length) { $('#pbody').innerHTML = `<p class="dim">${esc(L('Aucun changement non validé.', 'No uncommitted change.'))}</p>`; return; }
+    const per = new Map(); let cur = null;
+    for (const line of d.patch.split('\n')) { const m = /^diff --git a\/(.*) b\//.exec(line); if (m) { cur = m[1]; per.set(cur, []); continue; } if (cur && !/^(index |--- |\+\+\+ )/.test(line)) per.get(cur).push(line); }
+    $('#pbody').innerHTML = `<p class="dim sm">${d.files.length} ${esc(L('fichier(s) · lecture seule', 'file(s) · read only'))}${d.cut ? ' · ' + esc(L('diff coupé', 'diff cut')) : ''}</p>` + d.files.map((f) => {
+      const lines = per.get(f.path) || [];
+      return `<details class="file" data-f="${esc(f.path)}"${open.has(f.path) ? ' open' : ''}><summary><span class="s">${esc(f.status)}</span>${esc(f.path)}</summary>${lines.length ? '<pre class="patch">' + lines.slice(0, 1500).map((l) => `<span class="${l[0] === '+' ? 'a' : l[0] === '-' ? 'd' : l.startsWith('@@') ? 'h' : ''}">${esc(l) || ' '}</span>`).join('') + '</pre>' : `<p class="dim sm" style="padding:0 8px">${esc(f.status === '??' ? L('Nouveau fichier, non suivi.', 'New file, not tracked.') : '')}</p>`}</details>`;
+    }).join('');
+  } else if (C.side === 'tasks') {
+    const ts = (C.data && C.data.tasks) || [], st = TSTATUS();
+    if (!ts.length) { $('#pbody').innerHTML = `<p class="dim">${esc(L('Aucune tâche. Écrivez /task @Nom … dans le chat.', 'No task yet. Write /task @Name … in the chat.'))}</p>`; return; }
+    $('#pbody').innerHTML = '<div class="tcol">' + ['working', 'review', 'blocked', 'todo', 'done'].map((k) => { const of = ts.filter((t) => t.status === k).reverse(); return of.length ? `<h4>${esc(st[k])} · ${of.length}</h4>` + of.map((t) => taskCard(t).replace('</div></div>', '</div>') + `<div style="margin:-4px 0 10px"><select data-task="${esc(t.id)}" aria-label="${esc(L('Statut', 'Status'))}">${Object.keys(st).map((x) => `<option value="${x}"${x === t.status ? ' selected' : ''}>${esc(st[x])}</option>`).join('')}</select></div></div>`).join('') : ''; }).join('') + '</div>';
+  }
+}
+$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (!b) return; C.side = b.dataset.p; draw(); if (C.side === 'diff') loadDiff(); });
+document.addEventListener('change', (e) => { const sel = e.target; if (!sel.matches || !sel.matches('#fMode, #hMode')) return; const at = sel.id === 'fMode' ? sel.parentElement : sel; let w = at.nextElementSibling; if (!w || !w.classList.contains('fullw')) { w = document.createElement('div'); w.className = 'fullw'; at.after(w); } w.textContent = sel.value === 'full' ? '⚠ ' + L('Sans bac à sable ni demande d’autorisation : il peut tout faire sur cet ordinateur, comme vous. À choisir pour une tâche qui en a besoin (ouvrir une app, un navigateur).', 'No sandbox and no permission asked: it can do anything on this computer, as you can. Pick it for a task that needs it (opening an app, a browser).') : ''; });   // full access: said plainly where it is picked
+$('#pbody').addEventListener('change', async (e) => { const s = e.target.closest('[data-task]'); if (!s) return; const r = await api('task', { room: C.room, id: s.dataset.task, status: s.value }); note(r.ok ? L('Statut changé.', 'Status changed.') : errText(r), r.ok); loadRoom(); });
+
+// ---- start
+(async () => {
+  if (!['en', 'fr'].includes(LANG())) { try { const r = await fetch('/locales/' + encodeURIComponent(LANG()) + '.json'); if (r.ok) LOC = await r.json(); } catch {} }
+  document.documentElement.lang = LANG();
+  const h = new URLSearchParams(location.hash.slice(1)); if (h.get('room')) C.room = h.get('room');
+  if (EMBED) return embedStart();
+  draw(); if (!TOKEN) return;
+  await loadRooms(); if (C.room) { await loadRoom(); if (h.get('t') && h.get('t') !== 'room') pickThread(h.get('t')); }
+  setInterval(() => { if (!document.hidden) loadRoom(); }, 3000);
+  setInterval(() => { if (!document.hidden && C.thread.kind !== 'room') loadFeed(); }, 2000);
+  setInterval(() => { if (!document.hidden) loadRooms(); }, 12000);
+  setInterval(() => { if (!document.hidden && C.side === 'diff') loadDiff(); }, 8000);
+})();
+async function embedStart() {   // the session the call shows: the agent of the room behind it if there is one, else the session itself; its room from the server
+  document.body.classList.add('embed'); document.documentElement.classList.add('embed');
+  const proj = Q.get('proj') || '', id = Q.get('id') || '';
+  addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data || !PANES.includes(e.data.asPane)) return; PANE = e.data.asPane; draw(); if (PANE === 'diff') loadDiff(); if (PANE === 'chat') setTimeout(() => $('#text').focus(), 0); });
+  if (window.ResizeObserver) new ResizeObserver(postHeight).observe($('#comp'));
+  draw(); if (!TOKEN) return;
+  const w = await api('where?proj=' + encodeURIComponent(proj) + '&id=' + encodeURIComponent(id)); WAIT = false; if (!w.room) { draw(); return; }
+  C.room = w.room; C.thread = { kind: 'session', proj, id }; await loadRoom();
+  const a = C.data && C.data.agents && C.data.agents.find((x) => x.proj === proj && x.id === id); if (a) C.thread = { kind: 'agent', pid: a.pid };
+  C.feed = null; C.html = ''; draw(); loadFeed(); if (PANE === 'diff') loadDiff();
+  setInterval(() => { if (!document.hidden) loadRoom(); }, 3000);
+  setInterval(() => { if (!document.hidden && PANE === 'chat') loadFeed(); }, 2000);
+  setInterval(() => { if (!document.hidden && PANE === 'diff') loadDiff(); }, 8000);
+}
+</script>
+</body>
+</html>

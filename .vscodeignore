@@ -1,0 +1,47 @@
+.vscode/**
+*.vsix
+docs/**
+landing/**
+brand/**
+plugin/**
+plugin-band/**
+raycast/**
+website/**
+vercel.json
+.vercelignore
+.vercel/**
+.claude-plugin/**
+media/tray*.png
+scripts/**
+.github/**
+
+examples/**
+api/**
+4 persos/**
+
+bin/**
+desktop/**
+dist-cli/**
+dist-desktop/**
+dist-release/**
+ROADMAP.md
+CONTRIBUTING.md
+PRIVACY.md
+TRADEMARKS.md
+TERMS.md
+dist-release-*/**
+test/**
+node_modules/**
+package-lock.json
+.gitignore
+.claude/**
+research_notes/**
+reports/**
+
+# local secrets written by tools (vercel env pull, Vercel CLI): never in a package
+.env*
+
+# notes for coding agents, and exports left at the root by hand
+CLAUDE.md
+*.xlsx
+*.csv
