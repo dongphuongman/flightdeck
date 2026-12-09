@@ -13,7 +13,7 @@
   "config.vibe.description": "Hiện cả các phiên Mistral Vibe (đọc từ ~/.vibe/logs/session, hoặc $VIBE_HOME). Tắt để bỏ chúng ra.",
   "config.antigravity.description": "Hiện cả các phiên Antigravity CLI (agy, đọc từ ~/.gemini/antigravity-cli). Tắt để bỏ chúng ra.",
   "config.reply.description": "Cho phép cuộc gọi gõ tin nhắn của bạn vào pane tmux của phiên Claude Code đang được theo dõi (chỉ trên Linux, mặc định tắt). Khi đó bất kỳ ai chạy được lệnh dưới tên bạn cũng có thể gõ vào các phiên của bạn.",
-  "config.team.description": "Hiện bảng Nhóm trong cuộc gọi: nhắn cho các agent trong phòng của một dự án, khởi động hoặc dừng các agent chạy nền (Claude Code, Codex, Antigravity). Mặc định tắt. Agent chạy nền không có giao diện và có thể sửa tệp trong thư mục của nó.",
+  "config.team.description": "Hiện bảng Nhóm trong cuộc gọi: nhắn cho các agent trong phòng của một dự án, khởi động hoặc dừng các agent chạy nền (Claude Code, Codex, Antigravity). Mặc định bật. Agent chạy nền không có giao diện và có thể sửa tệp trong thư mục của nó.",
   "config.claudePath.description": "Đường dẫn đầy đủ tới tệp chạy Claude Code, nếu không được tìm thấy tự động (dùng cho tính năng dịch).",
   "config.charactersPath.description": "Thư mục chứa ảnh nhân vật của riêng bạn (PNG, GIF hoặc WebP, tối đa 300 KB mỗi ảnh). Để trống sẽ dùng ~/.tolai/characters. lead.png là trưởng nhóm, you.png là bạn, mọi ảnh khác là một sub-agent, name-talk.png là khung hình miệng mở (tùy chọn).",
   "config.leadName.description": "Tên của agent trưởng nhóm trong cuộc gọi (các bản fork của nó được đặt theo tên này: Tên 2, Tên 3…). Để trống sẽ dùng tên đã chọn trong cài đặt của cuộc gọi, hoặc Mai. Tối đa 24 ký tự.",

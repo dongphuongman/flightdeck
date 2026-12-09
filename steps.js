@@ -249,7 +249,7 @@ function shellStep(command) {
 function toolStep(name) {
   const tool = String(name || '');
   if (Object.prototype.hasOwnProperty.call(TOOLS, tool)) return TOOLS[tool];
-  if (/^mcp__(claude-in-chrome|Claude_in_Chrome|Claude_Preview|Claude_Browser)__/.test(tool)) return 'web';
+  if (/^mcp__(claude-in-chrome|Claude_in_Chrome|Claude_Preview|Claude_Browser|playwright_visible|playwright)__/.test(tool)) return 'web';
   return '';
 }
 

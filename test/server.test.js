@@ -35,7 +35,7 @@ test('settings are kept in a file; cross-site writes are refused', async () => {
 });
 test('the page is told where it runs; nothing asks about usage or updates, and nothing is sent', async () => {
   const srv = require('../server.js').start(0); await new Promise((r) => srv.once('listening', r)); const port = srv.address().port, h0 = process.env.TOLAI_HOST;
-  const app = async () => JSON.parse((await get(port, '/api/prefs.js')).body.match(/window\.AS_APP = (.*);$/)[1]), GH = 'https://github.com/dongphuongman/tolai', V = require('../package.json').version;
+  const app = async () => JSON.parse((await get(port, '/api/prefs.js')).body.match(/window\.AS_APP = (\{[^;]*\});/)[1]), GH = 'https://github.com/dongphuongman/tolai', V = require('../package.json').version;
   try {
     delete process.env.TOLAI_HOST; assert.deepEqual(await app(), { kind: '', rate: GH, track: false, updates: false, version: V });
     process.env.TOLAI_HOST = 'desktop app'; assert.deepEqual(await app(), { kind: 'desktop', rate: GH, track: false, updates: false, version: V });

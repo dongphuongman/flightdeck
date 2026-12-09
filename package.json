@@ -101,7 +101,7 @@
         },
         "tolai.team": {
           "type": "boolean",
-          "default": false,
+          "default": true,
           "description": "%config.team.description%"
         },
         "tolai.claudePath": {

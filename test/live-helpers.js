@@ -7,6 +7,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-live-'));
 process.env.TOLAI_PING_BASE = 'http://127.0.0.1:9/';   /* the usage count of a test page goes nowhere */
 process.env.TOLAI_UPDATE_URL = 'http://127.0.0.1:9/';   /* nor its check for a newer version */
 process.env.TOLAI_ANSWER = 'dry';   /* a click on what needs you says where it would go, and opens nothing */
+if (!process.env.TOLAI_TEAM) process.env.TOLAI_TEAM = 'off';   /* the team is on by default; these pages are checked as they were written, without the Team panel and its chat frame (team-api.test.js checks the team) */
 process.env.TOLAI_ALL_SESSIONS = "1"; process.env.TOLAI_CC_SESSIONS = path.join(tmp, 'sessions'); process.env.TOLAI_PREFS = path.join(tmp, 'prefs.json'); process.env.TOLAI_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.TOLAI_PROJECTS = path.join(tmp, 'projects');
 process.env.TOLAI_PACKS = path.join(tmp, 'packs'); process.env.TOLAI_CHARACTERS = path.join(tmp, 'characters'); process.env.TOLAI_ASK_DIR = path.join(tmp, 'ask');   /* not the packs and pictures of the machine the tests run on: the same call here as in CI */
 fs.writeFileSync(process.env.TOLAI_PREFS, JSON.stringify({ lang: 'en', voice: false, chat: 'normal', banter: true, roster: true, packSeen: 2, groveSeen: 2, _t: Date.now() }));   // no voice: a line lasts as long as its text, on every machine; roster: the list of agents on, the tests read it; packSeen: the Halloween line done for the season, else in October it goes before the lines the tests look for

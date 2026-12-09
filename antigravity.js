@@ -186,6 +186,7 @@ function asTool(name, a) {   // an agy tool call as the Claude Code tool the cal
     case 'find_by_name': return { name: 'Glob', input: { pattern: str(a.Pattern || a.Query), path: str(a.SearchDirectory || a.SearchPath) } };
     case 'list_dir': return { name: 'LS', input: { path: str(a.DirectoryPath || pathOf(a)) } };
     case 'search_web': return { name: 'WebSearch', input: { query: str(a.query || a.Query) } };
+    case 'call_mcp_tool': return { name: 'mcp__' + (str(a.ServerName).replace(/[^\w-]/g, '') || 'mcp') + '__' + (str(a.ToolName).replace(/[^\w-]/g, '') || 'tool'), input: a.Arguments && typeof a.Arguments === 'object' ? a.Arguments : {} };   // an MCP server's tool (Playwright, the team's room…), named as Claude Code names it
     case 'read_url_content': case 'open_browser_url': return { name: 'WebFetch', input: { url: str(a.Url || a.url) } };
     case 'update_steps': return { name: 'TodoWrite', input: { todos: (Array.isArray(a.steps) ? a.steps : []).filter((x) => x && typeof x === 'object').map((x) => ({ content: str(x.title || x.content), status: x.status === 'done' || x.status === 'completed' || x.status === 'cancelled' ? 'completed' : x.status === 'in_progress' ? 'in_progress' : 'pending' })) } };
     default: return { name: name || 'tool', input: a };
@@ -203,7 +204,7 @@ function outcome(s) {
 }
 // One conversation's steps → the events of one agent of the call. me: this conversation's id; dr: the answer agy is writing in it (draft()), if any.
 function build(stepsList, agent, me, dr) {
-  const { toolLabel, clip, resultMax } = helpers, st = { agent, raw: [], toolName: {}, msgUsage: new Map(), lastTs: 0 }, pending = [], spawns = new Map(), orders = new Map();
+  const { toolLabel, clip, resultMax, pwShot = () => 0, webOf = () => ({}) } = helpers, st = { agent, raw: [], toolName: {}, msgUsage: new Map(), lastTs: 0 }, pending = [], spawns = new Map(), orders = new Map();
   let th = '', n = 0, last = -1; const idxs = new Set(), push = (e, key) => { e.k = key || agent + ':' + n++; st.raw.push(e); if (e.ts > st.lastTs) st.lastTs = e.ts; return e; }, take = () => { const t = th; th = ''; return t ? { th: t } : {}; };
   for (const s of stepsList) {
     try {
@@ -228,7 +229,7 @@ function build(stepsList, agent, me, dr) {
         if (p.e && o.start && o.start < p.e.ts + 60000 && o.start > p.e.ts - 60000) { p.e.ts = Math.max(p.e.ts, o.start); if (p.e.tool) p.e.tool.ts = p.e.ts; }
         if (p.spawn) { const m = /"conversationId":\s*"([\w.\-]+)"/.exec(o.out), call = spawns.get(p.id); if (call) { call.step = idx; if (m) call.cid = m[1]; } continue; }   // which sub-agent the call started
         if (p.quiet) continue;
-        push({ ts: Math.max(o.end || ts, ts), agent, kind: 'results', items: [{ id: p.id, err: o.err, out: clip(o.out, resultMax[p.name] || 600) }] });
+        push({ ts: Math.max(o.end || ts, ts), agent, kind: 'results', items: [{ id: p.id, err: o.err, out: clip(o.out, resultMax[p.name] || 600), ...(!o.err && pwShot(p.name, o.out, p.id) ? { img: 1 } : {}), ...webOf(p.name, o.out, o.err) }] });   /* a Playwright screenshot, saved as a file */
         continue;
       }
       if (s.type === 'CHECKPOINT') push({ ts, agent, kind: 'compact' });   // agy folded the conversation into a summary
@@ -299,6 +300,6 @@ function boardRow(r, now) {
 }
 
 // The server reads Codex and Vibe line by line with a parser of theirs; an Antigravity conversation is handed over whole by state(), so the parser only takes the server's helpers.
-function parser(h) { helpers = { toolLabel: h.toolLabel, clip: h.clip, resultMax: h.resultMax || {} }; const record = function () {}; return record; }
+function parser(h) { helpers = { toolLabel: h.toolLabel, clip: h.clip, pwShot: h.pwShot || (() => 0), webOf: h.webOf || (() => ({})), resultMax: h.resultMax || {} }; const record = function () {}; return record; }
 
 module.exports = { PROJ, SOURCE, home, dirKey, sessions, row, fileOf, cwd, inProject, projectLabel, title, boardRow, subFiles, subCount, watch, state, parser, _query: query };

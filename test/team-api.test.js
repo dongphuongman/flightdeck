@@ -23,8 +23,8 @@ let srv, port;
 test.before(async () => { srv = server.start(0); await new Promise((r) => srv.once('listening', r)); port = srv.address().port; });
 test.after(() => { srv.close(); server.shutdown(); fs.rmSync(root, { recursive: true, force: true }); });
 
-test('off by default: /api/team/* is not found and the page gets no token', async () => {
-  delete process.env.TOLAI_TEAM;
+test('off with TOLAI_TEAM=off: /api/team/* is not found and the page gets no token', async () => {
+  process.env.TOLAI_TEAM = 'off';
   assert.equal((await req(port, 'GET', '/api/team/rooms')).status, 404);
   assert.equal((await req(port, 'POST', '/api/team/send', { room: PROJ, to: 'all', text: 'hi' })).status, 404);
   assert.doesNotMatch((await req(port, 'GET', '/api/prefs.js')).body, /TEAM_TOKEN/);
@@ -133,6 +133,7 @@ test('the call\'s session tabs: the room of a session it lists, and each agent w
     const ag = (await req(port, 'GET', '/api/team/agents')).json.agents.find((a) => a.pid === p.pid);
     assert.deepEqual([ag.name, ag.worker, ag.room, ag.proj, ag.id], ['Reviewer', 1, PROJ, key, id]);
     p.kill();
-  } finally { delete process.env.TOLAI_TEAM; }
+  } finally { process.env.TOLAI_TEAM = 'off'; }
   assert.equal((await req(port, 'GET', '/api/team/agents')).status, 404);
+  delete process.env.TOLAI_TEAM;
 });

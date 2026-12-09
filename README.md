@@ -21,7 +21,7 @@ Needs Node.js 18 or later (22.13+ for Antigravity's live status).
 ```sh
 git clone https://github.com/dongphuongman/tolai.git
 cd tolai
-TOLAI_TEAM=on node server.js     # then open http://localhost:4747
+node server.js     # then open http://localhost:4747
 ```
 
 Let the agents talk to one another (adds the room's MCP server to `claude`, `codex` and Antigravity, and two hooks to Claude Code):

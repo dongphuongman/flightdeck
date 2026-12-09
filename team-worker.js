@@ -11,11 +11,12 @@ const clip = (s, n) => { s = String(s == null ? '' : s).replace(/\s+/g, ' ').tri
 const stamp = () => new Date().toLocaleTimeString();
 
 function parseArgs(argv) {
-  const o = { tool: '', name: '', task: '', cwd: process.cwd(), mode: 'edit', model: '', maxTurns: 20, turnMinutes: 20, network: false };
+  const o = { tool: '', name: '', task: '', cwd: process.cwd(), mode: 'edit', model: '', maxTurns: 20, turnMinutes: 20, network: false, browser: 'headless' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], val = () => { const v = argv[++i]; if (v === undefined) throw new Error('Missing value for ' + a + '.'); return v; };
     if (a === '--name') o.name = val(); else if (a === '--task') o.task = val(); else if (a === '--cwd') o.cwd = path.resolve(val());
     else if (a === '--network') o.network = true;   // Codex: the sandbox lets commands use the network (a test server on localhost, but also the internet)
+    else if (a === '--browser') o.browser = val(); else if (a === '--no-browser') o.browser = 'off';   // the playwright browser: headless (default), visible (a window the person sees) or off
     else if (a === '--mode') o.mode = val(); else if (a === '--model') o.model = val();
     else if (a === '--max-turns') o.maxTurns = Math.max(1, Math.min(500, +val() || 20)); else if (a === '--turn-minutes') o.turnMinutes = Math.max(1, Math.min(240, +val() || 20));
     else if (!a.startsWith('-') && !o.tool) o.tool = a === 'agy' ? 'antigravity' : a;
@@ -23,19 +24,24 @@ function parseArgs(argv) {
   }
   if (!team.TOOLS[o.tool]) throw new Error('Which agent? tolai team start claude|codex|agy');
   if (!/^(edit|read|full)$/.test(o.mode)) throw new Error('--mode is edit, read or full.');
+  if (!/^(off|headless|visible)$/.test(o.browser)) throw new Error('--browser is headless, visible or off.');
   if (!fs.existsSync(o.cwd)) throw new Error('No folder ' + o.cwd);
   return o;
 }
 
+const PW = 'playwright', PWV = 'playwright_visible';   /* the person's two Playwright MCP servers (check()): headless, and one that opens a Chrome window; never the person's own Chrome */
+const browsers = (o) => o.browser === 'off' || o.mode === 'read' ? [] : o.browser === 'visible' ? (o.pwv ? [PWV] : o.pw ? [PW] : []) : o.pw ? [PW] : [];   // headless (default): the person watches it in the call, through its screenshots; visible: a Chrome window on their screen
+const pw = (o) => browsers(o).length > 0;
+const hidden = (o) => [...(o.pw ? [PW] : []), ...(o.pwv ? [PWV] : [])].filter((b) => !browsers(o).includes(b));   // the Playwright servers the tool has but this run does not use: taken away, so that the agent cannot pick the other one
 // ---- one wake: the command line of each tool, and what its output says (session, last words, cost)
 function command(o, sid, prompt, tenv = {}) {   // read: Claude Code's default mode, in which -p refuses whatever would ask (edits, commands) but reads and messages; its plan mode would refuse team_send too
-  if (o.tool === 'claude') return ['claude', ['-p', '--output-format', 'json', ...(o.mode === 'full' ? ['--dangerously-skip-permissions'] : ['--permission-mode', o.mode === 'read' ? 'default' : 'acceptEdits']), '--allowedTools', 'mcp__tolai', ...(o.model ? ['--model', o.model] : []), ...(sid ? ['--resume', sid] : []), '--', prompt]];
+  if (o.tool === 'claude') return ['claude', ['-p', '--output-format', 'json', ...(o.mode === 'full' ? ['--dangerously-skip-permissions'] : ['--permission-mode', o.mode === 'read' ? 'default' : 'acceptEdits']), '--allowedTools', 'mcp__tolai', ...browsers(o).map((b) => 'mcp__' + b), ...(hidden(o).length ? ['--disallowedTools', ...hidden(o).map((b) => 'mcp__' + b)] : []), ...(o.model ? ['--model', o.model] : []), ...(sid ? ['--resume', sid] : []), '--', prompt]];
   if (o.tool === 'codex') {   // codex exec asks no one: the room's tools only (not the person's other servers) are approved, for these runs only
-    const box = o.mode === 'read' ? 'read-only' : o.mode === 'full' ? 'danger-full-access' : 'workspace-write',   /* full: no sandbox, only when the person picked it */ m = o.model ? ['-m', o.model] : [], room = ['-c', 'mcp_servers.tolai.default_tools_approval_mode="approve"', ...(o.network && o.mode === 'edit' ? ['-c', 'sandbox_workspace_write.network_access=true'] : [])];
+    const box = o.mode === 'read' ? 'read-only' : o.mode === 'full' ? 'danger-full-access' : 'workspace-write',   /* full: no sandbox, only when the person picked it */ m = o.model ? ['-m', o.model] : [], room = ['-c', 'mcp_servers.tolai.default_tools_approval_mode="approve"', ...(o.network && o.mode === 'edit' ? ['-c', 'sandbox_workspace_write.network_access=true'] : []), ...browsers(o).flatMap((b) => ['-c', 'mcp_servers.' + b + '.default_tools_approval_mode="approve"']), ...hidden(o).flatMap((b) => ['-c', 'mcp_servers.' + b + '.enabled=false'])];
     for (const [k, v] of Object.entries(tenv)) room.push('-c', 'mcp_servers.tolai.env.' + k + '=' + JSON.stringify(String(v)));   // Codex starts its MCP servers with their own env only: who the agent is goes there
     return ['codex', sid ? ['exec', 'resume', '--json', '--skip-git-repo-check', '-c', 'sandbox_mode="' + box + '"', ...room, ...m, sid, prompt] : ['exec', '--json', '--skip-git-repo-check', '-s', box, ...room, ...m, prompt]];
   }
-  return ['agy', ['--output-format', 'json', '--settings', JSON.stringify({ permissions: { allow: ['mcp(tolai/*)'] } }), '--mode', o.mode === 'read' ? 'plan' : 'accept-edits', ...(o.mode === 'full' ? ['--dangerously-skip-permissions'] : []),   /* agy -p refuses what it would ask: the room's tools only are allowed, for this run only (--settings is never saved) */ ...(o.model ? ['--model', o.model] : []), ...(sid ? ['-r', sid] : []), '-p', prompt]];
+  return ['agy', ['--output-format', 'json', '--settings', JSON.stringify({ permissions: { allow: ['mcp(tolai/*)', ...browsers(o).map((b) => 'mcp(' + b + '/*)')], ...(hidden(o).length ? { deny: hidden(o).map((b) => 'mcp(' + b + '/*)') } : {}) } }), '--mode', o.mode === 'read' ? 'plan' : 'accept-edits', ...(o.mode === 'full' ? ['--dangerously-skip-permissions'] : []),   /* agy -p refuses what it would ask: the room's tools only are allowed, for this run only (--settings is never saved) */ ...(o.model ? ['--model', o.model] : []), ...(sid ? ['-r', sid] : []), '-p', prompt]];
 }
 function readOutput(tool, out) {   // { sid, text, usd, error }
   const r = { sid: '', text: '', usd: 0, error: '' }, lines = String(out).split('\n').filter((l) => l.trim().startsWith('{'));
@@ -54,7 +60,13 @@ function agySession(cwd, since) {   // agy's conversation, when its output does 
   try { const a = require('./antigravity.js'); const s = a.sessions(10).filter((x) => x.mtime >= since - 2000 && (!x.cwd || path.resolve(x.cwd) === path.resolve(cwd))); return s.length ? s[0].id : ''; } catch { return ''; }
 }
 
+function pruneShots(dir = path.join(path.dirname(team.DIR()), 'playwright'), days = 7, cap = 300 * 1024 * 1024) {   // Playwright's screenshots and page snapshots (--output-dir): kept a week, and 300 MB at most, the oldest go first
+  let files = []; try { files = fs.readdirSync(dir).map((n) => { try { const f = path.join(dir, n), st = fs.statSync(f); return st.isFile() ? { f, t: st.mtimeMs, n: st.size } : null; } catch { return null; } }).filter(Boolean); } catch { return; }
+  const old = Date.now() - days * 864e5; files.sort((x, y) => x.t - y.t); let total = files.reduce((a, x) => a + x.n, 0);
+  for (const x of files) { if (x.t >= old && total <= cap) break; try { fs.unlinkSync(x.f); total -= x.n; } catch {} }
+}
 function wakeOnce(o, me, sid, prompt, hop, onChild) {
+  pruneShots();
   const tenv = { TOLAI_TEAM_PID: String(process.pid), TOLAI_TEAM_NAME: me.name, TOLAI_TEAM_KEEP: '1', TOLAI_TEAM_ROOM: me.room, TOLAI_TEAM_HOP: String(hop + 1), TOLAI_TEAM_TOOL: o.tool, ...(process.env.TOLAI_TEAM_DIR ? { TOLAI_TEAM_DIR: process.env.TOLAI_TEAM_DIR } : {}) };
   const [bin, args] = command(o, sid, prompt, tenv), env = { ...process.env, ...tenv };
   delete env.CLAUDECODE; delete env.CLAUDE_CODE_ENTRYPOINT;   // a session of its own, not one inside the agent that started the worker
@@ -75,7 +87,8 @@ function brief(o, me, msgs, first) {
     'You are "' + me.name + '", a ' + who + ' agent working in ' + o.cwd + ', a member of the Tolai room where the coding agents of this project talk (the tolai tools: team_list, team_send, team_read, team_ask).',
     'You work in the background, with no person watching: you are woken each time other agents send you messages, and you sleep again when your turn ends. Your final text is seen by no one: only what you send with team_send (a tool of the tolai MCP server, not a messaging tool of your own) reaches the others.',
     (o.mode === 'read' ? 'You may read the project but not change it.' : o.mode === 'full' ? 'The person gave you full access to this computer: you may run any command, use the network, and open apps or a browser when a task asks for it. Stay within the task: nothing destructive or irreversible unless the person asked for it.' : 'You may change files in this folder.') + ' An action your permissions do not allow is refused, and may end your turn: send your answer with team_send as soon as you have it, before trying anything that might be refused (such as running a command).',
-    ...(o.mode === 'full' ? [] : ['You run headless, in the background: you cannot open apps, a browser or windows on this computer' + (o.tool === 'codex' ? ' (your sandbox hides the apps from macOS: launching one fails with "could not locate app" even when it is installed)' : '') + '. When asked to, do not try: say so at once with team_send, and suggest the person does it, starts you again with full access, or asks an agent the person works with directly.']),
+    ...(pw(o) ? ['You can use a browser: the tools of the ' + browsers(o)[0] + ' server (browser_navigate, browser_snapshot, browser_click, browser_type, browser_take_screenshot…), a Chrome of its own with an empty profile, not the person\'s browser, ' + (browsers(o)[0] === PWV ? 'in a window on the person\'s screen.' : 'headless: no window opens on the person\'s screen.') + ' The person watches your browser in Tolai\'s call, through your screenshots: when asked to open or show a page, open it and take a screenshot, that is how they see it. After each step that changes what the page shows (browser_navigate, a click, typing, a form), take a browser_take_screenshot with type "jpeg". Read a page with browser_snapshot. Close the browser (browser_close) when you are done' + (browsers(o)[0] === PWV ? ', unless the person asked to see a page: then leave its window open and say so' : '') + '. Use it only when your task needs it, and never sign in, buy, send, post or delete anything there.'] : []),
+    ...(o.mode === 'full' ? [] : ['You run headless, in the background: you cannot open apps' + (pw(o) ? ' or windows on this computer, other than the Playwright browser' : ', a browser or windows on this computer') + (o.tool === 'codex' ? ' (your sandbox hides the apps from macOS: launching one fails with "could not locate app" even when it is installed)' : '') + '. When asked to, do not try: say so at once with team_send, and suggest the person does it, starts you again with full access, or asks an agent the person works with directly.']),
     ...(first && o.task ? ['', 'Your task, from the person who started you:', o.task] : []),
     ...(msgs.length ? ['', 'Messages for you:', '', msgs.map(team.show).join('\n\n')] : []),
     '',
@@ -87,6 +100,8 @@ async function check(o) {   // the tool is installed, and has the room's server 
   if (!team.has(BINS[o.tool])) throw new Error(BINS[o.tool] + ' is not installed.');
   const sh = (bin, args) => new Promise((res) => { const c = spawn(bin, args, { stdio: 'ignore' }); c.on('error', () => res(1)); c.on('close', res); });
   const ok = o.tool === 'claude' ? (await sh('claude', ['mcp', 'get', 'tolai'])) === 0 : o.tool === 'codex' ? (await sh('codex', ['mcp', 'get', 'tolai'])) === 0 : (() => { const c = team.readJson(path.join(require('os').homedir(), '.gemini', 'config', 'mcp_config.json'), null); return !!(c && c.mcpServers && c.mcpServers['tolai']); })();
+  if (o.tool !== 'antigravity') { o.pw = (await sh(BINS[o.tool], ['mcp', 'get', PW])) === 0; o.pwv = (await sh(BINS[o.tool], ['mcp', 'get', PWV])) === 0; }   /* a browser: the tool's Playwright MCP servers, if the person added them (approving a server Codex does not have would break its config) */
+  else { const c = team.readJson(path.join(require('os').homedir(), '.gemini', 'config', 'mcp_config.json'), null); const m = (c && c.mcpServers) || {}; o.pw = !!m[PW]; o.pwv = !!m[PWV]; }
   if (!ok) throw new Error(BINS[o.tool] + ' does not have the room yet: run `tolai team install ' + BINS[o.tool] + '` first.');
 }
 
@@ -116,4 +131,4 @@ async function main(argv) {
   }
 }
 
-module.exports = { main, _parseArgs: parseArgs, _command: command, _readOutput: readOutput, _brief: brief };
+module.exports = { main, _parseArgs: parseArgs, _command: command, _readOutput: readOutput, _brief: brief, _pruneShots: pruneShots };

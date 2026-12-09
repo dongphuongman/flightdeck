@@ -63,7 +63,7 @@ if (flags.projects && path.basename(path.resolve(flags.projects)) === 'projects'
 if (flags.codex !== undefined) process.env.TOLAI_CODEX = /^(0|off|no|false)?$/i.test(String(flags.codex)) ? 'off' : path.resolve(String(flags.codex));
 if (flags.vibe !== undefined) process.env.TOLAI_VIBE = /^(0|off|no|false)?$/i.test(String(flags.vibe)) ? 'off' : path.resolve(String(flags.vibe)); if (flags.antigravity !== undefined) process.env.TOLAI_ANTIGRAVITY = /^(0|off|no|false)?$/i.test(String(flags.antigravity)) ? 'off' : path.resolve(String(flags.antigravity));
 if (flags.cowork !== undefined) process.env.TOLAI_COWORK = /^(0|off|no|false)?$/i.test(String(flags.cowork)) ? 'off' : path.resolve(String(flags.cowork));
-if (flags.team !== undefined) { if (/^(1|on|yes|true)$/i.test(flags.team)) process.env.TOLAI_TEAM = 'on'; else delete process.env.TOLAI_TEAM; }
+if (flags.team !== undefined) { if (/^(1|on|yes|true)$/i.test(flags.team)) process.env.TOLAI_TEAM = 'on'; else process.env.TOLAI_TEAM = 'off'; }
 if (flags.reply !== undefined) { if (/^(1|on|yes|true)$/i.test(flags.reply)) process.env.TOLAI_REPLY = 'on'; else delete process.env.TOLAI_REPLY; }
 if (flags.config) { process.env.CLAUDE_CONFIG_DIR = path.resolve(flags.config); process.env.TOLAI_CLAUDE_DIRS = 'off'; }   // the one account asked for, not the other Claude Code folders
 if (flags.characters) process.env.TOLAI_CHARACTERS = path.resolve(flags.characters);

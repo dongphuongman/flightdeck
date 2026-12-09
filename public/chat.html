@@ -292,7 +292,7 @@ $('#stream').addEventListener('click', async (e) => {
   const rp = e.target.closest('[data-re]'); if (rp) { C.re = rp.dataset.re; drawOpts(); $('#text').focus(); return; }
   const st = e.target.closest('[data-start]'); if (st) {
     const o = C.offer; C.offer = null; if (!st.dataset.start) return draw();
-    const r = await api('start', { tool: o.tool, mode: st.dataset.start, room: C.room, task: o.text, network: o.tool === 'codex' && $('#oNet') && $('#oNet').checked });
+    const r = await api('start', { tool: o.tool, mode: st.dataset.start, room: C.room, task: o.text, network: o.tool === 'codex' && $('#oNet') && $('#oNet').checked, browser: $('#oShow') && $('#oShow').checked ? 'visible' : 'headless' });
     note(r.ok ? F(L('{tool} démarre…', '{tool} is starting…'), { tool: TOOLN[o.tool] }) : errText(r), r.ok); draw(); setTimeout(loadRoom, 1500); return;
   }
   const go = e.target.closest('[data-go]'); if (go) startForm();
@@ -300,10 +300,10 @@ $('#stream').addEventListener('click', async (e) => {
 
 // ---- the composer: @mentions, /task, reply
 function drawOpts() {
-  const s = current(), net = `<label><input type="checkbox" id="oNet"${C.net ? ' checked' : ''}> ${esc(L('Réseau pour Codex', 'Network for Codex'))}</label>`;
+  const s = current(), net = `<label><input type="checkbox" id="oNet"${C.net ? ' checked' : ''}> ${esc(L('Réseau pour Codex', 'Network for Codex'))}</label> · <label title="${esc(L('Sans cette case, l\'agent navigue sans fenêtre (headless) : vous voyez ses pages dans l\'appel, par ses captures. Cochée : une fenêtre Chrome s\'ouvre aussi sur votre écran.', 'Unchecked, the agent browses without a window (headless): you see its pages in the call, through its screenshots. Checked: a Chrome window also opens on your screen.'))}"><input type="checkbox" id="oShow"${C.show ? ' checked' : ''}> ${esc(L('Afficher le navigateur', 'Show the browser'))}</label>`;
   $('#opts').innerHTML = (C.thread.kind === 'agent' && s ? esc(L('À', 'To')) + ` <b style="color:${color(s.name)}">${esc(s.name)}</b> · ` : '')
     + `<span>${esc(L('@ pour appeler · /task @Nom … pour une tâche · Entrée pour envoyer, Maj+Entrée pour une ligne', '@ to call · /task @Name … for a task · Enter to send, Shift+Enter for a new line'))}</span> · ${net}`;
-  $('#oNet').onchange = (e) => { C.net = e.target.checked; };
+  $('#oNet').onchange = (e) => { C.net = e.target.checked; }; $('#oShow').onchange = (e) => { C.show = e.target.checked; };
   $('#reply').style.display = C.re ? 'block' : 'none';
   if (EMBED) postHeight();
   if (C.re) { const m = C.data && C.data.messages.find((x) => x.id === C.re); $('#reply').innerHTML = `↩ ${esc(L('Réponse à', 'Replying to'))} <b>${esc(m ? nameOf(m.from) : C.re)}</b>: ${esc(m ? m.text.slice(0, 80) : '')} <button aria-label="${esc(L('Annuler', 'Cancel'))}">✕</button>`; $('#reply button').onclick = () => { C.re = ''; drawOpts(); }; }
@@ -375,13 +375,13 @@ function drawForm() {
   $('#stream').innerHTML = `<div class="form"><h2>${esc(F(L('Nouveau fil dans {folder}', 'New thread in {folder}'), { folder: base(C.room) }))}</h2>`
     + `<div class="row"><select id="fTool"><option value="claude">Claude</option><option value="codex">Codex</option><option value="agy">Antigravity</option></select><input id="fName" maxlength="40" placeholder="${esc(L('Nom (facultatif)', 'Name (optional)'))}"><select id="fMode"><option value="edit">${esc(L('Peut modifier les fichiers', 'May edit files'))}</option><option value="read">${esc(L('Lecture seule', 'Read only'))}</option><option value="full">⚠ ${esc(L('Accès complet : toute commande, apps, navigateur', 'Full access: any command, apps, browser'))}</option></select></div>`
     + `<textarea id="fTask" maxlength="4000" placeholder="${esc(L('Que doit-il faire ?', 'What should it do?'))}"></textarea>`
-    + `<label class="sm dim"><input type="checkbox" id="fNet"> ${esc(L('Réseau pour ses commandes (Codex)', 'Network for its commands (Codex)'))}</label>`
+    + `<label class="sm dim"><input type="checkbox" id="fNet"> ${esc(L('Réseau pour ses commandes (Codex)', 'Network for its commands (Codex)'))}</label> <label class="sm dim" title="${esc(L('Sans cette case, l\'agent navigue sans fenêtre (headless) : vous voyez ses pages dans l\'appel, par ses captures. Cochée : une fenêtre Chrome s\'ouvre aussi sur votre écran.', 'Unchecked, the agent browses without a window (headless): you see its pages in the call, through its screenshots. Checked: a Chrome window also opens on your screen.'))}"><input type="checkbox" id="fShow"> ${esc(L('Afficher le navigateur', 'Show the browser'))}</label>`
     + `<div class="row"><button class="btn pri" data-go="1">${esc(L('Démarrer', 'Start'))}</button><span class="dim sm">${esc(L('L\'agent tourne en arrière-plan avec les droits de son outil, et se réveille à chaque message.', 'The agent runs in the background with its tool\'s own permissions, and wakes at each message.'))}</span></div></div>`;
   $('#fTask').focus();
 }
 async function startForm() {
   const before = new Set((C.data && C.data.agents || []).map((a) => a.pid));
-  const r = await api('start', { tool: $('#fTool').value, name: $('#fName').value.trim(), mode: $('#fMode').value, task: $('#fTask').value.trim(), network: $('#fNet').checked, room: C.room });
+  const r = await api('start', { tool: $('#fTool').value, name: $('#fName').value.trim(), mode: $('#fMode').value, task: $('#fTask').value.trim(), network: $('#fNet').checked, browser: $('#fShow').checked ? 'visible' : 'headless', room: C.room });
   if (!r.ok) { note(errText(r)); return; }
   note(L('L\'agent démarre…', 'The agent is starting…'), true); C.form = false; C.thread = { kind: 'room' }; draw();
   for (let i = 0; i < 8; i++) { await new Promise((ok) => setTimeout(ok, 1500)); await loadRoom(); const a = C.data && C.data.agents && C.data.agents.find((x) => !before.has(x.pid)); if (a) { pickThread('a:' + a.pid); break; } }
@@ -393,10 +393,11 @@ $('#bHand').onclick = () => {
     h.innerHTML = `<b>${esc(L('Passer ce fil à un autre agent', 'Hand this thread to another agent'))}</b><span class="dim sm">${esc(L('Il démarre dans ce dossier avec ce que le fil a demandé et dit.', 'It starts in this folder with what the thread asked and said.'))}</span>`
       + `<select id="hTool">${[['codex', 'Codex'], ['agy', 'Antigravity'], ['claude', 'Claude']].filter(([k]) => TOOLTAG[k] !== s.tool).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>`
       + `<select id="hMode"><option value="edit">${esc(L('Peut modifier les fichiers', 'May edit files'))}</option><option value="read">${esc(L('Lecture seule (relecture)', 'Read only (review)'))}</option><option value="full">⚠ ${esc(L('Accès complet : toute commande, apps, navigateur', 'Full access: any command, apps, browser'))}</option></select>`
+      + `<label class="sm dim" title="${esc(L('Sans cette case, l\'agent navigue sans fenêtre (headless) : vous voyez ses pages dans l\'appel, par ses captures. Cochée : une fenêtre Chrome s\'ouvre aussi sur votre écran.', 'Unchecked, the agent browses without a window (headless): you see its pages in the call, through its screenshots. Checked: a Chrome window also opens on your screen.'))}"><input type="checkbox" id="hShow"> ${esc(L('Afficher le navigateur', 'Show the browser'))}</label>`
       + `<textarea id="hNote" rows="3" maxlength="1000" placeholder="${esc(L('Consigne (facultatif) : « relis et teste », « finis l\'API »…', 'Instruction (optional): "review and test", "finish the API"…'))}"></textarea>`
       + `<div><button class="btn pri" id="hGo">${esc(L('Passer', 'Hand off'))}</button> <button class="btn" id="hNo">${esc(L('Annuler', 'Cancel'))}</button></div>`;
     $('#hNo').onclick = () => h.classList.remove('on');
-    $('#hGo').onclick = async () => { const r = await api('handoff', { room: C.room, proj: s.proj, id: s.id, tool: $('#hTool').value, mode: $('#hMode').value, note: $('#hNote').value.trim() }); h.classList.remove('on'); note(r.ok ? L('Passé. L\'agent démarre…', 'Handed off. The agent is starting…') : errText(r), r.ok); if (r.ok) setTimeout(loadRoom, 1500); };
+    $('#hGo').onclick = async () => { const r = await api('handoff', { room: C.room, proj: s.proj, id: s.id, tool: $('#hTool').value, mode: $('#hMode').value, browser: $('#hShow').checked ? 'visible' : 'headless', note: $('#hNote').value.trim() }); h.classList.remove('on'); note(r.ok ? L('Passé. L\'agent démarre…', 'Handed off. The agent is starting…') : errText(r), r.ok); if (r.ok) setTimeout(loadRoom, 1500); };
   }
 };
 $('#bStop').onclick = async () => { const s = current(); if (!s || !s.agent) return; const r = await api('stop', { pid: s.agent.pid }); note(r.ok ? L('Arrêté.', 'Stopped.') : errText(r), r.ok); setTimeout(loadRoom, 800); };

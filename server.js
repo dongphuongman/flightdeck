@@ -9,7 +9,7 @@ const crypto = require('crypto');
 const codex = require('./codex.js');     // Codex sessions, read as the same call (see codex.js)
 const vibe = require('./vibe.js');       // Mistral Vibe sessions, the same way (see vibe.js)
 const ask = require('./ask.js');   // second opinions (ask.js): a reviewer's session joins the call of the session that asked, as a sub-agent, and is not listed on its own
-const teamApi = require('./team-api.js');   // the Team panel: rooms, messages and workers driven from the call (see team-api.js); off unless TOLAI_TEAM=on
+const teamApi = require('./team-api.js');   // the Team panel: rooms, messages and workers driven from the call (see team-api.js); on unless TOLAI_TEAM=off
 const team = require('./team.js');   // the agents' room (team.js): the sessions a session messaged join its call, their messages as what they say to one another
 const antigravity = require('./antigravity.js');   // Antigravity CLI sessions, the same way (see antigravity.js)
 const limits = require('./limits.js');   // plan limits (5-hour and weekly windows), read from local files only (see limits.js)
@@ -156,7 +156,31 @@ const absPath = (f, cwd) => (/^~([\\/]|$)/.test(f) ? path.join(os.homedir(), f.s
 // A call that drives a browser (Claude in Chrome, written claude-in-chrome by Claude Code and Claude_in_Chrome by the desktop app; the desktop app's own browser): its steps (one, or those of a browser_batch, in order), for the browser window of the shared screen.
 // a: what it did · x, y: where it clicked, in the frame of the page's screenshots · t: what it typed or the key it pressed · u: the address it went to · q: what it looked for · n: its own one-line account of the step
 // Claude Preview (the desktop app's preview of a local server, mcp__Claude_Preview__preview_*, also offered by its browser) is one too: its steps are named after the tool, without "preview_" (start, eval, resize, screenshot, logs, stop…).
-const BROWSER_MCP = /^mcp__(?:[^_]+__)?(claude-in-chrome|Claude_in_Chrome|Claude_Browser|Claude_Preview)__/;
+const BROWSER_MCP = /^mcp__(?:[^_]+__)?(claude-in-chrome|Claude_in_Chrome|Claude_Browser|Claude_Preview|playwright_visible|playwright)__/;   // playwright: Playwright MCP (browser_navigate, browser_click…), the browser of the team's background agents
+// Playwright MCP saves its screenshots as files (--output-dir: the folder "playwright" beside the team's, which Tolai's set-up gives it) and answers with their path: the call shows them as the picture of that call.
+// Only a file of that folder, named in the answer, is ever read; pwShots remembers which call took which, for /api/media.
+const PW_SHOT = /\[Screenshot[^\]]*\]\(([^)\s]+\.(?:png|jpe?g))\)/i, PW_TOOL = /^mcp__(?:[^_]+__)?playwright(?:_visible)?__/, pwShots = new Map();
+const pwDir = () => process.env.TOLAI_PLAYWRIGHT_DIR || path.join(path.dirname(require('./team.js').file('x').replace(/[\\/]x$/, '')), 'playwright');
+function pwShot(name, text, id) {   // 1 when the answer of a Playwright call names a screenshot that is there, 0 otherwise
+  const m = PW_TOOL.test(name || '') && typeof text === 'string' ? PW_SHOT.exec(text) : null, base = m ? path.basename(m[1]) : '';
+  if (!/^[\w.\-]{1,160}\.(png|jpe?g)$/i.test(base) || !id) return 0;
+  try { if (!fs.statSync(path.join(pwDir(), base)).isFile()) return 0; } catch { return 0; }
+  pwShots.delete(id); pwShots.set(id, base); if (pwShots.size > 4000) pwShots.delete(pwShots.keys().next().value); return 1;
+}
+const unwrapMcp = (t) => { t = String(t || ''); if (/^\s*\{"content":/.test(t)) try { const j = JSON.parse(t); if (Array.isArray(j.content)) return j.content.map((x) => (x && typeof x.text === 'string' ? x.text : '')).join('\n'); } catch {} return t; };   // Codex's code mode hands an MCP answer over as the JSON of the answer itself
+const webOf = (name, text, err) => (!err && BROWSER_MCP.test(name || '') ? browserSeen(unwrapMcp(text), name) : {});   // for the readers of the other tools: the address and title a browser call answered
+function pwImage(id) {
+  const base = pwShots.get(id); if (!base) return null;
+  try { const f = path.join(pwDir(), base), st = fs.statSync(f); if (!st.isFile() || st.size > 20 * 1024 * 1024) return null; return { type: /\.png$/i.test(base) ? 'image/png' : 'image/jpeg', buf: fs.readFileSync(f) }; } catch { return null; }
+}
+const PW_STEP = { navigate: 'navigate', navigate_back: 'back', click: 'left_click', type: 'type', press_key: 'key', take_screenshot: 'screenshot', snapshot: 'read_page', hover: 'hover', select_option: 'select', fill_form: 'form_input', evaluate: 'eval', run_code: 'eval', wait_for: 'wait', tabs: 'tabs', close: 'close', resize: 'resize', drag: 'left_click_drag', file_upload: 'upload', handle_dialog: 'dialog', console_messages: 'logs', network_requests: 'network' };
+const pwStep = (name, i) => {   // a Playwright MCP call, in the words of Claude in Chrome's steps: it clicks an element it names (element), never a point
+  const a = PW_STEP[name.slice(8)] || name.slice(8, 38), s = { a };
+  if (typeof i.url === 'string') s.u = clip(i.url, 300); if (typeof i.text === 'string') s.t = clip(i.text, 80); else if (typeof i.key === 'string') s.t = clip(i.key, 80);
+  if (typeof i.function === 'string') s.q = clip(i.function, 120); if (typeof i.element === 'string') s.n = clip(i.element, 140);
+  if (a === 'resize' && Number.isFinite(+i.width) && Number.isFinite(+i.height) && i.width != null && i.height != null) { s.w = +i.width; s.h = +i.height; }
+  return s;
+};
 const previewStep = (name, i) => {
   const a = name.slice(8) === 'console_logs' ? 'logs' : name.slice(8, 38), s = { a };
   if (a === 'eval' && typeof i.expression === 'string') s.q = clip(i.expression, 120); if (typeof i.url === 'string') s.u = clip(i.url, 300);   // the page a start names, as 1.40 showed it
@@ -164,7 +188,7 @@ const previewStep = (name, i) => {
   return s;
 };
 const browserStep = (name, i) => {
-  i = i && typeof i === 'object' ? i : {}; if (!i.action && /^preview_/.test(name || '')) return previewStep(name, i);
+  i = i && typeof i === 'object' ? i : {}; if (!i.action && /^preview_/.test(name || '')) return previewStep(name, i); if (!i.action && /^browser_/.test(name || '') && name !== 'browser_batch') return pwStep(name, i);
   const s = { a: String(i.action || name || '').slice(0, 30) }, c = Array.isArray(i.coordinate) ? i.coordinate : null;
   if (c && Number.isFinite(+c[0]) && Number.isFinite(+c[1])) { s.x = +c[0]; s.y = +c[1]; }
   if (typeof i.url === 'string') s.u = clip(i.url, 300); if (typeof i.text === 'string' && /type|key/.test(s.a)) s.t = clip(i.text, 80); if (typeof i.query === 'string') s.q = clip(i.query, 120); if (typeof i.action_summary === 'string') s.n = clip(i.action_summary, 140);
@@ -181,7 +205,7 @@ function previewSeen(tool, text, web) {
 }
 function browserSeen(text, name) {
   const all = (re) => [...text.matchAll(re)].pop(), web = {}, tab = (text.match(/Executed on tabId: ([\w-]+)/) || [])[1], row = tab && all(new RegExp(`tabId ${tab}: "(.*)" \\("?([^"\\s]*?)"?\\)\\s*$`, 'gm'));
-  const u = all(/(?:[Nn]avigated to|URL:) *(\S+)/g), t = all(/^Title: *(.+)$/gm), f = all(/coordinate frame: *(\d+)x(\d+)/g) || all(/captured screenshot \((\d+)x(\d+)/g) || all(/Screenshot size: *(\d+)x(\d+)/g), p = all(/\b(?:left_click|right_click|double_click|triple_click|hover) at \((\d+), *(\d+)\)/g);
+  const u = all(/(?:[Nn]avigated to|URL:) *(\S+)/g), t = all(/^(?:- Page )?Title: *(.+)$/gm), f = all(/coordinate frame: *(\d+)x(\d+)/g) || all(/captured screenshot \((\d+)x(\d+)/g) || all(/Screenshot size: *(\d+)x(\d+)/g), p = all(/\b(?:left_click|right_click|double_click|triple_click|hover) at \((\d+), *(\d+)\)/g);
   const url = (u && u[1]) || (row && row[2]) || ''; if (/^(https?|file|chrome|about):/i.test(url)) web.u = clip(url, 300);
   const title = (t && t[1]) || (row && row[1] !== row[2] && row[1]) || ''; if (title) web.t = clip(title.trim(), 120);
   if (f && +f[1] > 0 && +f[2] > 0) web.f = [+f[1], +f[2]]; if (p) web.p = [+p[1], +p[2]];
@@ -1105,7 +1129,7 @@ function parseRecord(st, r) {
     const one = blocks(r).filter((b) => b.type === 'tool_result').length === 1;   // what Claude Code noted about the call (toolUseResult) is that call's when the record answers one call
     if (one && st.plans && r.toolUseResult && typeof r.toolUseResult.plan === 'string' && r.toolUseResult.plan.trim()) for (const b of blocks(r)) if (b.type === 'tool_result' && st.plans.has(b.tool_use_id)) st.plans.get(b.tool_use_id).d.text = clip(r.toolUseResult.plan.trim(), 4000);   // the answer names the plan exactly: the plan file holds only the latest one
     for (const b of blocks(r)) if (b.type === 'tool_result' && st.toolName[b.tool_use_id] && !NO_RESULT.has(st.toolName[b.tool_use_id])) {
-      const n = st.toolName[b.tool_use_id], text = resultText(b.content), img = resultImages(b.content).length, files = n === 'Bash' && !b.is_error ? docPaths(text, false).map((f) => absPath(f, r.cwd)) : [], art = !b.is_error && st.pubs && st.pubs.has(b.tool_use_id) ? artOf(st, st.pubs.get(b.tool_use_id), r.toolUseResult, text, b.tool_use_id) : null;
+      const n = st.toolName[b.tool_use_id], text = resultText(b.content), img = resultImages(b.content).length || pwShot(n, text, b.tool_use_id), files = n === 'Bash' && !b.is_error ? docPaths(text, false).map((f) => absPath(f, r.cwd)) : [], art = !b.is_error && st.pubs && st.pubs.has(b.tool_use_id) ? artOf(st, st.pubs.get(b.tool_use_id), r.toolUseResult, text, b.tool_use_id) : null;
       const it = { id: b.tool_use_id, err: !!b.is_error, out: clipOut(text.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, '').trimEnd(), RESULT_MAX[n] || (/^mcp__/.test(n) ? 900 : 600)), ...(img ? { img } : {}), ...(files.length ? { files } : {}), ...(art ? { art } : {}), ...(BROWSER_MCP.test(n) && !b.is_error ? browserSeen(text, n) : {}), ...resultMore(n, text, one ? r.toolUseResult : null) }; items.push(it); if (it.bg && CMD_TOOL.has(n)) (st.bgItem || (st.bgItem = new Map())).set(b.tool_use_id, it);   // img: how many pictures came back; the page fetches them from /api/media · files: the documents a command says it made
     }
     if (items.length) push({ ts, agent, kind: 'results', items });
@@ -1140,8 +1164,8 @@ function parseRecord(st, r) {
     }
   }
 }
-const codexRecord = codex.parser({ toolLabel, clip, clipOut, testsOf, diffOf, resultMax: RESULT_MAX }), vibeRecord = vibe.parser({ toolLabel, clip: clipOut, resultMax: RESULT_MAX });   // Vibe clips only thoughts and outputs: without the codes of a terminal
-const agyRecord = antigravity.parser({ toolLabel, clip: clipOut, resultMax: RESULT_MAX });   // Antigravity hands its conversations over whole (state()): its parser only takes the helpers
+const codexRecord = codex.parser({ toolLabel, clip, clipOut, testsOf, diffOf, pwShot, webOf, resultMax: RESULT_MAX }), vibeRecord = vibe.parser({ toolLabel, clip: clipOut, resultMax: RESULT_MAX });   // Vibe clips only thoughts and outputs: without the codes of a terminal
+const agyRecord = antigravity.parser({ toolLabel, clip: clipOut, pwShot, webOf, resultMax: RESULT_MAX });   // Antigravity hands its conversations over whole (state()): its parser only takes the helpers
 const recordOf = (sx) => (sx === codex ? codexRecord : sx === vibe ? vibeRecord : sx === antigravity ? agyRecord : parseRecord);
 // A sub-agent the person named keeps that name on screen: the name given when it was launched, or else its type when that type is the person's own (.claude/agents/code-reviewer.md → "Code Reviewer").
 // The types Claude Code ships are not names: those agents get a first name from the page, as before.
@@ -1580,7 +1604,8 @@ function start(port = PORT) {
     if (url.pathname === '/api/media') {
       const q = (k) => url.searchParams.get(k) || '', SAFE = /^[\w.\-]+$/, n = +q('n') || 0, bad = [q('proj'), q('id'), q('agent'), q('tool')].some((v) => !SAFE.test(v) || v === '..' || v.length > 200) || q('tool').length < 6;   // no tool call has an id that short, and looking for one meant reading the whole transcript
       const sx = sourceOf(q('proj')), user = q('agent') === 'user', ok = !bad && Number.isInteger(n) && n >= 0 && n <= 9, file = ok && !sx ? mediaFile(q('proj'), q('id'), q('agent')) : null;
-      const im = !ok ? null : q('proj') === '_demo' ? require('./demo.js').picture(q('tool'), n) : sx ? (sx.image ? guard(() => sx.image(q('id'), q('tool'), n, user, q('agent') || 'main'), null) : null) : file && toolImage(file, q('tool'), n, user);   // a Codex session: from the lead or the specified child rollout, plain or compressed
+      const im = !ok ? null : q('proj') === '_demo' ? require('./demo.js').picture(q('tool'), n) : sx ? (sx.image ? guard(() => sx.image(q('id'), q('tool'), n, user, q('agent') || 'main'), null) : null) : file && toolImage(file, q('tool'), n, user);
+      const shot = !im && ok && !user && n === 0 ? pwImage(q('tool')) : null; if (shot) { res.writeHead(200, { 'content-type': shot.type, 'content-length': shot.buf.length, 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff' }); return res.end(shot.buf); }   // a Playwright screenshot, saved as a file   // a Codex session: from the lead or the specified child rollout, plain or compressed
       if (!im) { res.writeHead(bad ? 400 : 404); return res.end(bad ? 'bad request' : 'not found'); }
       res.writeHead(200, { 'content-type': im.type, 'content-length': im.buf.length, 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff' }); return res.end(im.buf);
     }

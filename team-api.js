@@ -1,10 +1,10 @@
-// team-api.js: the agents' room (team.js) driven from the call's Team panel. Off unless TOLAI_TEAM=on (--team, tolai.team):
+// team-api.js: the agents' room (team.js) driven from the call's Team panel. On unless TOLAI_TEAM=off (--team=off, tolai.team false):
 // server.js then answers /api/team/* (rooms, send, start, stop), each write with the token it gave the page in /api/prefs.js.
 // The person writes as in `tolai team send`; a worker is `tolai team start`, run detached, its output in <team dir>/workers/<pid>.log.
 'use strict';
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process'), team = require('./team.js');
 
-const on = () => /^(1|on|yes|true)$/i.test(process.env.TOLAI_TEAM || '');
+const on = () => !/^(0|off|no|false)$/i.test(process.env.TOLAI_TEAM || '');   // on by default
 let folders = () => [];   // the folders of the sessions server.js knows (set with use()): a worker starts only in one of them, or in a room
 const use = (fn) => { folders = fn; };
 const MAX_NAME = 40, MAX_TASK = 4000, TOOL = { claude: 'claude', codex: 'codex', agy: 'antigravity', antigravity: 'antigravity' };
@@ -45,7 +45,7 @@ function start(b) {   // { ok, pid, log } or { error }; resolves after a second,
   const want = typeof b.cwd === 'string' && b.cwd ? b.cwd : typeof b.room === 'string' ? b.room : '';
   const cwd = want && path.isAbsolute(want) ? real(want) : ''; let dir = false; try { dir = !!cwd && fs.statSync(cwd).isDirectory(); } catch {}
   if (!dir || !known().has(cwd)) return Promise.resolve({ error: 'cwd' });
-  const args = [path.join(__dirname, 'bin', 'tolai.js'), 'team', 'start', tool === 'antigravity' ? 'agy' : tool, '--cwd', cwd, '--mode', mode, ...(name ? ['--name', name] : []), ...(task ? ['--task', task] : []), ...(b.network && tool === 'codex' ? ['--network'] : [])];
+  const args = [path.join(__dirname, 'bin', 'tolai.js'), 'team', 'start', tool === 'antigravity' ? 'agy' : tool, '--cwd', cwd, '--mode', mode, ...(name ? ['--name', name] : []), ...(task ? ['--task', task] : []), ...(b.network && tool === 'codex' ? ['--network'] : []), ...(b.browser === false || b.browser === 'off' ? ['--browser', 'off'] : b.browser === 'visible' ? ['--browser', 'visible'] : [])];   /* the browser: headless unless the person asked to see it */
   if (!fs.existsSync(args[0])) return Promise.resolve({ error: 'spawn', message: 'no command line in this build' });   // the macOS app ships no bin/
   const wdir = team.file('workers'); fs.mkdirSync(wdir, { recursive: true });
   const tmp = path.join(wdir, 'start-' + Date.now() + '-' + process.pid + '.log'), fd = fs.openSync(tmp, 'a');
@@ -111,7 +111,7 @@ function handoff(b) {   // { room, proj, id, tool, mode, name, note }: a worker 
   const SAFE = /^[\w.\-]{1,200}$/; if (!SAFE.test(String(b.proj || '')) || !SAFE.test(String(b.id || ''))) return Promise.resolve({ error: 'session' });
   const note = typeof b.note === 'string' ? team.clean(b.note, 1000) : '', ctx = brief(String(b.proj), String(b.id));
   const text = ('You take over a task another coding agent worked on in this folder.' + (note ? '\n\nThe person asks you: ' + note : '\n\nGo on where it stopped: check its work, finish what is left, and report.') + (ctx ? '\n\n' + ctx : '')).slice(0, MAX_TASK);
-  return start({ tool: b.tool, mode: b.mode, name: b.name, room: R, task: text });
+  return start({ tool: b.tool, mode: b.mode, name: b.name, room: R, task: text, browser: b.browser });
 }
 
 function diff(r) {   // the room's uncommitted changes, read only: { files: [{ path, status }], patch, cut } or { error }

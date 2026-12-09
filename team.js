@@ -322,6 +322,10 @@ const HELP =`tolai team: a room where the coding agents of this computer message
                              full: any command, the network, apps and a browser (no sandbox, no permission asked)
       --model MODEL          the tool's model
       --network              Codex: let its commands use the network (tests that open a local port; the internet too)
+      --browser headless|visible|off
+                             its tool's Playwright MCP servers (playwright: headless; playwright_visible: a Chrome
+                             window), in edit and full. headless (default): no window, you watch it in the call through
+                             its screenshots; visible: a Chrome window too; off (--no-browser): none
       --max-turns N          stop after N wakes (20)
       --turn-minutes N       stop a wake that runs longer (20)
   tolai team mcp                                       the MCP server itself (each agent starts it)

@@ -13,7 +13,7 @@
   "config.vibe.description": "Vis også Mistral Vibe-sessioner (læst fra ~/.vibe/logs/session eller $VIBE_HOME). Slå fra for at udelade dem.",
   "config.antigravity.description": "Vis også Antigravity CLI-sessioner (agy, læst fra ~/.gemini/antigravity-cli). Slå fra for at udelade dem.",
   "config.reply.description": "Lad opkaldet skrive din besked i tmux-ruden for den fulgte Claude Code-session (kun Linux, slået fra som standard). Alle, der kan køre kommandoer som dig, kan så skrive i dine sessioner.",
-  "config.team.description": "Vis Team-panelet i opkaldet: skriv til agenterne i et projekts rum, og start eller stop baggrundsagenter (Claude Code, Codex, Antigravity). Slået fra som standard. En baggrundsagent kører uden brugerflade og må ændre filer i sin mappe.",
+  "config.team.description": "Vis Team-panelet i opkaldet: skriv til agenterne i et projekts rum, og start eller stop baggrundsagenter (Claude Code, Codex, Antigravity). Slået til som standard. En baggrundsagent kører uden brugerflade og må ændre filer i sin mappe.",
   "config.claudePath.description": "Fuld sti til Claude Code-programmet, hvis det ikke findes automatisk (bruges til oversættelse).",
   "config.charactersPath.description": "Mappe med dine egne figurbilleder (PNG, GIF eller WebP, op til 300 KB hver). Tom bruger ~/.tolai/characters. lead.png er lederen, you.png er dig, alle andre billeder er underagenter, navn-talk.png er en valgfri ramme med åben mund.",
   "config.leadName.description": "Navnet på hovedagenten i opkaldet (dens kopier får dens navn: Navn 2, Navn 3 …). Tom: navnet valgt i opkaldets indstillinger, eller Mai. Højst 24 tegn.",

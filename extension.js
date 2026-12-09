@@ -219,7 +219,7 @@ let extCtx = null;
 const opened = () => {};
 
 let codex0, vibe0, agy0, reply0, team0;   // what the environment asked for, put back when the setting is on
-const serverEnv = () => ({ TOLAI_CLAUDE: cfg().get('claudePath') || '', TOLAI_CHARACTERS: cfg().get('charactersPath') || '', TOLAI_CODEX: cfg().get('codex') === false ? 'off' : codex0, TOLAI_VIBE: cfg().get('vibe') === false ? 'off' : vibe0, TOLAI_ANTIGRAVITY: cfg().get('antigravity') === false ? 'off' : agy0, TOLAI_LEAD_NAME: String(cfg().get('leadName') || '').trim() || undefined, TOLAI_REPLY: cfg().get('reply') ? 'on' : reply0, TOLAI_TEAM: cfg().get('team') ? 'on' : team0 });   // undefined: not set
+const serverEnv = () => ({ TOLAI_CLAUDE: cfg().get('claudePath') || '', TOLAI_CHARACTERS: cfg().get('charactersPath') || '', TOLAI_CODEX: cfg().get('codex') === false ? 'off' : codex0, TOLAI_VIBE: cfg().get('vibe') === false ? 'off' : vibe0, TOLAI_ANTIGRAVITY: cfg().get('antigravity') === false ? 'off' : agy0, TOLAI_LEAD_NAME: String(cfg().get('leadName') || '').trim() || undefined, TOLAI_REPLY: cfg().get('reply') ? 'on' : reply0, TOLAI_TEAM: cfg().get('team') === false ? 'off' : team0 });   // undefined: not set
 function activate(ctx) {
   extCtx = ctx;
   try { process.env.TOLAI_HOST = `${vscode.env.appName || 'editor'} ${vscode.version || ''}`.trim(); } catch {}   // named in a problem report: VS Code, Cursor, VSCodium…
