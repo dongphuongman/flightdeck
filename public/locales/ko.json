@@ -596,5 +596,14 @@
  "New project": "새 프로젝트",
  "Pick a folder inside your home folder, not a hidden one.": "홈 폴더 안의 숨김이 아닌 폴더를 고르세요.",
  "Project folder": "프로젝트 폴더",
- "This folder does not exist: tick “Create the folder”.": "이 폴더가 없습니다: “폴더 만들기”를 체크하세요."
+ "This folder does not exist: tick “Create the folder”.": "이 폴더가 없습니다: “폴더 만들기”를 체크하세요.",
+ "{n} d": "{n}일",
+ "{n} h": "{n}시간",
+ "{n} min": "{n}분",
+ "asks permission": "권한 요청 중",
+ "Idle": "대기",
+ "just now": "방금",
+ "Project": "프로젝트",
+ "Stopped": "중지됨",
+ "Working": "작업 중"
 }

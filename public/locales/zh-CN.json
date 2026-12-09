@@ -596,5 +596,14 @@
  "New project": "新项目",
  "Pick a folder inside your home folder, not a hidden one.": "请选择主文件夹内、非隐藏的文件夹。",
  "Project folder": "项目文件夹",
- "This folder does not exist: tick “Create the folder”.": "此文件夹不存在：请勾选“创建文件夹”。"
+ "This folder does not exist: tick “Create the folder”.": "此文件夹不存在：请勾选“创建文件夹”。",
+ "{n} d": "{n} 天",
+ "{n} h": "{n} 小时",
+ "{n} min": "{n} 分钟",
+ "asks permission": "请求权限",
+ "Idle": "空闲",
+ "just now": "刚刚",
+ "Project": "项目",
+ "Stopped": "已停止",
+ "Working": "工作中"
 }

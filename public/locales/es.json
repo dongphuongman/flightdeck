@@ -596,5 +596,14 @@
  "New project": "Nuevo proyecto",
  "Pick a folder inside your home folder, not a hidden one.": "Elige una carpeta dentro de tu carpeta personal, no una oculta.",
  "Project folder": "Carpeta del proyecto",
- "This folder does not exist: tick “Create the folder”.": "Esta carpeta no existe: marca «Crear la carpeta»."
+ "This folder does not exist: tick “Create the folder”.": "Esta carpeta no existe: marca «Crear la carpeta».",
+ "{n} d": "{n} d",
+ "{n} h": "{n} h",
+ "{n} min": "{n} min",
+ "asks permission": "pide permiso",
+ "Idle": "Inactivo",
+ "just now": "ahora mismo",
+ "Project": "Proyecto",
+ "Stopped": "Detenido",
+ "Working": "Trabajando"
 }

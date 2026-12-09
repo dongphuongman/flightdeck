@@ -595,5 +595,14 @@
  "New project": "Nyt projekt",
  "Pick a folder inside your home folder, not a hidden one.": "Vælg en mappe i din hjemmemappe, ikke en skjult.",
  "Project folder": "Projektmappe",
- "This folder does not exist: tick “Create the folder”.": "Mappen findes ikke: sæt kryds i “Opret mappen”."
+ "This folder does not exist: tick “Create the folder”.": "Mappen findes ikke: sæt kryds i “Opret mappen”.",
+ "{n} d": "{n} d",
+ "{n} h": "{n} t",
+ "{n} min": "{n} min",
+ "asks permission": "beder om tilladelse",
+ "Idle": "Ledig",
+ "just now": "lige nu",
+ "Project": "Projekt",
+ "Stopped": "Stoppet",
+ "Working": "Arbejder"
 }

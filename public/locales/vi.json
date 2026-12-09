@@ -596,5 +596,14 @@
  "New project": "Dự án mới",
  "Pick a folder inside your home folder, not a hidden one.": "Chọn một thư mục trong thư mục cá nhân, không phải thư mục ẩn.",
  "Project folder": "Thư mục dự án",
- "This folder does not exist: tick “Create the folder”.": "Thư mục này chưa có: đánh dấu “Tạo thư mục”."
+ "This folder does not exist: tick “Create the folder”.": "Thư mục này chưa có: đánh dấu “Tạo thư mục”.",
+ "{n} d": "{n} ngày",
+ "{n} h": "{n} giờ",
+ "{n} min": "{n} phút",
+ "asks permission": "xin quyền",
+ "Idle": "Rảnh",
+ "just now": "vừa xong",
+ "Project": "Dự án",
+ "Stopped": "Đã dừng",
+ "Working": "Đang làm"
 }

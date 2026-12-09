@@ -596,5 +596,14 @@
  "New project": "新しいプロジェクト",
  "Pick a folder inside your home folder, not a hidden one.": "ホームフォルダ内の、隠しフォルダではないフォルダを選んでください。",
  "Project folder": "プロジェクトフォルダ",
- "This folder does not exist: tick “Create the folder”.": "このフォルダはありません：「フォルダを作成」にチェックしてください。"
+ "This folder does not exist: tick “Create the folder”.": "このフォルダはありません：「フォルダを作成」にチェックしてください。",
+ "{n} d": "{n} 日",
+ "{n} h": "{n} 時間",
+ "{n} min": "{n} 分",
+ "asks permission": "許可を求めています",
+ "Idle": "待機中",
+ "just now": "たった今",
+ "Project": "プロジェクト",
+ "Stopped": "停止",
+ "Working": "作業中"
 }

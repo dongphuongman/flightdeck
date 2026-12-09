@@ -596,5 +596,14 @@
  "New project": "Neues Projekt",
  "Pick a folder inside your home folder, not a hidden one.": "Wähle einen Ordner in deinem Benutzerordner, keinen versteckten.",
  "Project folder": "Projektordner",
- "This folder does not exist: tick “Create the folder”.": "Dieser Ordner existiert nicht: hake „Ordner anlegen“ an."
+ "This folder does not exist: tick “Create the folder”.": "Dieser Ordner existiert nicht: hake „Ordner anlegen“ an.",
+ "{n} d": "{n} T.",
+ "{n} h": "{n} Std.",
+ "{n} min": "{n} Min.",
+ "asks permission": "bittet um Erlaubnis",
+ "Idle": "Untätig",
+ "just now": "gerade eben",
+ "Project": "Projekt",
+ "Stopped": "Gestoppt",
+ "Working": "Arbeitet"
 }

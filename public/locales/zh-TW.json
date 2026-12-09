@@ -596,5 +596,14 @@
  "New project": "新專案",
  "Pick a folder inside your home folder, not a hidden one.": "請選擇主資料夾內、非隱藏的資料夾。",
  "Project folder": "專案資料夾",
- "This folder does not exist: tick “Create the folder”.": "此資料夾不存在：請勾選「建立資料夾」。"
+ "This folder does not exist: tick “Create the folder”.": "此資料夾不存在：請勾選「建立資料夾」。",
+ "{n} d": "{n} 天",
+ "{n} h": "{n} 小時",
+ "{n} min": "{n} 分鐘",
+ "asks permission": "請求權限",
+ "Idle": "閒置",
+ "just now": "剛剛",
+ "Project": "專案",
+ "Stopped": "已停止",
+ "Working": "工作中"
 }
