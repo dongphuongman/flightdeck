@@ -572,5 +572,16 @@
  "Tasks of {name}": "{name} 的任务",
  "This agent is not in a team room, so it can’t be given tasks from here.": "这个代理不在任何团队房间里，所以无法从这里给它任务。",
  "With no @, it goes to everyone · /task @Name … gives a task · Enter to send": "不加 @ 就发给所有人 · /task @名字 … 分配任务 · 按 Enter 发送",
- "Write to the whole room… @Name for one agent": "给整个房间写… 用 @名字 找某个代理"
+ "Write to the whole room… @Name for one agent": "给整个房间写… 用 @名字 找某个代理",
+ "Advanced": "高级",
+ "Alert me when an agent needs me": "有代理需要我时提醒我",
+ "Appearance & characters": "外观与角色",
+ "Fun": "趣味",
+ "Language, the screen Tolai opens on and the sessions it follows.": "语言、Tolai 打开时的界面，以及它跟随的会话。",
+ "The office mood: none of it is needed to follow your agents.": "办公室氛围：跟进你的代理并不需要其中任何一项。",
+ "The voices that read what the agents say, and your own messages.": "朗读代理发言和你自己消息的声音。",
+ "Tools, videos, artifacts and putting the settings back.": "工具、视频、Artifacts 以及恢复默认设置。",
+ "Voice & sound": "语音与声音",
+ "When and how Tolai tells you something happened.": "Tolai 何时以及如何告诉你发生了什么。",
+ "Who is on screen, by which name, and how the page is laid out.": "谁出现在屏幕上、用什么名字，以及页面布局。"
 }

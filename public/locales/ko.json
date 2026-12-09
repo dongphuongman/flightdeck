@@ -572,5 +572,16 @@
  "Tasks of {name}": "{name}의 작업",
  "This agent is not in a team room, so it can’t be given tasks from here.": "이 에이전트는 팀 방에 없어서 여기서 작업을 줄 수 없습니다.",
  "With no @, it goes to everyone · /task @Name … gives a task · Enter to send": "@ 없이 보내면 모두에게 갑니다 · /task @이름 … 으로 작업 · Enter로 보내기",
- "Write to the whole room… @Name for one agent": "방 전체에 쓰기… 한 에이전트에게는 @이름"
+ "Write to the whole room… @Name for one agent": "방 전체에 쓰기… 한 에이전트에게는 @이름",
+ "Advanced": "고급",
+ "Alert me when an agent needs me": "에이전트가 나를 필요로 할 때 알림",
+ "Appearance & characters": "모양과 캐릭터",
+ "Fun": "재미",
+ "Language, the screen Tolai opens on and the sessions it follows.": "언어, Tolai가 처음 여는 화면, 따라가는 세션.",
+ "The office mood: none of it is needed to follow your agents.": "사무실 분위기: 에이전트를 따라가는 데 꼭 필요한 것은 없습니다.",
+ "The voices that read what the agents say, and your own messages.": "에이전트의 말과 내 메시지를 읽어 주는 목소리.",
+ "Tools, videos, artifacts and putting the settings back.": "도구, 동영상, 아티팩트, 설정 초기화.",
+ "Voice & sound": "음성과 소리",
+ "When and how Tolai tells you something happened.": "Tolai가 무슨 일이 생겼을 때 언제, 어떻게 알려 주는지.",
+ "Who is on screen, by which name, and how the page is laid out.": "화면에 누가 어떤 이름으로 나오는지, 그리고 페이지 배치."
 }

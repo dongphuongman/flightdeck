@@ -572,5 +572,16 @@
  "Tasks of {name}": "Nhiệm vụ của {name}",
  "This agent is not in a team room, so it can’t be given tasks from here.": "Agent này không ở trong phòng nhóm nào nên không giao nhiệm vụ được từ đây.",
  "With no @, it goes to everyone · /task @Name … gives a task · Enter to send": "Không có @ thì gửi cả phòng · /task @Tên … để giao việc · Enter để gửi",
- "Write to the whole room… @Name for one agent": "Nhắn cả phòng… @Tên để gọi một agent"
+ "Write to the whole room… @Name for one agent": "Nhắn cả phòng… @Tên để gọi một agent",
+ "Advanced": "Nâng cao",
+ "Alert me when an agent needs me": "Báo cho tôi khi một agent cần tôi",
+ "Appearance & characters": "Giao diện và nhân vật",
+ "Fun": "Cho vui",
+ "Language, the screen Tolai opens on and the sessions it follows.": "Ngôn ngữ, màn hình Tolai mở ra và các phiên mà nó theo dõi.",
+ "The office mood: none of it is needed to follow your agents.": "Không khí văn phòng: không thứ nào trong đây là cần thiết để theo dõi các agent.",
+ "The voices that read what the agents say, and your own messages.": "Giọng đọc những gì các agent nói, và tin nhắn của chính bạn.",
+ "Tools, videos, artifacts and putting the settings back.": "Công cụ, video, artifact và khôi phục cài đặt.",
+ "Voice & sound": "Giọng nói và âm thanh",
+ "When and how Tolai tells you something happened.": "Khi nào và bằng cách nào Tolai báo cho bạn biết có chuyện xảy ra.",
+ "Who is on screen, by which name, and how the page is laid out.": "Ai xuất hiện trên màn hình, với tên gì, và bố cục của trang."
 }

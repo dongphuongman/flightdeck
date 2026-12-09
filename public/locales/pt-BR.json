@@ -572,5 +572,16 @@
  "Tasks of {name}": "Tarefas de {name}",
  "This agent is not in a team room, so it can’t be given tasks from here.": "Este agente não está em nenhuma sala de equipe, então não pode receber tarefas daqui.",
  "With no @, it goes to everyone · /task @Name … gives a task · Enter to send": "Sem @, vai para todos · /task @Nome … dá uma tarefa · Enter para enviar",
- "Write to the whole room… @Name for one agent": "Escreva para a sala toda… @Nome para um agente"
+ "Write to the whole room… @Name for one agent": "Escreva para a sala toda… @Nome para um agente",
+ "Advanced": "Avançado",
+ "Alert me when an agent needs me": "Me avisar quando um agente precisar de mim",
+ "Appearance & characters": "Aparência e personagens",
+ "Fun": "Diversão",
+ "Language, the screen Tolai opens on and the sessions it follows.": "O idioma, a tela em que o Tolai abre e as sessões que ele acompanha.",
+ "The office mood: none of it is needed to follow your agents.": "O clima de escritório: nada disso é necessário para acompanhar seus agentes.",
+ "The voices that read what the agents say, and your own messages.": "As vozes que leem o que os agentes dizem, e as suas próprias mensagens.",
+ "Tools, videos, artifacts and putting the settings back.": "Ferramentas, vídeos, artifacts e restaurar as configurações.",
+ "Voice & sound": "Voz e som",
+ "When and how Tolai tells you something happened.": "Quando e como o Tolai avisa que algo aconteceu.",
+ "Who is on screen, by which name, and how the page is laid out.": "Quem aparece na tela, com que nome, e o layout da página."
 }

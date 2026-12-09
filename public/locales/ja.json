@@ -572,5 +572,16 @@
  "Tasks of {name}": "{name} のタスク",
  "This agent is not in a team room, so it can’t be given tasks from here.": "このエージェントはチームのルームにいないため、ここからタスクを渡せません。",
  "With no @, it goes to everyone · /task @Name … gives a task · Enter to send": "@ なしでは全員に送られます · /task @名前 … でタスク · Enter で送信",
- "Write to the whole room… @Name for one agent": "ルーム全体に書く… 1 人には @名前"
+ "Write to the whole room… @Name for one agent": "ルーム全体に書く… 1 人には @名前",
+ "Advanced": "詳細設定",
+ "Alert me when an agent needs me": "エージェントが私を必要とするときに知らせる",
+ "Appearance & characters": "外観とキャラクター",
+ "Fun": "お楽しみ",
+ "Language, the screen Tolai opens on and the sessions it follows.": "言語、Tolai が最初に開く画面、追跡するセッション。",
+ "The office mood: none of it is needed to follow your agents.": "オフィスの雰囲気：エージェントを追うのにどれも必要ありません。",
+ "The voices that read what the agents say, and your own messages.": "エージェントの発言とあなた自身のメッセージを読み上げる声。",
+ "Tools, videos, artifacts and putting the settings back.": "ツール、動画、Artifacts、設定のリセット。",
+ "Voice & sound": "音声とサウンド",
+ "When and how Tolai tells you something happened.": "Tolai が何かが起きたことをいつ、どのように知らせるか。",
+ "Who is on screen, by which name, and how the page is laid out.": "画面に誰がどの名前で表示されるか、そしてページのレイアウト。"
 }

@@ -572,5 +572,16 @@
  "Tasks of {name}": "{name} 的任務",
  "This agent is not in a team room, so it can’t be given tasks from here.": "這個代理不在任何團隊房間裡，所以無法從這裡給它任務。",
  "With no @, it goes to everyone · /task @Name … gives a task · Enter to send": "不加 @ 就傳給所有人 · /task @名字 … 指派任務 · 按 Enter 傳送",
- "Write to the whole room… @Name for one agent": "給整個房間寫… 用 @名字 找某個代理"
+ "Write to the whole room… @Name for one agent": "給整個房間寫… 用 @名字 找某個代理",
+ "Advanced": "進階",
+ "Alert me when an agent needs me": "有代理需要我時提醒我",
+ "Appearance & characters": "外觀與角色",
+ "Fun": "趣味",
+ "Language, the screen Tolai opens on and the sessions it follows.": "語言、Tolai 開啟時的畫面，以及它追蹤的工作階段。",
+ "The office mood: none of it is needed to follow your agents.": "辦公室氛圍：追蹤你的代理並不需要其中任何一項。",
+ "The voices that read what the agents say, and your own messages.": "朗讀代理發言和你自己訊息的聲音。",
+ "Tools, videos, artifacts and putting the settings back.": "工具、影片、Artifacts 以及還原預設設定。",
+ "Voice & sound": "語音與聲音",
+ "When and how Tolai tells you something happened.": "Tolai 何時以及如何告訴你發生了什麼。",
+ "Who is on screen, by which name, and how the page is laid out.": "誰出現在畫面上、用什麼名稱，以及頁面版面。"
 }

@@ -571,5 +571,16 @@
  "Tasks of {name}": "Opgaver for {name}",
  "This agent is not in a team room, so it can’t be given tasks from here.": "Denne agent er ikke i et teamrum, så den kan ikke få opgaver herfra.",
  "With no @, it goes to everyone · /task @Name … gives a task · Enter to send": "Uden @ går den til alle · /task @Navn … giver en opgave · Enter for at sende",
- "Write to the whole room… @Name for one agent": "Skriv til hele rummet… @Navn for én agent"
+ "Write to the whole room… @Name for one agent": "Skriv til hele rummet… @Navn for én agent",
+ "Advanced": "Avanceret",
+ "Alert me when an agent needs me": "Advar mig, når en agent har brug for mig",
+ "Appearance & characters": "Udseende og figurer",
+ "Fun": "Sjov",
+ "Language, the screen Tolai opens on and the sessions it follows.": "Sprog, skærmen Tolai åbner på, og de sessioner den følger.",
+ "The office mood: none of it is needed to follow your agents.": "Kontorstemningen: intet af det er nødvendigt for at følge dine agenter.",
+ "The voices that read what the agents say, and your own messages.": "Stemmerne, der læser op, hvad agenterne siger, og dine egne beskeder.",
+ "Tools, videos, artifacts and putting the settings back.": "Værktøjer, videoer, artifacts og nulstilling af indstillingerne.",
+ "Voice & sound": "Stemme og lyd",
+ "When and how Tolai tells you something happened.": "Hvornår og hvordan Tolai fortæller dig, at noget er sket.",
+ "Who is on screen, by which name, and how the page is laid out.": "Hvem der er på skærmen, under hvilket navn, og sidens layout."
 }
