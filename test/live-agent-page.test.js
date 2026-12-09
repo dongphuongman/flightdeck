@@ -1,4 +1,4 @@
-// The Agent page's header in a real window: ✓ Done and ↺ Not done, ■ Stop that asks for a second click, the dot on ⚙ until Settings is first opened.
+// The Agent page in a real window: the lead of the call named as the agent is in its room, ✓ Done and ↺ Not done, ■ Stop that asks for a second click, the dot on ⚙ until Settings is first opened.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 process.env.TOLAI_TEAM = 'on';
 const { tmp, missing, start, session, open, wait } = require('./live-helpers.js');
@@ -16,6 +16,8 @@ test('the Agent page: Done, Stop with a second click, the dot on ⚙', { skip: m
   fs.writeFileSync(path.join(process.env.TOLAI_TEAM_DIR, 'agents', sl.pid + '.json'), JSON.stringify({ name: 'Builder', tool: 'claude', sid: 's', pid: sl.pid, room: ROOM, cwd: ROOM, since: Date.now(), at: Date.now(), worker: 1 }));
   const { page, errors } = await open(s);
   await page.evaluate(() => { delete prefs.setSeen; savePrefs(); gearDot(); setView('activity'); });
+  // the call names the lead by its name in the room, as the list does
+  await page.waitForFunction(() => S.agents.main && S.agents.main.name === 'Builder', { timeout: 10000 });
   // the dot on ⚙ until Settings is opened, and not again
   assert.equal(await page.evaluate(() => document.querySelector('#bMenu').classList.contains('gdot')), true);
   await page.evaluate(() => openPrefs()); await page.evaluate(() => closePrefs());

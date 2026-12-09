@@ -676,7 +676,8 @@ const nameBook = {};   // agent id → unique first name within the session
 const LEAD_NAME = 'Mai', cleanLead = (v) => Array.from(String(v == null ? '' : v).replace(/'/g, '’').replace(/[\u0000-\u001f\u007f-\u009f<>&"`\\]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 24).join('').trim();
 // One top-level preference per project: the existing prefsPatch merges independent window edits without replacing a shared map.
 const projectLeadKey = () => typeof leadProject === 'object' && leadProject ? 'leadName:' + leadProject.key : '';
-const leadName = () => (typeof APP === 'object' && APP && cleanLead(APP.lead)) || (typeof prefs === 'object' && prefs && (cleanLead(prefs[projectLeadKey()]) || cleanLead(prefs.leadName))) || LEAD_NAME;
+const roomLead = () => { try { return !S.demo && S.leadKey && S.tAg ? cleanLead(S.tAg.get(S.leadKey)) : ''; } catch { return ''; } };   /* the agent's name in its team room: the call names the lead as the rest of the page does (try: S is not made yet while the page starts) */
+const leadName = () => (typeof APP === 'object' && APP && cleanLead(APP.lead)) || roomLead() || (typeof prefs === 'object' && prefs && (cleanLead(prefs[projectLeadKey()]) || cleanLead(prefs.leadName))) || LEAD_NAME;
 const isLeadName = (n) => { const l = leadName().toLocaleLowerCase(), s = String(n || '').toLocaleLowerCase(); return !!n && (s === l || (s.startsWith(l + ' ') && /^\d+$/.test(s.slice(l.length + 1)))); };   // whatever the capitals: Ivan and ivan would read as one agent, and Ivan 2 as a fork of the lead
 // Your own names for the sub-agents (⚙ → All settings → Sub-agent names, prefs.subNames: names separated by commas), given in your order instead of the built-in list. Parsed again only when the text changes
 let subListMemo = { text: null, list: [] };
@@ -3189,6 +3190,7 @@ async function loadSession(proj, id) {
   pause(); const mine = (S.loadN = (S.loadN || 0) + 1);
   const data = await (await fetch(`/api/session?proj=${encodeURIComponent(proj)}&id=${id}`)).json();
   if (mine !== S.loadN || data.error) return false;
+  S.leadKey = proj + '/' + id;   /* roomLead: whose name the lead takes */
   leadProject = data.project || null; clearTimeout(leadTimer); leadField(true);
   S.term = {}; S.msg = null; S.camFor = null; S.focus = null; S.agents = {}; S.cost = data.cost || null; for (const k in nameBook) delete nameBook[k]; const all = [{ id: 'user' }, ...data.agents]; S.soon = all; for (const a of byBorn(all)) S.agents[a.id] = persona(twinOf(a)); S.soon = null; S.agents = Object.fromEntries(all.map((a) => [a.id, S.agents[a.id]]));   // named in the order they started, kept in the server's order
   clearThoughts(); Object.assign(TH, { since: {}, next: {}, said: {}, last: 0 }); S.events = data.events; stampT(0); S.byK = new Map(data.events.map((e) => [e.k, e])); S.seq = data.seq || 0; S.ep = data.ep || ''; S.sawEnd = !!data.marks || data.events.some((e) => e.end); S.late = []; S.pos = 0; S.joinAt = Date.now(); S.idx = 0; S.status = {}; S.tc = {}; S.cur = { proj, id }; setTimeout(renderLimits, 300); S.logTo = 0; S.detail = null; $('#detail').classList.remove('on'); S.fgone = new Set(); S.fmade = new Map(); S.artOk = new Map(); S.artPin = null; S.artWhole = null; S.wholeSeen = new Set();
@@ -3718,7 +3720,7 @@ function rowStatus(r) {   /* one status vocabulary for an agent: k (working, nee
   if (/^You are "/.test(r.title || '') && !S.tAg.has(sessKey(r))) return { k: 'stopped', w: L('Arrêté', 'Stopped'), d: '' };
   return { k: 'idle', w: L('Inactif', 'Idle'), d: ago };
 }
-async function teamNames() { try { const r = await (await fetch('/api/team/agents')).json(); const m = new Map(); S.tAgents = r.agents || []; S.tWork = (r.agents || []).filter((a) => a.worker && a.pid && a.proj && a.id); for (const a of r.agents || []) if (a.proj && a.id && a.name) m.set(a.proj + '/' + a.id, a.name); const was = [...S.tAg].join(); S.tAg = m; if ([...m].join() !== was) { paintSide.html = ''; paintSide(); } } catch {} }
+async function teamNames() { try { const r = await (await fetch('/api/team/agents')).json(); const m = new Map(); S.tAgents = r.agents || []; S.tWork = (r.agents || []).filter((a) => a.worker && a.pid && a.proj && a.id); for (const a of r.agents || []) if (a.proj && a.id && a.name) m.set(a.proj + '/' + a.id, a.name); const was = [...S.tAg].join(), lw = leadName(); S.tAg = m; if ([...m].join() !== was) { paintSide.html = ''; paintSide(); if (S.agents.main && leadName() !== lw) renameLead(); } } catch {} }
 function teamUI() {   /* with the team on: the body says so, and ⇄ Hand off is in the Agent page's header */
   const cur = S.cur, on = !!(window.TEAM_TOKEN && cur && cur.proj && cur.id && S.live && !S.demo && prefs.view !== 'project');
   document.body.classList.toggle('team', !!window.TEAM_TOKEN);
