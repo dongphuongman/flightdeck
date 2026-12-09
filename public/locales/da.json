@@ -446,7 +446,6 @@
  "tokens": "tokens",
  "Tokens": "Tokens",
  "Tokens recorded by Claude Code (counted once per message, not a bill)": "Tokens registreret af Claude Code (talt én gang pr. besked, ikke en regning)",
- "Tolai shows only the sessions of its team rooms: agents that joined a room, wrote to one, or were started by Tolai. Click ＋ New agent, or run {0} and then use Claude Code, Codex or Antigravity: the call will start by itself.": "Tolai viser kun sessionerne i sine teamrum: agenter, der har sluttet sig til et rum, skrevet i et, eller er startet af Tolai. Klik på ＋ Ny agent, eller kør {0} og brug derefter Claude Code, Codex eller Antigravity: opkaldet starter af sig selv.",
  "Tool": "Værktøj",
  "tool calls": "værktøjskald",
  "tool errors": "værktøjsfejl",
@@ -589,5 +588,11 @@
  "Not possible right now: this agent is working.": "Ikke muligt lige nu: agenten arbejder.",
  "Put away as done": "Lagt væk som færdig",
  "Put this agent away as done: it comes back if it moves again": "Læg agenten væk som færdig: den kommer tilbage, hvis den rører sig igen",
- "Put this agent back with the others": "Sæt agenten tilbage hos de andre"
+ "Put this agent back with the others": "Sæt agenten tilbage hos de andre",
+ "1 agent on the call": "1 agent i opkaldet",
+ "Tolai shows only the sessions of its team rooms: agents that joined a room, wrote to one, or were started by Tolai. Click ＋ New agent to start one, or show every session on this computer.": "Tolai viser kun sessionerne i sine teamrum: agenter, der er gået ind i et rum, har skrevet i et, eller er startet af Tolai. Klik på ＋ Ny agent for at starte en, eller vis alle sessioner på denne computer.",
+ "What to show": "Hvad der vises",
+ "at ": "ved ",
+ "watched for ": "fulgt i ",
+ "{n} agents on the call": "{n} agenter i opkaldet"
 }

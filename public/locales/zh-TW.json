@@ -447,7 +447,6 @@
  "tokens": "token",
  "Tokens": "Token",
  "Tokens recorded by Claude Code (counted once per message, not a bill)": "Claude Code 記錄的 token（每則訊息只計一次，並非帳單）",
- "Tolai shows only the sessions of its team rooms: agents that joined a room, wrote to one, or were started by Tolai. Click ＋ New agent, or run {0} and then use Claude Code, Codex or Antigravity: the call will start by itself.": "Tolai 只顯示其團隊房間的工作階段：加入了房間、在房間裡發過訊息，或由 Tolai 啟動的代理。點擊 ＋ 新代理，或執行 {0}，然後使用 Claude Code、Codex 或 Antigravity：通話會自動開始。",
  "Tool": "工具",
  "tool calls": "工具呼叫",
  "tool errors": "工具錯誤",
@@ -590,5 +589,11 @@
  "Not possible right now: this agent is working.": "現在不行：這個代理正在工作。",
  "Put away as done": "已收起，標為完成",
  "Put this agent away as done: it comes back if it moves again": "把這個代理收起並標為完成：它再有動靜時會回來",
- "Put this agent back with the others": "把這個代理放回其他代理之中"
+ "Put this agent back with the others": "把這個代理放回其他代理之中",
+ "1 agent on the call": "通話中有 1 個代理",
+ "Tolai shows only the sessions of its team rooms: agents that joined a room, wrote to one, or were started by Tolai. Click ＋ New agent to start one, or show every session on this computer.": "Tolai 只顯示其團隊房間的工作階段：加入房間、在房間裡發過訊息或由 Tolai 啟動的代理。點擊 ＋ 新代理來啟動一個，或顯示這台電腦上的所有工作階段。",
+ "What to show": "顯示內容",
+ "at ": "位於 ",
+ "watched for ": "已觀看 ",
+ "{n} agents on the call": "通話中有 {n} 個代理"
 }

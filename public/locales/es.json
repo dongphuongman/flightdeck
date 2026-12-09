@@ -447,7 +447,6 @@
  "tokens": "tokens",
  "Tokens": "Tokens",
  "Tokens recorded by Claude Code (counted once per message, not a bill)": "Tokens registrados por Claude Code (contados una vez por mensaje, no es una factura)",
- "Tolai shows only the sessions of its team rooms: agents that joined a room, wrote to one, or were started by Tolai. Click ＋ New agent, or run {0} and then use Claude Code, Codex or Antigravity: the call will start by itself.": "Tolai solo muestra las sesiones de sus salas de equipo: agentes que se unieron a una sala, escribieron en una o que Tolai inició. Haz clic en ＋ Nuevo agente, o ejecuta {0} y luego usa Claude Code, Codex o Antigravity: la llamada empezará sola.",
  "Tool": "Herramienta",
  "tool calls": "llamadas a herramientas",
  "tool errors": "errores de herramientas",
@@ -590,5 +589,11 @@
  "Not possible right now: this agent is working.": "No es posible ahora: este agente está trabajando.",
  "Put away as done": "Guardado como terminado",
  "Put this agent away as done: it comes back if it moves again": "Guardar este agente como terminado: vuelve si se mueve de nuevo",
- "Put this agent back with the others": "Devolver este agente con los demás"
+ "Put this agent back with the others": "Devolver este agente con los demás",
+ "1 agent on the call": "1 agente en la llamada",
+ "Tolai shows only the sessions of its team rooms: agents that joined a room, wrote to one, or were started by Tolai. Click ＋ New agent to start one, or show every session on this computer.": "Tolai solo muestra las sesiones de sus salas de equipo: agentes que entraron en una sala, escribieron en una o fueron iniciados por Tolai. Haz clic en ＋ Nuevo agente para iniciar uno, o muestra todas las sesiones de este equipo.",
+ "What to show": "Qué mostrar",
+ "at ": "en ",
+ "watched for ": "seguido desde hace ",
+ "{n} agents on the call": "{n} agentes en la llamada"
 }

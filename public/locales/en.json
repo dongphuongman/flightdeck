@@ -520,7 +520,6 @@
  "tokens": "tokens",
  "Tokens": "Tokens",
  "Tokens recorded by Claude Code (counted once per message, not a bill)": "Tokens recorded by Claude Code (counted once per message, not a bill)",
- "Tolai shows only the sessions of its team rooms: agents that joined a room, wrote to one, or were started by Tolai. Click ＋ New agent, or run {0} and then use Claude Code, Codex or Antigravity: the call will start by itself.": "Tolai shows only the sessions of its team rooms: agents that joined a room, wrote to one, or were started by Tolai. Click ＋ New agent, or run {0} and then use Claude Code, Codex or Antigravity: the call will start by itself.",
  "Tool": "Tool",
  "tool calls": "tool calls",
  "tool errors": "tool errors",
@@ -585,5 +584,11 @@
  "Your pictures are in this folder:": "Your pictures are in this folder:",
  "your turn": "your turn",
  "Zen mode: alerts, no voices": "Zen mode: alerts, no voices",
- "Zen: alerts only, no voices (M key)": "Zen: alerts only, no voices (M key)"
+ "Zen: alerts only, no voices (M key)": "Zen: alerts only, no voices (M key)",
+ "{n} agents on the call": "{n} agents on the call",
+ "1 agent on the call": "1 agent on the call",
+ "at ": "at ",
+ "Tolai shows only the sessions of its team rooms: agents that joined a room, wrote to one, or were started by Tolai. Click ＋ New agent to start one, or show every session on this computer.": "Tolai shows only the sessions of its team rooms: agents that joined a room, wrote to one, or were started by Tolai. Click ＋ New agent to start one, or show every session on this computer.",
+ "watched for ": "watched for ",
+ "What to show": "What to show"
 }

@@ -293,6 +293,7 @@
   .fly { position:fixed; left:0; top:0; font-size:28px; z-index:8; pointer-events:none; filter:drop-shadow(0 3px 4px rgba(0,0,0,.5)) }
 
   /* ---------- overlays ---------- */
+  body:has(#empty.on) #vtabs { display:none }   /* no session on screen: its tabs have nothing to show */
   #empty { position:absolute; inset:0; z-index:4; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; padding:24px; background:var(--bg) }
   #empty.on { display:flex } #empty.on ~ #gate { display:none }   /* no session at all: the empty state and its demo button are what there is to see */
   #gate { position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:7; display:none } #gate.on { display:block } #gate .cta { padding:7px 16px; font-size:13px; box-shadow:0 6px 20px rgba(0,0,0,.45); white-space:nowrap }   /* the call plays at once, silent: this chip (or any click) turns its sound on, which a browser allows only after one */
@@ -326,7 +327,7 @@
   .sw { width:30px; height:17px; border-radius:99px; background:#3a3e50; position:relative; flex:none; transition:background .15s } .sw::after { content:''; position:absolute; top:2px; left:2px; width:13px; height:13px; border-radius:50%; background:#fff; transition:transform .15s }
   .sw.on { background:var(--accent) } .sw.on::after { transform:translateX(13px) }
   :is(#menu,#prefs) select { width:100%; background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:6px 8px; margin:2px 0 6px } :is(#menu,#prefs) .box { padding:0 10px }
-  :is(#menu,#prefs) .hint { font-size:11.5px; color:#ffb347; padding:0 10px 6px }
+  :is(#menu,#prefs) .hint { font-size:11.5px; color:#ffb347; padding:0 10px 6px } :is(#menu,#prefs) .hint.ok { color:var(--dim) }
   #card { position:fixed; inset:0; z-index:20; display:none; align-items:center; justify-content:center; text-align:center; background:radial-gradient(circle at 50% 40%,#2a3a66,#05060c); color:#fff }
   #card.on { display:flex; animation:fadein .4s } @keyframes fadein { from { opacity:0 } }
   #card h1 { font:900 clamp(34px,8vw,90px)/1 "Comic Sans MS","Chalkboard SE",sans-serif; margin:0; text-shadow:4px 4px 0 #d8372b, 8px 8px 0 #111 } #card p { font-size:clamp(14px,2.2vw,24px); color:#cdd6f4; max-width:70vw; margin:16px auto 0 }
@@ -497,7 +498,7 @@
   <h4 data-fr="Personnages" data-en="Characters">Personnages</h4>
   <div class="box"><button class="btn" id="charPick" style="width:100%;display:flex;align-items:center;gap:8px;text-align:left"><span id="charNow" style="flex:1;min-width:0"></span><span class="dim" aria-hidden="true">›</span></button></div>
   <h4 data-fr="Source" data-en="Source">Source</h4>
-  <div class="box"><div class="seg" style="width:100%" id="modeSeg"><button data-m="live" style="flex:1" data-fr="Live" data-en="Live">Live</button><button data-m="replay" style="flex:1" data-fr="Replay" data-en="Replay">Replay</button><button data-m="demo" style="flex:1" data-fr="Démo" data-en="Demo">Demo</button></div>
+  <div class="box"><span class="lbl" data-fr="Ce qui s’affiche" data-en="What to show">Ce qui s’affiche</span><div class="seg" style="width:100%" id="modeSeg" role="group"><button data-m="live" style="flex:1" data-fr="Live" data-en="Live">Live</button><button data-m="replay" style="flex:1" data-fr="Replay" data-en="Replay">Replay</button><button data-m="demo" style="flex:1" data-fr="Démo" data-en="Demo">Demo</button></div>
     <label id="liveProjBox" style="display:none;margin-top:6px"><span class="dim" style="display:block;font-size:11.5px;margin:0 0 3px 2px" data-fr="Projet à suivre" data-en="Project to follow">Projet à suivre</span><select id="liveProj" style="width:100%" title="Project to follow"></select></label>
     <select id="sessions" style="display:none"></select></div>
   <h4 data-fr="Plus" data-en="More">Plus</h4>
@@ -3206,7 +3207,7 @@ function emptyText() {   // the empty state: no session at all, or (S.teamOnly) 
   $('#eDemo').textContent = L('▶ Voir la démo', '▶ Watch the demo'); $('#eT').textContent = L('En attente d’une session', 'Waiting for a session'); $('#eP').innerHTML = watched() ? esc(L('Aucune session pour l’instant. Lancez Claude Code, Codex, Mistral Vibe ou Antigravity dans {0} : l’appel démarrera tout seul.', 'No session yet. Start Claude Code, Codex, Mistral Vibe or Antigravity in {0}: the call will start by itself.')).replace('{0}', () => `<b>${esc(watched())}</b>`) : esc(L('Aucune session sur cet ordinateur pour l’instant. Lancez Claude Code, Codex, Mistral Vibe ou Antigravity (ou une tâche Cowork) : l’appel démarrera tout seul.', 'No session on this computer yet. Start Claude Code, Codex, Mistral Vibe or Antigravity (or a Cowork task): the call will start by itself.'));
   const t = !!S.teamOnly; $('#eNew').style.display = t && window.TEAM_TOKEN ? '' : 'none'; $('#eAll').style.display = t ? '' : 'none'; if (!t) return;
   $('#eT').textContent = L('Aucun agent dans une salle d’équipe', 'No agent in a team room yet');
-  $('#eP').innerHTML = esc(L('Tolai ne montre que les sessions de ses salles d’équipe : les agents qui ont rejoint une salle, ceux qui s’y sont écrit, et ceux qu’un agent de Tolai a lancés. Cliquez sur ＋ Nouvel agent, ou lancez {0} puis utilisez Claude Code, Codex ou Antigravity : l’appel démarrera tout seul.', 'Tolai shows only the sessions of its team rooms: agents that joined a room, wrote to one, or were started by Tolai. Click ＋ New agent, or run {0} and then use Claude Code, Codex or Antigravity: the call will start by itself.')).replace('{0}', '<b>node bin/tolai.js team install</b>');
+  $('#eP').innerHTML = esc(L('Tolai ne montre que les sessions de ses salles d’équipe : les agents qui ont rejoint une salle, ceux qui s’y sont écrit, et ceux qu’un agent de Tolai a lancés. Cliquez sur ＋ Nouvel agent pour en lancer un, ou affichez toutes les sessions de cet ordinateur.', 'Tolai shows only the sessions of its team rooms: agents that joined a room, wrote to one, or were started by Tolai. Click ＋ New agent to start one, or show every session on this computer.'));
   $('#eNew').textContent = '＋ ' + L('Nouvel agent', 'New agent'); $('#eAll').textContent = L('Afficher toutes les sessions de cet ordinateur', 'Show every session on this computer');
 }
 async function followCurrent() {
@@ -3300,7 +3301,7 @@ function renderMeet() {
   const e0 = S.events[0], cur = S.events[Math.min(S.idx, S.events.length - 1)]; let ms = 0;
   if (S.live) ms = Date.now() - (S.joinAt || (S.joinAt = Date.now())); else if (cur) ms = cur.t || 0;
   const s = Math.max(0, Math.floor(ms / 1000)), hh = Math.floor(s / 3600), mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0'), ss = String(s % 60).padStart(2, '0');
-  const html = `${S.live ? '<i title="live"></i>' : ''}<span>👥 ${n}</span><span></span>`, clock = `${hh ? hh + ':' : ''}${mm}:${ss}`; if (m.dataset.k !== html) { m.innerHTML = html; m.dataset.k = html; }   /* only the clock changes each second: the live dot is not made again, its pulse no longer starts over every second */
+  const html = `${S.live ? '<i title="live"></i>' : ''}<span>${esc(n === 1 ? L('1 agent dans l’appel', '1 agent on the call') : L('{n} agents dans l’appel', '{n} agents on the call').replace('{n}', n))}</span><span></span>`, clock = '· ' + (S.live ? L('suivi depuis ', 'watched for ') : L('à ', 'at ')) + `${hh ? hh + ':' : ''}${mm}:${ss}`; if (m.dataset.k !== html) { m.innerHTML = html; m.dataset.k = html; }   /* only the clock changes each second: the live dot is not made again, its pulse no longer starts over every second */
   if (m.lastElementChild.textContent !== clock) m.lastElementChild.textContent = clock;
 }
 setInterval(() => { if (!document.hidden && S.live && S.events && S.events.length) renderMeet(); }, 1000);
@@ -3631,7 +3632,7 @@ const PROJ_PATHS = new Map(), pathParts = (p) => String(p).split(/[\\/]/).filter
 function seeProj(rows) { for (const r of rows || []) { const p = String((TOOL[r.proj] && r.dir) || r.cwd || '').replace(/[\\/]+$/, ''); if (p && !PROJ_PATHS.has(p.replace(/[^a-zA-Z0-9]/g, '-'))) { PROJ_PATHS.set(p.replace(/[^a-zA-Z0-9]/g, '-'), p); projNames.n = -1; } } return rows; }
 const projPath = (r) => (!r ? '' : String((TOOL[r.proj] && r.dir) || r.cwd || (!TOOL[r.proj] && PROJ_PATHS.get(r.proj)) || '').replace(/[\\/]+$/, ''));   /* the project's folder: a Codex or Antigravity session goes under the folder it was started in */
 function projNames() { if (projNames.n === PROJ_PATHS.size) return projNames.m; const by = new Map(), m = new Map(); for (const p of PROJ_PATHS.values()) { const b = pathParts(p).pop() || p; if (!by.has(b)) by.set(b, new Set()); by.get(b).add(p); } for (const [b, ps] of by) for (const p of ps) m.set(p, ps.size > 1 ? pathParts(p).slice(-2).join('/') : b); projNames.n = PROJ_PATHS.size; projNames.m = m; return m; }   /* a folder's base name, with its parent when two projects share one */
-const projOf = (r) => { const p = projPath(r); return (p && (projNames().get(p) || pathParts(p).pop())) || oldProjOf(r); };   /* the name a project goes by everywhere in the page; its full path is the tooltip (projPath) */
+const projOf = (r) => { const p = projPath(r); return (p && (projNames().get(p) || pathParts(p).pop())) || oldProjOf(r).split('/').pop(); };   /* the name a project goes by everywhere in the page; its full path is the tooltip (projPath) */
 const hidProj = () => (prefs.hideProj && typeof prefs.hideProj === 'object' && !Array.isArray(prefs.hideProj) ? prefs.hideProj : {});   // projects taken off the list: { name: when }; a session that moves after that brings its project back
 const rowShown = (r) => { const h = hidProj(), t = Math.max(h[projOf(r)] || 0, h[oldProjOf(r)] || 0); return !(t && t >= (r.mtime || 0)); };   /* a key of either name: the old ones stay hidden */
 async function hideProject(g) {   // ✕ on a project of the list: its background agents stop, then it leaves the list (prefs.hideProj), session files untouched
@@ -4115,6 +4116,7 @@ async function kokoroUI() {
     : st.error || st.dlError ? st.error || st.dlError : !st.npm && !st.installed ? L('npm est introuvable : installez Node.js pour activer cette option.', 'npm not found: install Node.js to enable this option.')
     : st.installed ? (st.gaveUp ? L('Le moteur s’est arrêté : les agents babillent à la place.', 'The engine stopped: the agents babble instead.') : st.ready ? (addFr ? L('Voix prêtes en anglais. Le français est encore lu par les voix du système.', 'Voices ready in English. This language is still read by the system voices.') : addSt ? L('Voix prêtes en anglais. Cette langue a aussi des voix naturelles : un téléchargement de plus.', 'Voices ready in English. This language has natural voices too: one more download.') : L('Voix prêtes.', 'Voices ready.')) : L('Chargement du modèle (téléchargé au premier usage, environ 305 Mo)…', 'Loading the model (downloaded on first use, about 305 MB)…'))
     : CALL_LANG[prefs.lang] ? L('Voix locales de bonne qualité, en français et en anglais. Gratuit, rien n’est envoyé nulle part.', 'Good-quality local voices, in this language and in English. Free, nothing leaves your machine.') : L('Voix locales de bonne qualité, en anglais. Gratuit, rien n’est envoyé nulle part.', 'Good-quality local voices, in English. Free, nothing leaves your machine.');
+  h.classList.toggle('ok', !!(st.installed && st.ready && !st.gaveUp && !add && !st.error && !st.dlError && !st.installing));   /* a hint is a warning colour; Voices ready is not one */
   if ((st.installing || (st.installed && !st.ready && !st.gaveUp)) && !kokoroTimer) kokoroTimer = setInterval(async () => { await kokoroUI(); }, 2500);
   if (!st.installing && (st.ready || st.gaveUp || !st.installed) && kokoroTimer) { clearInterval(kokoroTimer); kokoroTimer = null; if (st.ready && (TTS.engine !== 'kokoro' || (st.g2p && !TTS.pool.fr.some((v) => TTS.kv.has(v))) || (st.st && !TTS.pool.de.some((v) => TTS.kv.has(v))) || (st.zh && !TTS.pool.zh.some((v) => TTS.kv.has(v))))) TTS.init(); }   /* also when the voices of the other languages have just been added */
 }

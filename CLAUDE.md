@@ -28,7 +28,7 @@ Tolai (Vietnamese "tổ lái", the crew at the controls) shows the Claude Code, 
 - `node server.js` → http://localhost:4747 (`PORT=…`). `?live=0` opens the replay picker, `?proj=<dir>` limits the call to one project.
 - To run against chosen data, set `TOLAI_PROJECTS` (sessions folder), `TOLAI_PREFS` (settings file), `TOLAI_CC_SESSIONS` (Claude Code's per-session status folder, `~/.claude/sessions`), `TOLAI_CHARACTERS`, `TOLAI_KOKORO_DIR`, `TOLAI_COWORK=off`, `TOLAI_CODEX=0`, `TOLAI_VIBE=0`, `TOLAI_CLAUDE` (a stand-in `claude` for translation). Never point a test server at the user's real prefs.
 - The live tests get their own empty characters folder; a change that depends on the date or on installed characters can pass here and fail in CI.
-- `npm test` takes about 2.5 minutes: the four browser files run side by side. While iterating, run one file: `node --test test/server.test.js`.
+- `npm test` takes about 2.5 minutes: the five browser files run side by side. While iterating, run one file: `node --test test/server.test.js`.
 - `npm run i18n` checks that every language has every key.
 - The app leaves out sessions in temporary folders. Put throwaway sessions and test copies under `reports/` (git-ignored), not `/tmp`.
 - A live `claude` that an agent starts to probe Claude Code (a question, a permission menu) runs in its scratchpad or another temporary folder, with `CLAUDE_CODE_ENTRYPOINT` and `CLAUDECODE` unset (it then says `sdk-cli`). Under `reports/` its menus reach you as "needs you" in your own call and editor.
