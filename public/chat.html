@@ -147,7 +147,8 @@ function md(s) {
 
 // ---- the sidebar
 async function loadRooms() {
-  const r = await api('list'); if (r.error) return; C.rooms = r.rooms || [];
+  const r = await api('list'); if (r.error) return; const was = (C.rooms || []).map((x) => x.room), at = (x) => { const i = was.indexOf(x.room); return i < 0 ? 1e9 : i; };
+  C.rooms = (r.rooms || []).map((x, i) => [x, i]).sort(([a, i], [b, j]) => at(a) - at(b) || i - j).map(([x]) => x);   /* the order first shown stays: a room that comes alive does not jump under the mouse; a new one goes last */
   if (!C.room && C.rooms.length) pickRoom((C.rooms.find((x) => x.agents) || C.rooms[0]).room);
   drawSide();
 }
@@ -170,13 +171,14 @@ function drawSide() {
 $('#rooms').addEventListener('click', (e) => {
   const r = e.target.closest('[data-room]'), t = e.target.closest('[data-t]'), n = e.target.closest('[data-new]');
   if (r) { pickRoom(r.dataset.room); return; }
-  if (n) { C.form = true; C.thread = { kind: 'new' }; draw(); return; }
+  if (n) { pickThread('new'); return; }
   if (t) pickThread(t.dataset.t);
 });
-function threadKey() { const t = C.thread; return t.kind === 'room' ? 'room' : t.kind === 'agent' ? 'a:' + t.pid : t.kind === 'session' ? 's:' + t.proj + ':' + t.id : ''; }
+function threadKey() { const t = C.thread; return t.kind === 'room' ? 'room' : t.kind === 'new' ? 'new' : t.kind === 'agent' ? 'a:' + t.pid : t.kind === 'session' ? 's:' + t.proj + ':' + t.id : ''; }
 function pickRoom(room) { if (C.room !== room) { C.room = room; C.data = null; C.thread = { kind: 'room' }; C.feed = null; C.diff = null; C.form = false; } saveHash(); loadRoom(); }
 function pickThread(key) {
   C.form = false; C.re = ''; C.offer = null; $('#hand').classList.remove('on');
+  if (key === 'new') { C.form = true; C.thread = { kind: 'new' }; saveHash(); draw(); return; }   /* the new thread's form, its own address: a reload keeps it */
   if (key === 'room') C.thread = { kind: 'room' };
   else if (key.startsWith('a:')) C.thread = { kind: 'agent', pid: +key.slice(2) };
   else if (key.startsWith('s:')) { const [, proj, id] = key.split(':'); C.thread = { kind: 'session', proj, id }; }
