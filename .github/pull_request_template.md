@@ -9,7 +9,7 @@
 ## Checks
 
 - [ ] `node --check` on every changed `.js` file, and the page-script check in CONTRIBUTING.md
-- [ ] `npm run i18n` passes (new texts have an English key; say here if the other nine languages are missing)
+- [ ] `npm run i18n` passes (new texts have an English key; say here if the Vietnamese is missing)
 - [ ] `npm test` passes
 - [ ] For a visible change: opened the page and saw no console errors
 - [ ] No new network request, or it is opt-in and asked once

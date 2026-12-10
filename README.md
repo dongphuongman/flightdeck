@@ -29,7 +29,7 @@ It runs on your computer only: a small Node server reads the session files those
 - **Files and pictures for the agents.** 📎 in a chat, a file dropped on it or a pasted screenshot: it is kept in the project's `.flightdeck/uploads` (left out of git) and the message carries its path, so the agent opens it.
 - **Background agents.** ＋ Agent starts Claude Code, Codex or Antigravity headless in a project. It works with its tool's own permissions (read only, edit files, or full access when you pick it), with a browser when the tool has one, and wakes each time it is messaged.
 - **Notifications** when an agent needs you, a status-bar line, a daily report, and optional voices that read the call aloud.
-- **11 languages:** English, Français, 繁體中文, 简体中文, Español, Deutsch, Dansk, Português (Brasil), 日本語, 한국어, Tiếng Việt.
+- **Two languages:** English and Tiếng Việt.
 
 ## Quick start
 
