@@ -382,7 +382,7 @@
   /* the agent rows: a tool badge, the name, then a status word with one colour each (working, needs you, idle, done, stopped) and its time */
   #side .srow:not(.snew) { align-items:flex-start } #side .srow .tb { flex:none; width:16px; height:16px; margin-top:1px; border-radius:4px; font:700 10px/16px system-ui,sans-serif; text-align:center; font-style:normal; color:#14161c; background:var(--tc) } #side .srow .sx { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px } #side .srow .ss { font-size:11px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis } #side .ss.working { color:#79c0ff } #side .ss.need { color:#ff8a80 } #side .ss.done { color:#58d68d } #side .ss.idle, #side .ss.stopped { color:var(--dim) }
   #side .snav.need { border-radius:99px; color:var(--dim); margin-bottom:4px } #side .snav.need .si { font-size:9px; width:14px; text-align:center } #side .snav.need.has { background:rgba(255,138,128,.14); color:#ff8a80; font-weight:600 } #side .snav.need.on { box-shadow:inset 0 0 0 1px #ff8a80 } #side #nNeed:not(:empty) { background:#ff8a80; color:#14161c; font-weight:700 }
-  #side .sbrand .spnew { margin:0; font-size:12px; padding:3px 8px; border:1px solid var(--line); border-radius:6px; white-space:nowrap; color:var(--text) } #sideList .sproj:focus-within .px { opacity:1 }
+  #side .spnew .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap } .sbrand .spnew { margin:0; font-size:14px; line-height:1; padding:4px 8px; border:1px solid var(--line); border-radius:6px; white-space:nowrap; color:var(--text) } #sideList .sproj:focus-within .px { opacity:1 }
   #side .sfoot { display:flex; align-items:center; gap:8px; padding:8px 4px; border-top:1px solid var(--line); margin-top:4px; color:var(--dim); font-size:11.5px }
   #bSide { flex:none } body.side-on #bSide { display:none }
   header .ttl small { display:block; color:var(--dim); font-size:11px; max-width:none } header .ttl b { font:600 14px system-ui,sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block }
@@ -461,7 +461,7 @@
 </head>
 <body>
 <nav id="side" aria-label="Sessions">
-  <div class="sbrand"><img class="logo" src="icon.svg" alt="" width="22" height="22"><b>Flightdeck</b><button class="spnew" id="sNewProj" type="button">＋ <span data-fr="Projet" data-en="Project">Projet</span></button><button class="ic" id="sideX" type="button">«</button></div>
+  <div class="sbrand"><img class="logo" src="icon.svg" alt="" width="22" height="22"><b>Flightdeck</b><button class="spnew" id="sNewProj" type="button">＋<span class="vh" data-fr="Nouveau projet" data-en="New project">Nouveau projet</span></button><button class="ic" id="sideX" type="button">«</button></div>
   <input id="sideQ" type="search" autocomplete="off" spellcheck="false">
   <button class="snav need" data-n="need" type="button"><span class="si">●</span><span data-fr="Vous attend" data-en="Needs you">Vous attend</span><em id="nNeed"></em></button>
   <div class="sphead"><h5 data-fr="Projets" data-en="Projects">Projets</h5></div>
@@ -3973,6 +3973,7 @@ function applyLang() {
   try { for (const id in S.act) { const b = S.term[id], t = b && b[b.length - 1]; if (t && t.tool) S.act[id] = activityLabel(t.tool); } if (S.live) fillProjects(); } catch {}   // what each agent is doing, and the list of projects, were written in the language before
   document.documentElement.lang = (LANGS.find((l) => l[0] === prefs.lang) || LANGS[0])[2];
   document.querySelectorAll('[data-fr]').forEach((el) => (el.textContent = FR() ? el.dataset.fr : tr(el.dataset.en)));
+  $('#sNewProj').title = L('Nouveau projet', 'New project');   // ＋ alone beside the name: its words as a tooltip, and for a screen reader in the hidden span
   document.querySelectorAll('#viewSeg button').forEach((b) => { b.title = b.textContent; });   // in a narrow window they are icons: the name stays as a tooltip
   $('#callTrMi').style.display = CALL_LANG[prefs.lang] && !FR() ? '' : 'none'; $('#callTrMi').dataset.t = NATURAL.has(CALL_LANG[prefs.lang]) ? 'callNew' : 'callTr';   /* German, Danish, Japanese, Korean: a yes of their own (callNew), off until given */
   const sel = $('#langSel'); if (!sel.options.length) sel.innerHTML = LANGS.map(([c, n]) => `<option value="${c}">${n}</option>`).join(''); sel.value = prefs.lang;
