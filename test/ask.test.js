@@ -1,5 +1,5 @@
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
-// test/ask.test.js: `tolai ask` (ask.js), a second opinion from another model, with stand-in reviewers that note how they were started:
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
+// test/ask.test.js: `flightdeck ask` (ask.js), a second opinion from another model, with stand-in reviewers that note how they were started:
 // each must run read-only, get the brief, and answer under a conversation the next ask can continue; then the reviewer joins its lead's call (server.js).
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-ask-')), BIN = path.join(tmp, 'bin'), ASK = path.join(tmp, 'ask'), AGY = path.join(tmp, 'agy-home'), WORK = path.join(tmp, 'work'), LOG = path.join(tmp, 'calls.jsonl'), PROJ = path.join(tmp, 'projects');
@@ -27,8 +27,8 @@ console.log('Gemini says: add subtracts.');`,
   mine: `console.log('Mine says: ' + (a.join(' ').includes('Question:') ? 'got the brief' : 'no brief'));`,
 };
 for (const [n, body] of Object.entries(FAKES)) { const f = path.join(BIN, n); fs.writeFileSync(f, head + body + '\n'); fs.chmodSync(f, 0o755); }
-const env = { ...process.env, PATH: BIN + path.delimiter + path.dirname(process.execPath) + path.delimiter + '/usr/bin:/bin', HOME: tmp, TOLAI_ASK_DIR: ASK, TOLAI_ANTIGRAVITY: AGY, CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: LEAD, CLAUDE_CODE_ENTRYPOINT: 'cli' };
-const ask = (args, more = {}) => { fs.writeFileSync(LOG, ''); const r = spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'tolai.js'), 'ask', ...args], { cwd: WORK, env: { ...env, ...more }, encoding: 'utf8', input: more.STDIN || '', timeout: 60000 }); const calls = fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)); return { ...r, calls, call: calls[0] }; };
+const env = { ...process.env, PATH: BIN + path.delimiter + path.dirname(process.execPath) + path.delimiter + '/usr/bin:/bin', HOME: tmp, FLIGHTDECK_ASK_DIR: ASK, FLIGHTDECK_ANTIGRAVITY: AGY, CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: LEAD, CLAUDE_CODE_ENTRYPOINT: 'cli' };
+const ask = (args, more = {}) => { fs.writeFileSync(LOG, ''); const r = spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'flightdeck.js'), 'ask', ...args], { cwd: WORK, env: { ...env, ...more }, encoding: 'utf8', input: more.STDIN || '', timeout: 60000 }); const calls = fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)); return { ...r, calls, call: calls[0] }; };
 const links = () => fs.readFileSync(path.join(ASK, 'links.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 const setCfg = (c) => fs.writeFileSync(path.join(ASK, 'config.json'), JSON.stringify(c));
 
@@ -99,8 +99,8 @@ test('in the call: the reviewer is a sub-agent of the session that asked, named 
     { type: 'user', sessionId: LEAD, cwd: WORK, timestamp: t(0), uuid: 'l1', message: { role: 'user', content: 'Fix add, and get a second opinion.' } },
     { type: 'assistant', sessionId: LEAD, timestamp: t(1), uuid: 'l2', message: { id: 'msg_l2', role: 'assistant', model: 'claude-opus-x', content: [{ type: 'text', text: 'Asking another model.' }], stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } } },
   ].map((x) => JSON.stringify(x)).join('\n') + '\n');
-  process.env.TOLAI_PROJECTS = PROJ; process.env.TOLAI_ASK_DIR = ASK; process.env.TOLAI_PREFS = path.join(tmp, 'prefs.json'); process.env.TOLAI_CC_SESSIONS = path.join(tmp, 'sessions');
-  process.env.TOLAI_CODEX = '0'; process.env.TOLAI_VIBE = '0'; process.env.TOLAI_COWORK = 'off'; process.env.TOLAI_ANTIGRAVITY = 'off';
+  process.env.FLIGHTDECK_PROJECTS = PROJ; process.env.FLIGHTDECK_ASK_DIR = ASK; process.env.FLIGHTDECK_PREFS = path.join(tmp, 'prefs.json'); process.env.FLIGHTDECK_CC_SESSIONS = path.join(tmp, 'sessions');
+  process.env.FLIGHTDECK_CODEX = '0'; process.env.FLIGHTDECK_VIBE = '0'; process.env.FLIGHTDECK_COWORK = 'off'; process.env.FLIGHTDECK_ANTIGRAVITY = 'off';
   const server = require('../server.js'), reviewer = links().find((l) => l.tool === 'claude' && l.lead === LEAD).id;
   const tl = server.timeline('-work', LEAD), a = tl.agents.find((x) => x.id === 'rv-claude-' + reviewer);
   assert.ok(a, 'the Claude reviewer is an agent of the call'); assert.strictEqual(a.role, 'Second opinion · Claude'); assert.strictEqual(a.parent, 'main'); assert.strictEqual(a.own, 'Claude');
@@ -111,12 +111,12 @@ test('in the call: the reviewer is a sub-agent of the session that asked, named 
 
 test('a conversation ask did not start cannot be taken over; a failed start or a process tree past its time ends the ask; an ask outside Claude Code hides nothing', () => {
   setCfg({ default: 'claude', reviewers: { tree: { label: 'Tree', command: ['sh', '-c', 'sleep 30 & sleep 30; echo late'], readOnly: true } } });
-  let r = ask(['Q?', '--conversation', 'deadbeef-0000-4000-8000-000000000000', '--force']); assert.strictEqual(r.status, 2); assert.match(r.stderr, /not a conversation tolai ask had/); assert.strictEqual(r.calls.length, 0);
+  let r = ask(['Q?', '--conversation', 'deadbeef-0000-4000-8000-000000000000', '--force']); assert.strictEqual(r.status, 2); assert.match(r.stderr, /not a conversation flightdeck ask had/); assert.strictEqual(r.calls.length, 0);
   const t0 = Date.now(); r = ask(['Q?', '--with', 'tree', '--timeout', '1', '--force']); assert.strictEqual(r.status, 1); assert.ok(Date.now() - t0 < 12000, 'stopped with what it started');
   fs.writeFileSync(path.join(WORK, 'bin.dat'), 'a\0b'); const t1 = Date.now(); r = ask(['Q?', '--with', 'agy', '--file', 'bin.dat', '--force']); assert.ok(Date.now() - t1 < 15000); assert.strictEqual(r.status, 0, r.stderr);   // the NUL byte is left out
   const before = links().length; r = ask(['Q?', '--with', 'claude', '--force'], { CLAUDE_CODE_SESSION_ID: '', CLAUDECODE: '' }); assert.strictEqual(r.status, 0, r.stderr);
   const lone = links().slice(before).find((l) => l.tool === 'claude'); assert.strictEqual(lone.lead, ''); delete require.cache[require.resolve('../ask.js')];
-  process.env.TOLAI_ASK_DIR = ASK; const askm = require('../ask.js'); assert.strictEqual(askm.isReviewer('claude', lone.id), false);   // no call shows it: it stays a session of its own
+  process.env.FLIGHTDECK_ASK_DIR = ASK; const askm = require('../ask.js'); assert.strictEqual(askm.isReviewer('claude', lone.id), false);   // no call shows it: it stays a session of its own
   setCfg({ default: 'claude' });
 });
 
@@ -124,6 +124,6 @@ test('a follow-up from a second session keeps the reviewer in the first one\'s c
   const A = 'cccc1111-2222-4333-8444-555566667777', B = 'dddd1111-2222-4333-8444-555566667777';
   let r = ask(['First?', '--with', 'claude', '--force'], { CLAUDE_CODE_SESSION_ID: A }); assert.strictEqual(r.status, 0, r.stderr); const id = r.call.argv[r.call.argv.indexOf('--session-id') + 1];
   r = ask(['Second?', '--with', 'claude', '--continue', '--force'], { CLAUDE_CODE_SESSION_ID: B }); assert.strictEqual(r.status, 0, r.stderr);
-  delete require.cache[require.resolve('../ask.js')]; process.env.TOLAI_ASK_DIR = ASK; const l = require('../ask.js').links();
+  delete require.cache[require.resolve('../ask.js')]; process.env.FLIGHTDECK_ASK_DIR = ASK; const l = require('../ask.js').links();
   assert.ok((l.byLead.get(A) || []).some((x) => x.id === id)); assert.ok((l.byLead.get(B) || []).some((x) => x.id === id));
 });

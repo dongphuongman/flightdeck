@@ -1,4 +1,4 @@
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
 // test/reply.test.js: the human's line, typed into the tmux pane of a session, with a stand-in tmux and a stand-in sessions folder
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-reply-')), SESS = path.join(tmp, 'sessions'), LOG = path.join(tmp, 'tmux.log'), TMUX = path.join(tmp, 'tmux');
@@ -9,7 +9,7 @@ if (process.env.FAKE_TMUX_FAIL) process.exit(1);
 if (a[0] === 'list-panes') console.log('%7 ' + process.env.FAKE_PANE_PID);
 const flip = process.env.FAKE_FLIP_FILE; if (flip && a[0] === 'send-keys' && a.includes('-l')) { const fs = require('fs'); fs.writeFileSync(flip, JSON.stringify({ ...JSON.parse(fs.readFileSync(flip, 'utf8')), status: 'busy' })); }   // the session starts working between the text and Enter
 `, { mode: 0o755 });
-Object.assign(process.env, { TOLAI_TMUX: TMUX, TOLAI_CC_SESSIONS: SESS, FAKE_TMUX_LOG: LOG, FAKE_PANE_PID: String(process.pid), TOLAI_PREFS: path.join(tmp, 'prefs.json'), TOLAI_PROJECTS: path.join(tmp, 'projects'), TOLAI_KOKORO_DIR: path.join(tmp, 'kokoro') });
+Object.assign(process.env, { FLIGHTDECK_TMUX: TMUX, FLIGHTDECK_CC_SESSIONS: SESS, FAKE_TMUX_LOG: LOG, FAKE_PANE_PID: String(process.pid), FLIGHTDECK_PREFS: path.join(tmp, 'prefs.json'), FLIGHTDECK_PROJECTS: path.join(tmp, 'projects'), FLIGHTDECK_KOKORO_DIR: path.join(tmp, 'kokoro') });
 const server = require('../server.js'), reply = require('../reply.js');   // server.js hands reply.js its reader of the sessions folder
 const ID = '11111111-2222-3333-4444-555555555555';
 const calls = () => { try { return fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)); } catch { return []; } };
@@ -83,10 +83,10 @@ test('send types the text literally, then Enter on its own', linux, async () => 
   assert.deepEqual(await reply.send(ID, { a: 1 }), { error: 'text' });
 });
 
-test('on reads TOLAI_REPLY', () => {
-  delete process.env.TOLAI_REPLY; assert.equal(reply.on(), false);
-  process.env.TOLAI_REPLY = 'on'; assert.equal(reply.on(), true);
-  delete process.env.TOLAI_REPLY;
+test('on reads FLIGHTDECK_REPLY', () => {
+  delete process.env.FLIGHTDECK_REPLY; assert.equal(reply.on(), false);
+  process.env.FLIGHTDECK_REPLY = 'on'; assert.equal(reply.on(), true);
+  delete process.env.FLIGHTDECK_REPLY;
 });
 
 const http = require('http');
@@ -95,10 +95,10 @@ test('/api/reply: off by default, token, cross-site and peer guards, answers', l
   const srv = server.start(0); await new Promise((r) => srv.once('listening', r)); const port = srv.address().port;
   const post = (o, h = {}) => get(port, '/api/reply', { 'content-type': 'application/json', ...h }, 'POST', JSON.stringify(o));
   try {
-    delete process.env.TOLAI_REPLY;
+    delete process.env.FLIGHTDECK_REPLY;
     assert.equal((await get(port, '/api/reply?id=' + ID)).status, 404);
     assert.doesNotMatch((await get(port, '/api/prefs.js')).body, /REPLY_TOKEN/);
-    process.env.TOLAI_REPLY = 'on';
+    process.env.FLIGHTDECK_REPLY = 'on';
     const token = /REPLY_TOKEN = "([0-9a-f]{48})"/.exec((await get(port, '/api/prefs.js')).body)[1];
     assert.deepEqual(JSON.parse((await get(port, '/api/reply?id=' + ID)).body), { ok: true, status: 'idle', name: 'agents-19' });   // this test process runs as the same user: the peer check passes
     const real = reply.peerUid; reply.peerUid = () => process.getuid() + 1;   // another user's process
@@ -118,7 +118,7 @@ test('/api/reply: off by default, token, cross-site and peer guards, answers', l
     fs.rmSync(LOG, { force: true });
     const ok = await post({ id: ID, text: 'hi', token }); assert.equal(ok.status, 200); assert.deepEqual(JSON.parse(ok.body), { ok: true });
     assert.deepEqual(calls().filter((a) => a[0] === 'send-keys').map((a) => a.at(-1)), ['hi', 'Enter']);
-  } finally { delete process.env.TOLAI_REPLY; srv.close(); server.shutdown(); }
+  } finally { delete process.env.FLIGHTDECK_REPLY; srv.close(); server.shutdown(); }
 });
 
 test('off Linux, lookup and send say platform and call no tmux', async () => {

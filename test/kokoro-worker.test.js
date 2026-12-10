@@ -4,7 +4,7 @@ const WORKER = path.join(__dirname, '..', 'kokoro-worker.js'), MODEL = 'onnx-com
 // The loading is transformers.js' (the worker calls it itself, so that its session options reach ONNX Runtime): a file that is there is used as it is (and fails when it is cut short); a missing one is "downloaded"
 const TRANSFORMERS_JS = `const fs = require('fs'), path = require('path');
 const StyleTextToSpeech2Model = { async from_pretrained(model, options) {
-  const f = path.join(process.env.TOLAI_KOKORO_DIR, 'models', ...model.split('/'), 'onnx', 'model_' + options.dtype + '.onnx');
+  const f = path.join(process.env.FLIGHTDECK_KOKORO_DIR, 'models', ...model.split('/'), 'onnx', 'model_' + options.dtype + '.onnx');
   fs.appendFileSync(process.env.STUB_LOG + '.options', JSON.stringify({ model, options }) + '\\n');
   fs.appendFileSync(process.env.STUB_LOG, 'load ' + (fs.existsSync(f) ? fs.statSync(f).size : 'absent') + '\\n');
   if (process.env.STUB_FAIL) throw new Error('no network');
@@ -40,7 +40,7 @@ function install(french) {   // a fake install folder: the two packages the work
 }
 function run(dir, env = {}) {   // the worker as kokoro.js starts it; resolves with what it printed once it is ready or gone
   const log = path.join(dir, 'stub.log'); fs.writeFileSync(log, '');
-  const p = spawn(process.execPath, [WORKER], { env: { ...process.env, TOLAI_KOKORO_DIR: dir, TOLAI_KOKORO_DTYPE: 'q4', STUB_LOG: log, ...env }, stdio: ['pipe', 'pipe', 'pipe'] });
+  const p = spawn(process.execPath, [WORKER], { env: { ...process.env, FLIGHTDECK_KOKORO_DIR: dir, FLIGHTDECK_KOKORO_DTYPE: 'q4', STUB_LOG: log, ...env }, stdio: ['pipe', 'pipe', 'pipe'] });
   let out = '', err = ''; p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { err += d; });
   const lines = () => out.split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
   const ask = (m) => new Promise((res) => { const n = lines().length; p.stdin.write(JSON.stringify(m) + '\n'); const t = setInterval(() => { const ls = lines(); if (ls.length > n) { clearInterval(t); res(ls[ls.length - 1]); } }, 20); });
@@ -141,7 +141,7 @@ test('both models disable the CPU memory arena whose growth can trap a 2 GiB Ele
 });
 
 test('the French voices are listed once the phonemizer is installed, and reach the worker with their language and mix', async () => {
-  const dir = install(false); process.env.TOLAI_KOKORO_DIR = dir; process.env.STUB_LOG = path.join(dir, 'stub.log'); fs.writeFileSync(process.env.STUB_LOG, '');
+  const dir = install(false); process.env.FLIGHTDECK_KOKORO_DIR = dir; process.env.STUB_LOG = path.join(dir, 'stub.log'); fs.writeFileSync(process.env.STUB_LOG, '');
   const kokoro = require('../kokoro.js'), names = () => kokoro.voices().map((v) => v.name);
   try {
     assert.equal(kokoro.status().g2p, false); assert.deepEqual([...new Set(kokoro.voices().map((v) => v.locale.slice(0, 2)))], ['en'], 'an install made before the other languages: English voices only, so the page keeps system voices for the rest');
@@ -156,10 +156,10 @@ test('the French voices are listed once the phonemizer is installed, and reach t
   } finally { kokoro.shutdown(); }
 });
 
-test('on Linux, the voice folder follows XDG_CACHE_HOME unless the legacy ~/.cache folder already exists, and TOLAI_KOKORO_DIR wins over both', () => {
+test('on Linux, the voice folder follows XDG_CACHE_HOME unless the legacy ~/.cache folder already exists, and FLIGHTDECK_KOKORO_DIR wins over both', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-kokoro-dir-')), home = path.join(tmp, 'home'), xdg = path.join(tmp, 'xdg'), override = path.join(tmp, 'custom'), localApp = path.join(tmp, 'local');
-  const legacy = path.join(home, '.cache', 'tolai', 'kokoro'), xdgDir = path.join(xdg, 'tolai', 'kokoro');
-  const realPlatform = Object.getOwnPropertyDescriptor(process, 'platform'), keys = ['HOME', 'USERPROFILE', 'XDG_CACHE_HOME', 'TOLAI_KOKORO_DIR', 'LOCALAPPDATA'], saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  const legacy = path.join(home, '.cache', 'flightdeck', 'kokoro'), xdgDir = path.join(xdg, 'flightdeck', 'kokoro');
+  const realPlatform = Object.getOwnPropertyDescriptor(process, 'platform'), keys = ['HOME', 'USERPROFILE', 'XDG_CACHE_HOME', 'FLIGHTDECK_KOKORO_DIR', 'LOCALAPPDATA'], saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
   const load = (platform, env) => {
     Object.defineProperty(process, 'platform', { ...realPlatform, value: platform });
     for (const k of keys) { if (env[k] === undefined) delete process.env[k]; else process.env[k] = env[k]; }
@@ -171,19 +171,19 @@ test('on Linux, the voice folder follows XDG_CACHE_HOME unless the legacy ~/.cac
     assert.equal(k.DIR, xdgDir, 'Linux with XDG_CACHE_HOME and no legacy folder uses XDG_CACHE_HOME');
     assert.equal(k.status().dir, xdgDir);
     k = load('linux', { HOME: home, USERPROFILE: home });
-    assert.equal(k.DIR, legacy, 'Linux without XDG_CACHE_HOME uses ~/.cache/tolai/kokoro');
-    k = load('linux', { HOME: home, USERPROFILE: home, XDG_CACHE_HOME: xdg, TOLAI_KOKORO_DIR: override });
-    assert.equal(k.DIR, override, 'TOLAI_KOKORO_DIR overrides XDG_CACHE_HOME');
+    assert.equal(k.DIR, legacy, 'Linux without XDG_CACHE_HOME uses ~/.cache/flightdeck/kokoro');
+    k = load('linux', { HOME: home, USERPROFILE: home, XDG_CACHE_HOME: xdg, FLIGHTDECK_KOKORO_DIR: override });
+    assert.equal(k.DIR, override, 'FLIGHTDECK_KOKORO_DIR overrides XDG_CACHE_HOME');
     k = load('darwin', { HOME: home, USERPROFILE: home, XDG_CACHE_HOME: xdg });
     assert.equal(k.DIR, legacy, 'macOS ignores XDG_CACHE_HOME');
     k = load('win32', { HOME: home, USERPROFILE: home, XDG_CACHE_HOME: xdg, LOCALAPPDATA: localApp });
-    assert.equal(k.DIR, path.join(localApp, 'tolai', 'kokoro'), 'Windows uses LOCALAPPDATA and ignores XDG_CACHE_HOME');
+    assert.equal(k.DIR, path.join(localApp, 'flightdeck', 'kokoro'), 'Windows uses LOCALAPPDATA and ignores XDG_CACHE_HOME');
     fs.mkdirSync(legacy, { recursive: true });
     k = load('linux', { HOME: home, USERPROFILE: home, XDG_CACHE_HOME: xdg });
     assert.equal(k.DIR, legacy, 'Linux keeps the legacy folder when it already exists');
     assert.equal(k.status().dir, legacy);
-    k = load('linux', { HOME: home, USERPROFILE: home, XDG_CACHE_HOME: xdg, TOLAI_KOKORO_DIR: override });
-    assert.equal(k.DIR, override, 'TOLAI_KOKORO_DIR still wins when the legacy folder exists');
+    k = load('linux', { HOME: home, USERPROFILE: home, XDG_CACHE_HOME: xdg, FLIGHTDECK_KOKORO_DIR: override });
+    assert.equal(k.DIR, override, 'FLIGHTDECK_KOKORO_DIR still wins when the legacy folder exists');
   } finally {
     Object.defineProperty(process, 'platform', realPlatform);
     for (const k of keys) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; }

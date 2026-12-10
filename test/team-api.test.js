@@ -1,6 +1,6 @@
 'use strict';
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
-// The API of the call's Project page (team-api.js through server.js): off unless TOLAI_TEAM=on, every write with the page's token; stand-in agents only.
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
+// The API of the call's Project page (team-api.js through server.js): off unless FLIGHTDECK_TEAM=on, every write with the page's token; stand-in agents only.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), http = require('http'), { spawn } = require('child_process');
 
 const root = fs.mkdtempSync(path.join(__dirname, '..', 'reports', 'team-api-test-'));
@@ -8,7 +8,7 @@ const DIR = path.join(root, 'team'), PROJ = fs.realpathSync(fs.mkdirSync(path.jo
 fs.mkdirSync(BIN, { recursive: true });
 // a stand-in claude: `mcp get` says the room's server is there, `-p` answers at once as claude -p --output-format json would
 fs.writeFileSync(path.join(BIN, 'claude'), '#!/bin/sh\nif [ "$1" = "mcp" ]; then exit 0; fi\necho \'{"session_id":"standin-0001","result":"ok","total_cost_usd":0}\'\n', { mode: 0o755 });
-Object.assign(process.env, { TOLAI_TEAM_DIR: DIR, TOLAI_PREFS: path.join(root, 'prefs.json'), TOLAI_PROJECTS: path.join(root, 'projects'), TOLAI_CC_SESSIONS: path.join(root, 'cc-sessions'), TOLAI_KOKORO_DIR: path.join(root, 'kokoro'), TOLAI_CHARACTERS: path.join(root, 'characters'), TOLAI_PACKS: path.join(root, 'packs'), TOLAI_COWORK: 'off', TOLAI_CODEX: '0', TOLAI_VIBE: path.join(root, 'vibe'), TOLAI_ANTIGRAVITY: 'off', PATH: BIN + path.delimiter + process.env.PATH });
+Object.assign(process.env, { FLIGHTDECK_TEAM_DIR: DIR, FLIGHTDECK_PREFS: path.join(root, 'prefs.json'), FLIGHTDECK_PROJECTS: path.join(root, 'projects'), FLIGHTDECK_CC_SESSIONS: path.join(root, 'cc-sessions'), FLIGHTDECK_KOKORO_DIR: path.join(root, 'kokoro'), FLIGHTDECK_CHARACTERS: path.join(root, 'characters'), FLIGHTDECK_PACKS: path.join(root, 'packs'), FLIGHTDECK_COWORK: 'off', FLIGHTDECK_CODEX: '0', FLIGHTDECK_VIBE: path.join(root, 'vibe'), FLIGHTDECK_ANTIGRAVITY: 'off', PATH: BIN + path.delimiter + process.env.PATH });
 const server = require('../server.js'), team = require('../team.js');
 
 const req = (port, method, p, body) => new Promise((res, rej) => {
@@ -23,8 +23,8 @@ let srv, port;
 test.before(async () => { srv = server.start(0); await new Promise((r) => srv.once('listening', r)); port = srv.address().port; });
 test.after(() => { srv.close(); server.shutdown(); fs.rmSync(root, { recursive: true, force: true }); });
 
-test('off with TOLAI_TEAM=off: /api/team/* is not found and the page gets no token', async () => {
-  process.env.TOLAI_TEAM = 'off';
+test('off with FLIGHTDECK_TEAM=off: /api/team/* is not found and the page gets no token', async () => {
+  process.env.FLIGHTDECK_TEAM = 'off';
   assert.equal((await req(port, 'GET', '/api/team/rooms')).status, 404);
   assert.equal((await req(port, 'POST', '/api/team/send', { room: PROJ, to: 'all', text: 'hi' })).status, 404);
   assert.doesNotMatch((await req(port, 'GET', '/api/prefs.js')).body, /TEAM_TOKEN/);
@@ -42,7 +42,7 @@ test('the old chat page /chat.html sends to the call\'s Project page, with its r
 });
 
 test('on: rooms, send as the person, start and stop, each write with the token', async () => {
-  process.env.TOLAI_TEAM = 'on';
+  process.env.FLIGHTDECK_TEAM = 'on';
   try {
     const token = /TEAM_TOKEN = "([0-9a-f]+)"/.exec((await req(port, 'GET', '/api/prefs.js')).body)[1];
     const a = sleeper(), w = sleeper(); member(a, 'Builder', false); member(w, 'Helper', true);
@@ -89,11 +89,11 @@ test('on: rooms, send as the person, start and stop, each write with the token',
     assert.equal((await stop(st.json.pid)).status, 200);
     for (let i = 0; i < 50 && team.alive(st.json.pid); i++) await new Promise((r) => setTimeout(r, 100));
     assert.ok(!team.alive(st.json.pid)); assert.match(fs.readFileSync(st.json.log, 'utf8'), /left the room/);
-  } finally { delete process.env.TOLAI_TEAM; }
+  } finally { delete process.env.FLIGHTDECK_TEAM; }
 });
 
 test('the Chat page: a room in detail, tasks the agent updates, several recipients with a reply, the folder\'s changes', async () => {
-  process.env.TOLAI_TEAM = 'on';
+  process.env.FLIGHTDECK_TEAM = 'on';
   try {
     const token = /TEAM_TOKEN = "([0-9a-f]+)"/.exec((await req(port, 'GET', '/api/prefs.js')).body)[1];
     const a = sleeper(), b = sleeper(); member(a, 'Planner', false); member(b, 'Coder', true);
@@ -127,11 +127,11 @@ test('the Chat page: a room in detail, tasks the agent updates, several recipien
     const d = (await req(port, 'GET', '/api/team/diff?room=' + encodeURIComponent(PROJ))).json;
     assert.deepEqual(d.files.map((f) => [f.status, f.path]).sort(), [['??', 'new.txt'], ['M', 'a.txt']]); assert.match(d.patch, /^\+two$/m);
 
-    // a file for the room: written in .tolai/uploads, which git ignores, under a plain name; refused without the token, out of a known room, or over 20 MB
+    // a file for the room: written in .flightdeck/uploads, which git ignores, under a plain name; refused without the token, out of a known room, or over 20 MB
     const up = await req(port, 'POST', '/api/team/upload', { room: PROJ, name: '../../evil sh?.txt', data: Buffer.from('hi').toString('base64'), token });
-    assert.equal(up.status, 200, JSON.stringify(up.json)); assert.equal(path.dirname(up.json.path), path.join(PROJ, '.tolai', 'uploads')); assert.match(path.basename(up.json.path), /^\d{8}-\d{6}-evil sh_\.txt$/); assert.equal(fs.readFileSync(up.json.path, 'utf8'), 'hi');
-    assert.equal(fs.readFileSync(path.join(PROJ, '.tolai', '.gitignore'), 'utf8'), '*\n');
-    const st = (await req(port, 'GET', '/api/team/diff?room=' + encodeURIComponent(PROJ))).json; assert.ok(!st.files.some((f) => f.path.startsWith('.tolai')), 'git does not see the uploads');
+    assert.equal(up.status, 200, JSON.stringify(up.json)); assert.equal(path.dirname(up.json.path), path.join(PROJ, '.flightdeck', 'uploads')); assert.match(path.basename(up.json.path), /^\d{8}-\d{6}-evil sh_\.txt$/); assert.equal(fs.readFileSync(up.json.path, 'utf8'), 'hi');
+    assert.equal(fs.readFileSync(path.join(PROJ, '.flightdeck', '.gitignore'), 'utf8'), '*\n');
+    const st = (await req(port, 'GET', '/api/team/diff?room=' + encodeURIComponent(PROJ))).json; assert.ok(!st.files.some((f) => f.path.startsWith('.flightdeck')), 'git does not see the uploads');
     assert.equal((await req(port, 'POST', '/api/team/upload', { room: PROJ, name: 'x', data: 'eA==' })).status, 403);
     assert.equal((await req(port, 'POST', '/api/team/upload', { room: path.join(root, 'nope'), name: 'x', data: 'eA==', token })).json.error, 'room');
     assert.equal((await req(port, 'POST', '/api/team/upload', { room: PROJ, name: 'x', data: Buffer.alloc(20 * 1024 * 1024 + 1).toString('base64'), token })).status, 413);
@@ -140,11 +140,11 @@ test('the Chat page: a room in detail, tasks the agent updates, several recipien
     assert.equal((await req(port, 'POST', '/api/team/handoff', { room: PROJ, proj: '../x', id: 'y', tool: 'codex', token })).json.error, 'session');
     assert.equal((await req(port, 'POST', '/api/team/handoff', { room: path.join(root, 'nope'), proj: 'p', id: 'y', tool: 'codex', token })).json.error, 'room');
     a.kill(); b.kill();
-  } finally { delete process.env.TOLAI_TEAM; }
+  } finally { delete process.env.FLIGHTDECK_TEAM; }
 });
 
 test('the call\'s session tabs: the room of a session it lists, and each agent with the session it is listed under', async () => {
-  process.env.TOLAI_TEAM = 'on';
+  process.env.FLIGHTDECK_TEAM = 'on';
   try {
     const id = '7d3c2b1a-0000-4000-8000-00000000abcd', key = PROJ.replace(/[^a-zA-Z0-9]/g, '-'), dir = path.join(root, 'projects', key);
     fs.mkdirSync(dir, { recursive: true });
@@ -164,7 +164,7 @@ test('the call\'s session tabs: the room of a session it lists, and each agent w
     await new Promise((r) => setTimeout(r, 4200));   // Vibe's scan and the sessions list are each kept 2 s
     const vw = await req(port, 'GET', `/api/team/where?proj=_vibe&id=${vs}`); assert.equal(vw.status, 200, JSON.stringify(vw.json)); assert.equal(vw.json.room, PROJ);
     p.kill();
-  } finally { process.env.TOLAI_TEAM = 'off'; }
+  } finally { process.env.FLIGHTDECK_TEAM = 'off'; }
   assert.equal((await req(port, 'GET', '/api/team/agents')).status, 404);
-  delete process.env.TOLAI_TEAM;
+  delete process.env.FLIGHTDECK_TEAM;
 });

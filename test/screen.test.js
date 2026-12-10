@@ -1,10 +1,10 @@
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
 // test/screen.test.js: what the shared screen is told about each call, beyond its text: task lists, plans, Claude Preview, Cowork's tools, diffs, test runs, searches, background commands,
 // pasted pictures, Codex's pictures (plain and compressed rollouts), and /api/taskout. Made-up transcripts in the shapes real ones have (Claude Code 2.1.2xx, Codex Desktop 2026), a real server on a free port.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), zlib = require('zlib');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-screen-')), CX = path.join(tmp, 'codex'), PROJECTS = path.join(tmp, 'projects'), CTMP = path.join(tmp, 'ctmp');
-process.env.TOLAI_PREFS = path.join(tmp, 'prefs.json'); process.env.TOLAI_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.TOLAI_PROJECTS = PROJECTS; process.env.TOLAI_CODEX = CX;
-process.env.TOLAI_CLAUDE = path.join(tmp, 'no-claude'); process.env.CLAUDE_CODE_TMPDIR = CTMP;
+process.env.FLIGHTDECK_PREFS = path.join(tmp, 'prefs.json'); process.env.FLIGHTDECK_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.FLIGHTDECK_PROJECTS = PROJECTS; process.env.FLIGHTDECK_CODEX = CX;
+process.env.FLIGHTDECK_CLAUDE = path.join(tmp, 'no-claude'); process.env.CLAUDE_CODE_TMPDIR = CTMP;
 const get = (port, p, headers = {}, method = 'GET', body) => new Promise((res, rej) => { const r = http.request({ port, path: p, method, headers }, (x) => { const c = []; x.on('data', (d) => c.push(d)); x.on('end', () => { const b = Buffer.concat(c); res({ status: x.statusCode, type: x.headers['content-type'], buf: b, json: () => JSON.parse(b.toString('utf8')) }); }); }); r.on('error', rej); if (body) r.write(body); r.end(); });
 const serve = async () => { const srv = require('../server.js').start(0); await new Promise((r) => srv.once('listening', r)); return { port: srv.address().port, stop: () => { srv.close(); require('../server.js').shutdown(); } }; };
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', JPG = '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA==', GIF = 'R0lGODlhAQABAAAAACw=';

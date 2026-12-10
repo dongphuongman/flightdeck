@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tolai</title>
+<title>Flightdeck</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
   :root { --bg:#12131a; --panel:#1b1d27; --panel2:#232634; --line:#2a2d3b; --text:#e9eaf0; --dim:#9aa0b6; --ease:cubic-bezier(.2,.8,.2,1); --accent:#7c9cff; --gold:#f5c04a; --ok:#58d68d; --warn:#f0a020; --red:#ff5a5a; --r:10px }
@@ -461,7 +461,7 @@
 </head>
 <body>
 <nav id="side" aria-label="Sessions">
-  <div class="sbrand"><img class="logo" src="icon.svg" alt="" width="22" height="22"><b>Tolai</b><button class="spnew" id="sNewProj" type="button">＋ <span data-fr="Projet" data-en="Project">Projet</span></button><button class="ic" id="sideX" type="button">«</button></div>
+  <div class="sbrand"><img class="logo" src="icon.svg" alt="" width="22" height="22"><b>Flightdeck</b><button class="spnew" id="sNewProj" type="button">＋ <span data-fr="Projet" data-en="Project">Projet</span></button><button class="ic" id="sideX" type="button">«</button></div>
   <input id="sideQ" type="search" autocomplete="off" spellcheck="false">
   <button class="snav need" data-n="need" type="button"><span class="si">●</span><span data-fr="Vous attend" data-en="Needs you">Vous attend</span><em id="nNeed"></em></button>
   <div class="sphead"><h5 data-fr="Projets" data-en="Projects">Projets</h5></div>
@@ -614,7 +614,7 @@ let leadProject = null;   // the project of the loaded live call or replay, supp
 let prefsBase = {};   // the settings file as this page last knew it: a save sends only what changed since (prefsPatch), so another window's newer choices are not written over
 { let loc = {}; try { loc = JSON.parse(localStorage.getItem('cc.prefs') || '{}') || {}; } catch {}   // the settings file (shared by every window) and this origin's copy: the more recent one wins
   const sv = window.SAVED_PREFS && typeof window.SAVED_PREFS === 'object' ? window.SAVED_PREFS : {}; prefsBase = JSON.parse(JSON.stringify(sv)); const won = (sv._t || 0) >= (loc._t || 0) && Object.keys(sv).length ? sv : loc; Object.assign(prefs, won); delete prefs._patch;   /* a tie: this window saved last, and the file holds that save merged with what the other windows changed */ if (Object.keys(won).length && !('roster' in won)) prefs.roster = true;   /* settings saved before the list could be turned off: it stays as they had it, on */
-  if (Object.keys(won).length && !(won.v >= 2)) { const OLD = { voice: true, banter: true, visits: true }; for (const k in OLD) if (!(k in won)) prefs[k] = OLD[k]; if (!('needAlert' in won)) prefs.needAlert = won.notifyChosen ? !!won.notify : true; prefs.v = 2; }   /* someone who used Tolai before version 2 of the settings: what they never set keeps the default they had (new people get the new ones); the alert when an agent needs you was part of notify */ }
+  if (Object.keys(won).length && !(won.v >= 2)) { const OLD = { voice: true, banter: true, visits: true }; for (const k in OLD) if (!(k in won)) prefs[k] = OLD[k]; if (!('needAlert' in won)) prefs.needAlert = won.notifyChosen ? !!won.notify : true; prefs.v = 2; }   /* someone who used Flightdeck before version 2 of the settings: what they never set keeps the default they had (new people get the new ones); the alert when an agent needs you was part of notify */ }
 const HAD_PREFS = !!prefs._t;   // someone who used the app before this page: shown once where the settings went
 if (!HAD_PREFS) prefs.menuTipSeen = true;   // a first visit: the menu was never anywhere else for this person, so the tip is not shown on the next visits either
 if (prefs.vstyle === 'babble') prefs.vstyle = 'animal', prefs.vstyleChosen = true;
@@ -674,7 +674,7 @@ async function setLang(code, save) {
 // =====================================================================
 const NAMES = ['Ana','Kofi','Yuki','Lars','Priya','Omar','Lina','Tomas','Aiko','Rafa','Nia','Sven','Mei','Diego','Zara','Ilya','Amara','Kenji','Sofia','Emre','Talia','Bao','Freya','Malik','Rosa','Arjun','Elif','Nils','Kaia','Teo','Hana','Femi','Luca','Saba','Oskar','Lea','Minh','Ines','Jun','Asha','Pablo','Noor','Erik','Chiara','Tariq','Vera','Kai','Lumi'];
 const nameBook = {};   // agent id → unique first name within the session
-// The lead's name: Mai, the global default, the current project override, or the name in the editor (tolai.leadName, which wins: AS_APP.lead, see appKind in server.js). Plain text of 24 characters at most: it is written into the page in many places.
+// The lead's name: Mai, the global default, the current project override, or the name in the editor (flightdeck.leadName, which wins: AS_APP.lead, see appKind in server.js). Plain text of 24 characters at most: it is written into the page in many places.
 // typeof: the landing page reuses this section and has neither prefs nor APP
 const LEAD_NAME = 'Mai', cleanLead = (v) => Array.from(String(v == null ? '' : v).replace(/'/g, '’').replace(/[\u0000-\u001f\u007f-\u009f<>&"`\\]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 24).join('').trim();
 // One top-level preference per project: the existing prefsPatch merges independent window edits without replacing a shared map.
@@ -691,7 +691,7 @@ function uniqueName(id, h) {
   for (let k = 0; k < pool.length; k++) { const n = pool[(at + k) % pool.length]; if (!taken.has(n.toLocaleLowerCase())) return (nameBook[id] = n); }
   for (let r = 2; ; r++) for (let k = 0; k < pool.length; k++) { const b = pool[(at + k) % pool.length]; if (isLeadName(b)) continue; const n = b + ' ' + r; if (!taken.has(n.toLocaleLowerCase())) return (nameBook[id] = n); }   // every name taken: Ada 2, Linus 2… then Ada 3, never after the lead's name ("Ivan 2" would read as a fork of a lead called Ivan); the pool always holds a name that is not the lead's
 }
-const PAL = ['#ff8a5c','#4fd1c5','#9f7aea','#e9c46a','#4f7fd0','#ec7a8c','#76c39a','#c7a97c'];   // Tolai's crew colours: the icon's coral, teal and violet, with sand, sky, rose, sage and khaki
+const PAL = ['#ff8a5c','#4fd1c5','#9f7aea','#e9c46a','#4f7fd0','#ec7a8c','#76c39a','#c7a97c'];   // Flightdeck's crew colours: the icon's coral, teal and violet, with sand, sky, rose, sage and khaki
 const hexRGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const A = hexRGB(a), B = hexRGB(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 // ---- custom characters: the person's own pixel art (folder served by /api/characters) replaces the drawn figure, scene and desk stay ----
@@ -789,7 +789,7 @@ function renderFolder(el, mine) {   // one's own pictures: where they are, a but
     if (bad) charSay(L('Image refusée : PNG, GIF, WebP ou JPEG, 300 Ko au plus.', 'This picture could not be added: PNG, GIF, WebP or JPEG, up to 300 KB.'));
   };
   el.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = async () => { await post('/api/characters/remove', { file: b.dataset.rm }); await reloadChars(); }));
-  $('#charReload').onclick = () => reloadChars(); if ($('#charOpen')) $('#charOpen').onclick = () => window.parent.postMessage({ tolai: 'openCharacters' }, '*');
+  $('#charReload').onclick = () => reloadChars(); if ($('#charOpen')) $('#charOpen').onclick = () => window.parent.postMessage({ flightdeck: 'openCharacters' }, '*');
 }
 function persona(a) { const p = persona0(a); p.custom = customFor(p.twin ? 'main' : a.id, p); return p; }   // a fork wears the lead's own picture too
 // The order agents are named in: the order they started (born, from the server), not the order their files are listed in (by their ids: effectively random). A reload, a replay and the live call then give each agent
@@ -864,7 +864,7 @@ const ACC = [
   (t, c, fy, hw) => `<rect x="${50 - hw * .9}" y="${t + 3}" width="${hw * 1.8}" height="4.4" rx="1.6" fill="${c}"/><path d="M${50 + hw * .86} ${t + 5}l6-3.4-1 4.4zM${50 + hw * .86} ${t + 5.4}l5 4.6-5 .2z" fill="${mix(c, '#000000', .14)}"/><circle cx="${50 + hw * .86}" cy="${t + 5.2}" r="1.6" fill="${mix(c, '#000000', .22)}"/>`,
   (t, c, fy, hw) => { const x = 50 + hw * .62, y = t + 4.6; return [0, 72, 144, 216, 288].map((a) => `<circle cx="${(x + 2.6 * Math.cos(a * Math.PI / 180)).toFixed(2)}" cy="${(y + 2.6 * Math.sin(a * Math.PI / 180)).toFixed(2)}" r="1.9" fill="${c}"/>`).join('') + `<circle cx="${x}" cy="${y}" r="1.5" fill="#f3e6c8"/>`; },
   (t, c) => `<path d="M50 ${t + 1}v-10" stroke="#1b2a4a" stroke-width="1.3" stroke-linecap="round"/><path d="M50.4 ${t - 9}l8 2.6-8 2.6z" fill="${c}"/>`,
-  (t, c, fy, hw) => { const w = hw - .5, b = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f3e6c8" stroke="#1b2a4a" stroke-width=".9"/><circle cx="${x}" cy="${y}" r="${r * .3}" fill="#1b2a4a"/>` + [[90, '#ff8a5c'], [210, '#4fd1c5'], [330, '#9f7aea']].map(([a, k]) => { const cx = x + r * .72 * Math.cos(a * Math.PI / 180), cy = y + r * .72 * Math.sin(a * Math.PI / 180); return `<path d="M${x} ${y}L${cx.toFixed(2)} ${cy.toFixed(2)}" stroke="#1b2a4a" stroke-width=".7"/><circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r=".95" fill="${k}"/>`; }).join('');   /* the lead's pilot cap, Tolai's wheel on its front */
+  (t, c, fy, hw) => { const w = hw - .5, b = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f3e6c8" stroke="#1b2a4a" stroke-width=".9"/><circle cx="${x}" cy="${y}" r="${r * .3}" fill="#1b2a4a"/>` + [[90, '#ff8a5c'], [210, '#4fd1c5'], [330, '#9f7aea']].map(([a, k]) => { const cx = x + r * .72 * Math.cos(a * Math.PI / 180), cy = y + r * .72 * Math.sin(a * Math.PI / 180); return `<path d="M${x} ${y}L${cx.toFixed(2)} ${cy.toFixed(2)}" stroke="#1b2a4a" stroke-width=".7"/><circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r=".95" fill="${k}"/>`; }).join('');   /* the lead's pilot cap, Flightdeck's wheel on its front */
     return `<path d="M${50 - w} ${t + 8}Q${50 - w} ${t - 9} 50 ${t - 9}Q${50 + w} ${t - 9} ${50 + w} ${t + 8}z" fill="${c}"/><path d="M${50 - w - 1} ${t + 8}h${2 * w + 2}" stroke="#1b2a4a" stroke-width="2.4" stroke-linecap="round"/><path d="M${50 - w + 2} ${t + 9.2}Q50 ${t + 14} ${50 + w - 2} ${t + 9.2}z" fill="#1b2a4a"/>${b(50, t + .6, 4.2)}`; },
 ];
 function avatarSVG(p, o, uid = '') {   // uid keeps SVG ids unique per instance: duplicate ids made gradients vanish when the first copy was in a hidden element
@@ -872,7 +872,7 @@ function avatarSVG(p, o, uid = '') {   // uid keeps SVG ids unique per instance:
   const ink = bot ? '#4fd1c5' : '#1b2a4a', gid = uid + 'b' + p.gid, sc = SCENES[p.scene], eg = EYES[p.eye], ex = p.shape === 1 ? [43, 57] : [41.5, 58.5];
   const V = (cls, show, html) => (st ? (show ? html : '') : `<g class="${cls}">${html}</g>`);
   const d0 = -((hash(p.id) % 45) / 10), bd = 4 + ((hash(p.id) >>> 4) % 15) / 10, kd = 4 + ((hash(p.id) >>> 9) % 21) / 10;   // its own breathing (4 to 5.4 s) and blinking (4 to 6 s): a full call does not move in step
-  const eye = (x) => `<g class="eye"><ellipse cx="${x}" cy="${fy}" rx="${eg.rx}" ry="${eg.ry}" fill="${bot ? '#0d1526' : '#fffaf0'}" stroke="${ink}" stroke-width="1"/><g class="pupil"><circle cx="${x}" cy="${fy + .4}" r="${(Math.min(eg.rx, eg.ry) * .64).toFixed(2)}" fill="${ink}"/><circle cx="${x + .8}" cy="${fy - .5}" r=".6" fill="#fff"/></g></g>`;   /* Tolai's eyes: light almonds with a dark iris */
+  const eye = (x) => `<g class="eye"><ellipse cx="${x}" cy="${fy}" rx="${eg.rx}" ry="${eg.ry}" fill="${bot ? '#0d1526' : '#fffaf0'}" stroke="${ink}" stroke-width="1"/><g class="pupil"><circle cx="${x}" cy="${fy + .4}" r="${(Math.min(eg.rx, eg.ry) * .64).toFixed(2)}" fill="${ink}"/><circle cx="${x + .8}" cy="${fy - .5}" r=".6" fill="#fff"/></g></g>`;   /* Flightdeck's eyes: light almonds with a dark iris */
   const happy = (x) => `<path d="M${x - 3.6} ${fy + 1.4}Q${x} ${fy - 4.2} ${x + 3.6} ${fy + 1.4}" fill="none" stroke="${ink}" stroke-width="1.7" stroke-linecap="round"/>`;
   const brow = (x, s) => `<path class="brow ${s}" d="M${x - 3 * (s === 'l' ? -1 : 1)} ${fy - eg.ry - 2.6}L${x + 3 * (s === 'l' ? -1 : 1)} ${fy - eg.ry - 3.4}" fill="none" stroke="${ink}" stroke-width="1.9" stroke-linecap="round"/>`;
   const my = fy + 10.5, working = st && o.working, done = st && o.done, speaking = st && o.m > 0, mopen = st && o.m === 2;
@@ -1024,7 +1024,7 @@ function spoken(ev) {
 async function loadHealth() { try { S.health = await (await fetch('/api/health')).json(); noTr = S.health.claude === null && !S.health.apiKey; healthKnown = true; } catch {} updateHint(); callNote(); }
 function trProblem() {   // why translation can't work, with what to do about it
   const h = S.health || {};
-  if (h.claude === null && !h.apiKey) return L('Claude Code est introuvable : installez-le (npm i -g @anthropic-ai/claude-code) ou indiquez son chemin dans le réglage « tolai.claudePath ».', 'Claude Code not found: install it (npm i -g @anthropic-ai/claude-code) or set its path in the “tolai.claudePath” setting.');
+  if (h.claude === null && !h.apiKey) return L('Claude Code est introuvable : installez-le (npm i -g @anthropic-ai/claude-code) ou indiquez son chemin dans le réglage « flightdeck.claudePath ».', 'Claude Code not found: install it (npm i -g @anthropic-ai/claude-code) or set its path in the “flightdeck.claudePath” setting.');
   if (/another Claude Code session|nested/i.test(h.trError || '')) return L('VS Code a été lancé depuis une session Claude Code : relancez VS Code normalement (Dock, Spotlight) pour activer la traduction.', 'VS Code was started from inside a Claude Code session: restart VS Code normally (Dock, Spotlight) to enable translation.');
   if (/login|log in|auth|api key|401|credential|not logged/i.test(h.trError || '')) return L('Claude Code n’est pas connecté : lancez « claude » une fois dans un terminal pour vous connecter.', 'Claude Code is not logged in: run “claude” once in a terminal to sign in.');
   return L('Traduction indisponible pour l’instant : vérifiez que « claude » fonctionne dans un terminal.', 'Translation unavailable right now: check that “claude” works in a terminal.');
@@ -1032,7 +1032,7 @@ function trProblem() {   // why translation can't work, with what to do about it
 function updateHint() {
   const h = $('#trHint'), noFr = FR() && TTS.server && !babbles() && !TTS.pool.fr.length, noTts = prefs.voice && prefs.vstyle === 'cartoon' && !TTS.server && TTS.platform !== '', noRadio = prefs.music && RADIO.err, other = elsewhere(), bad = (TRL() && !S.trOk) || noFr || noTts || noRadio || other;
   h.style.display = bad ? '' : 'none';
-  h.textContent = other ? L('Le son est joué dans une autre fenêtre Tolai. Cliquez sur 🔈 pour le reprendre ici.', 'Sound is playing in another Tolai window. Click 🔈 to take it over here.') : noRadio ? L('Radio injoignable : vérifiez votre connexion ou changez de station.', 'Radio unreachable: check your connection or pick another station.') : noFr ? L('Aucune voix française installée (Windows : Paramètres › Heure et langue › Voix).', 'No French voice installed (Windows: Settings › Time & language › Speech).') : noTts ? L('Aucune voix système trouvée : les agents marmonneront.', 'No system voice found: agents will mumble.') : trProblem();
+  h.textContent = other ? L('Le son est joué dans une autre fenêtre Flightdeck. Cliquez sur 🔈 pour le reprendre ici.', 'Sound is playing in another Flightdeck window. Click 🔈 to take it over here.') : noRadio ? L('Radio injoignable : vérifiez votre connexion ou changez de station.', 'Radio unreachable: check your connection or pick another station.') : noFr ? L('Aucune voix française installée (Windows : Paramètres › Heure et langue › Voix).', 'No French voice installed (Windows: Settings › Time & language › Speech).') : noTts ? L('Aucune voix système trouvée : les agents marmonneront.', 'No system voice found: agents will mumble.') : trProblem();
 }
 
 // =====================================================================
@@ -1715,10 +1715,10 @@ function fitBoard(force) {   // the chips lose their words when they do not all 
 addEventListener('resize', () => fitBoard(true)); new ResizeObserver(() => requestAnimationFrame(() => fitBoard(true))).observe($('#board'));   /* the room the chips have also changes when the texts beside them do (a title, a longer status) */
 const RORDER = { blocked: 0, stalled: 1, working: 2, waiting: 3, idle: 4, done: 5 };
 const TOOL = { _codex: 'Codex', _vibe: 'Vibe', _antigravity: 'Antigravity', _cowork: 'Cowork' }, leadTool = (p) => (p.id === 'main' && S.cur && TOOL[S.cur.proj] ? ' · ' + TOOL[S.cur.proj] : '');   // a session that is not a Claude Code one says which tool runs it: on its tab, and next to its lead, who has the same name in every call
-// ---------- the human's line: typed into the session's terminal through tmux (server: reply.js, off unless TOLAI_REPLY=on) ----------
+// ---------- the human's line: typed into the session's terminal through tmux (server: reply.js, off unless FLIGHTDECK_REPLY=on) ----------
 const SAY = { name: '', why: '', draft: '' };   // draft: the id of the session the text in the field was started for
 let sayReq = 0;   // the latest sayCheck request: an older answer arriving late is ignored
-const sayWhy = (w) => ({ none: L('Session fermée : rien ne peut recevoir le message', 'Session closed: nothing can receive the message'), notmux: L('Session lancée hors tmux : lancez-la dans tmux pour lui parler', 'Session started outside tmux: start it in tmux to talk to it'), tmux: L('tmux injoignable', 'tmux unreachable'), text: L('Message vide ou trop long (4000 caractères au plus)', 'Empty or too long message (4000 characters at most)'), token: L('Page périmée : rechargez-la', 'Stale page: reload it'), waiting: L('Claude attend votre réponse dans le terminal (un menu est ouvert) : répondez-y là-bas', 'Claude is waiting for your answer in the terminal (a menu is open): answer it there'), busy: L('Claude travaille : vous pourrez écrire quand il aura fini', 'Claude is working: you can write when it is done'), changed: L('La session a changé pendant l\'envoi : le texte est resté dans le terminal, sans Entrée', 'The session changed while sending: the text stayed in the terminal, without Enter'), peer: L('Refusé : seul l\'utilisateur qui a lancé Tolai peut écrire', 'Refused: only the user who started Tolai can write'), platform: L('Pour l\'instant, l\'envoi ne marche que sous Linux', 'Sending works only on Linux for now') }[w] || L('Envoi impossible', 'Could not send'));
+const sayWhy = (w) => ({ none: L('Session fermée : rien ne peut recevoir le message', 'Session closed: nothing can receive the message'), notmux: L('Session lancée hors tmux : lancez-la dans tmux pour lui parler', 'Session started outside tmux: start it in tmux to talk to it'), tmux: L('tmux injoignable', 'tmux unreachable'), text: L('Message vide ou trop long (4000 caractères au plus)', 'Empty or too long message (4000 characters at most)'), token: L('Page périmée : rechargez-la', 'Stale page: reload it'), waiting: L('Claude attend votre réponse dans le terminal (un menu est ouvert) : répondez-y là-bas', 'Claude is waiting for your answer in the terminal (a menu is open): answer it there'), busy: L('Claude travaille : vous pourrez écrire quand il aura fini', 'Claude is working: you can write when it is done'), changed: L('La session a changé pendant l\'envoi : le texte est resté dans le terminal, sans Entrée', 'The session changed while sending: the text stayed in the terminal, without Enter'), peer: L('Refusé : seul l\'utilisateur qui a lancé Flightdeck peut écrire', 'Refused: only the user who started Flightdeck can write'), platform: L('Pour l\'instant, l\'envoi ne marche que sous Linux', 'Sending works only on Linux for now') }[w] || L('Envoi impossible', 'Could not send'));
 let sayTick = 0;
 const sayStatus = (msg, err) => { const s = $('#sayS'), n = ++sayTick; s.textContent = ''; s.classList.toggle('err', !!err); if (msg) requestAnimationFrame(() => { if (n === sayTick) s.textContent = msg; }); };   // clear then set on the next frame: a repeated identical message is announced again
 const sayGrow = () => { const f = $('#sayT'); f.style.height = 'auto'; f.style.height = Math.min(f.scrollHeight + 2, 96) + 'px'; };
@@ -1817,8 +1817,8 @@ function watchDone(n) {   // live: the team was busy for a while and has now bee
   S.idleAt = S.idleAt || now; if (now - S.idleAt < 6000) return;
   const long = S.idleAt - S.busySince >= 20000; S.busySince = S.idleAt = 0; if (!long || !prefs.notify || agentState('main', now).stop) return;   // stopped by the usage limit or a logout: no chime, the status says it
   const msg = L('Les agents ont fini 🎉', 'Your agents are done 🎉'); S.doneUntil = now + 60000; AUD.alert();
-  if (EMBED) window.parent.postMessage({ tolai: 'notify', text: msg }, '*');
-  else { try { if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification('Tolai', { body: msg }); } catch {} }
+  if (EMBED) window.parent.postMessage({ flightdeck: 'notify', text: msg }, '*');
+  else { try { if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification('Flightdeck', { body: msg }); } catch {} }
 }
 const FAV0 = (document.querySelector('link[rel="icon"]') || {}).href, FAVI = new Image(); FAVI.src = FAV0 || '';
 function setFav(color) {
@@ -1827,12 +1827,12 @@ function setFav(color) {
   const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); try { g.drawImage(FAVI, 0, 0, 32, 32); } catch {} g.fillStyle = color; g.beginPath(); g.arc(24, 8, 8, 0, 7); g.fill(); g.strokeStyle = '#12131a'; g.lineWidth = 2; g.stroke(); l.href = c.toDataURL();
 }
 function updateTitle() {
-  paintStates(); if (S.live && S.nBlocked && !S.wasBlocked && prefs.needAlert) { AUD.need(); const msg = L('Un agent attend peut-être votre feu vert ✋', 'An agent may be waiting for you ✋'); if (EMBED) window.parent.postMessage({ tolai: 'notify', text: msg }, '*'); else { try { if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification('Tolai', { body: msg }); } catch {} } } S.wasBlocked = S.nBlocked > 0;
+  paintStates(); if (S.live && S.nBlocked && !S.wasBlocked && prefs.needAlert) { AUD.need(); const msg = L('Un agent attend peut-être votre feu vert ✋', 'An agent may be waiting for you ✋'); if (EMBED) window.parent.postMessage({ flightdeck: 'notify', text: msg }, '*'); else { try { if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification('Flightdeck', { body: msg }); } catch {} } } S.wasBlocked = S.nBlocked > 0;
   let n = 0; for (const id in S.status) if (S.status[id] === 'working' && !S.gone.has(id)) n++;
   if (S.live && S.agents.main && /^(working|waiting)$/.test(agentState('main', Date.now()).k)) n++;   // the lead counts too: a session without sub-agents also ends
   const need = S.live ? Math.max(S.nBlocked || 0, attnItems(Date.now()).filter((x) => x.sure).length) : 0;   // the tab counts every session that needs you, not only this one's agents (a menu really open, as the red icon always did)
   watchDone(n); setFav(need ? '#ff4d4d' : null);
-  document.title = need ? `✋ ${need} ${L('à voir', 'need you')} · Tolai` : S.doneUntil > Date.now() && !n ? '✓ ' + L('Terminé', 'Done') + ' · Tolai' : S.live && S.playing && n ? `● ${n} ${L('au travail', 'working')} · Tolai` : 'Tolai';
+  document.title = need ? `✋ ${need} ${L('à voir', 'need you')} · Flightdeck` : S.doneUntil > Date.now() && !n ? '✓ ' + L('Terminé', 'Done') + ' · Flightdeck' : S.live && S.playing && n ? `● ${n} ${L('au travail', 'working')} · Flightdeck` : 'Flightdeck';
 }
 /* The endless little motions (breathing, blinking, typing, twinkling, steam, the spinner, a raised hand, the hourglass of an agent that waits) are moved by this one clock, 25 times a second, instead of 60 times a second by the browser:
    every redraw of the call goes through VS Code's own window, which flickered. They all move on the same tick, so together they cost one redraw, not one each. */
@@ -2604,7 +2604,7 @@ $('#gantt').onclick = (e) => { const r = e.currentTarget.getBoundingClientRect()
 // =====================================================================
 //  helpers for the one-a-day offers (the natural voices)
 // =====================================================================
-function openExternal(url) { if (EMBED) window.parent.postMessage({ tolai: 'openExternal', url }, '*'); else window.open(url, '_blank', 'noopener'); }   // VS Code webviews must ask the extension
+function openExternal(url) { if (EMBED) window.parent.postMessage({ flightdeck: 'openExternal', url }, '*'); else window.open(url, '_blank', 'noopener'); }   // VS Code webviews must ask the extension
 const utcDay = () => new Date().toISOString().slice(0, 10);
 const firstDay = () => !prefs.firstDay || prefs.firstDay >= utcDay(), askedToday = (k) => prefs.askDay === utcDay() && prefs.askWhat !== k;
 const noteAsk = (k) => { if (prefs.askDay !== utcDay() || prefs.askWhat !== k) { prefs.askDay = utcDay(); prefs.askWhat = k; savePrefs(); } };
@@ -2662,11 +2662,11 @@ function openRecap() {
     <h3>${L('Fichiers touchés', 'Files touched')}</h3>${fl.length ? `<table>${fl.map(([f, v]) => `<tr><td class="f">${esc(f)}</td><td>×${v.n}</td><td>${esc([...v.who].join(', '))}</td></tr>`).join('')}</table>` : `<div class="dim">${L('Aucune modification.', 'No edits.')}</div>`}
     ${wl.length ? `<h3>${L('Travail répété', 'Repeated work')}</h3><table>${wl.slice(0, 30).map(([id, it]) => `<tr><td><b>${esc(nameOf(id))}</b></td><td>${esc(wasteLine(it))}</td></tr>`).join('')}</table>` : ''}
     <p style="text-align:right;margin:18px 0 0"><button class="btn" id="recapMd">📋 ${L('Copier en Markdown', 'Copy as Markdown')}</button> <button class="cta" id="recapx">${L('Fermer', 'Close')}</button></p>`;
-  const md = [`# Tolai — ${S.title || L('épisode', 'session')}`, `_${new Date().toLocaleString()}_ · ${Math.max(0, Object.keys(S.agents).length - 2)} agents · ${tools} ${L('appels d’outils', 'tool calls')} · ${cmds} ${L('commandes', 'commands')} · ${errs} ${L('erreurs', 'errors')}${totTok ? ' · ⚡ ' + fmtTok(totTok) + ' tokens' : ''}${S.cost ? ' · 💵 ' + costStr(S.cost) : ''}`, '', '## Standup'];
+  const md = [`# Flightdeck — ${S.title || L('épisode', 'session')}`, `_${new Date().toLocaleString()}_ · ${Math.max(0, Object.keys(S.agents).length - 2)} agents · ${tools} ${L('appels d’outils', 'tool calls')} · ${cmds} ${L('commandes', 'commands')} · ${errs} ${L('erreurs', 'errors')}${totTok ? ' · ⚡ ' + fmtTok(totTok) + ' tokens' : ''}${S.cost ? ' · 💵 ' + costStr(S.cost) : ''}`, '', '## Standup'];
   rows.forEach((a) => { let rep = ''; for (let i = S.events.length - 1; i >= 0; i--) { const e = S.events[i]; if (e.agent === a.id && (e.kind === 'report' || (a.id === 'main' && e.kind === 'say'))) { rep = spoken(e).replace(/\s+/g, ' ').trim().slice(0, 240); break; } }
     md.push(`- **${nameOf(a.id)}** (${S.agents[a.id].role}) — ${a.tools} ${L('outils', 'tools')}${a.files.size ? `, ${a.files.size} ${L('fichiers', 'files')}` : ''}${tk[a.id] ? `, ⚡ ${fmtTok(tokTotal(tk[a.id]))}` : ''}${rep ? `\n  > ${rep}` : ''}`); });
   if (fl.length) { md.push('', '## ' + L('Fichiers touchés', 'Files touched')); fl.forEach(([f, v]) => md.push(`- \`${f}\` ×${v.n} (${[...v.who].join(', ')})`)); }
-  md.push('', '_Made with Tolai — https://atoll92.github.io/tolai/_');
+  md.push('', '_Made with Flightdeck — https://atoll92.github.io/tolai/_');
   $('#recapMd').onclick = async () => { const txt = md.join('\n'); let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch { try { const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch {} } $('#recapMd').textContent = ok ? '✓ ' + L('Copié', 'Copied') : L('Copie impossible', 'Copy failed'); setTimeout(() => ($('#recapMd').textContent = '📋 ' + L('Copier en Markdown', 'Copy as Markdown')), 2000); };
   $('#recapx').onclick = () => $('#recap').classList.remove('on'); $('#recap').classList.add('on');
 }
@@ -3212,7 +3212,7 @@ function emptyText() {   // the empty state: no session at all, or (S.teamOnly) 
   $('#eDemo').textContent = L('▶ Voir la démo', '▶ Watch the demo'); $('#eT').textContent = L('En attente d’une session', 'Waiting for a session'); $('#eP').innerHTML = watched() ? esc(L('Aucune session pour l’instant. Lancez Claude Code, Codex, Mistral Vibe ou Antigravity dans {0} : l’appel démarrera tout seul.', 'No session yet. Start Claude Code, Codex, Mistral Vibe or Antigravity in {0}: the call will start by itself.')).replace('{0}', () => `<b>${esc(watched())}</b>`) : esc(L('Aucune session sur cet ordinateur pour l’instant. Lancez Claude Code, Codex, Mistral Vibe ou Antigravity (ou une tâche Cowork) : l’appel démarrera tout seul.', 'No session on this computer yet. Start Claude Code, Codex, Mistral Vibe or Antigravity (or a Cowork task): the call will start by itself.'));
   const t = !!S.teamOnly; $('#eNew').style.display = t && window.TEAM_TOKEN ? '' : 'none'; $('#eAll').style.display = t ? '' : 'none'; if (!t) return;
   $('#eT').textContent = L('Aucun agent dans une salle d’équipe', 'No agent in a team room yet');
-  $('#eP').innerHTML = esc(L('Tolai ne montre que les sessions de ses salles d’équipe : les agents qui ont rejoint une salle, ceux qui s’y sont écrit, et ceux qu’un agent de Tolai a lancés. Cliquez sur ＋ Nouvel agent pour en lancer un, ou affichez toutes les sessions de cet ordinateur.', 'Tolai shows only the sessions of its team rooms: agents that joined a room, wrote to one, or were started by Tolai. Click ＋ New agent to start one, or show every session on this computer.'));
+  $('#eP').innerHTML = esc(L('Flightdeck ne montre que les sessions de ses salles d’équipe : les agents qui ont rejoint une salle, ceux qui s’y sont écrit, et ceux qu’un agent de Flightdeck a lancés. Cliquez sur ＋ Nouvel agent pour en lancer un, ou affichez toutes les sessions de cet ordinateur.', 'Flightdeck shows only the sessions of its team rooms: agents that joined a room, wrote to one, or were started by Flightdeck. Click ＋ New agent to start one, or show every session on this computer.'));
   $('#eNew').textContent = '＋ ' + L('Nouvel agent', 'New agent'); $('#eAll').textContent = L('Afficher toutes les sessions de cet ordinateur', 'Show every session on this computer');
 }
 async function followCurrent() {
@@ -3294,9 +3294,9 @@ setInterval(async () => {
 
 
 window.addEventListener('message', (e) => {   // VS Code asks for a given session: the one the status bar was clicked for, or the one of the Claude Code tab you went to (the message is named 'pin' on both sides, from when the call was pinned there)
-  const d = e.data; if (EMBED && e.source === window.parent && d && d.tolai === 'lead' && typeof d.name === 'string') { APP.lead = d.name.slice(0, 100); leadField(); renameLead(); return; }   // tolai.leadName changed in the editor
-  if (EMBED && e.source === window.parent && d && d.tolai === 'answered' && d.how === 'app' && typeof d.app === 'string') { toast('✋ ' + L('Elle vous attend dans ', 'Waiting for you in ') + d.app.slice(0, 40)); return; }   // the extension opened the terminal or app the session runs in (answerAt)
-  if (!EMBED || e.source !== window.parent || !d || d.tolai !== 'pin' || typeof d.id !== 'string') return;
+  const d = e.data; if (EMBED && e.source === window.parent && d && d.flightdeck === 'lead' && typeof d.name === 'string') { APP.lead = d.name.slice(0, 100); leadField(); renameLead(); return; }   // flightdeck.leadName changed in the editor
+  if (EMBED && e.source === window.parent && d && d.flightdeck === 'answered' && d.how === 'app' && typeof d.app === 'string') { toast('✋ ' + L('Elle vous attend dans ', 'Waiting for you in ') + d.app.slice(0, 40)); return; }   // the extension opened the terminal or app the session runs in (answerAt)
+  if (!EMBED || e.source !== window.parent || !d || d.flightdeck !== 'pin' || typeof d.id !== 'string') return;
   if (d.tab) { if (prefs.followTab !== false && S.live && !S.demo && typeof d.proj === 'string' && !(S.pick && S.pick.pin)) goSession(d.proj, d.id); return; }   // the Claude Code tab you went to: the call goes with you (followTab in extension.js; off in ⚙), unless you pinned a call (📌): that one stays while you go through your tabs
   const dp = typeof d.proj === 'string' ? d.proj : ''; if (!TOOL[dp]) prefs.proj = dp; S.pick = { proj: dp, id: d.id }; S.cur = null; setView(AGV()); if (S.live) { fillProjects(); followCurrent(); } else setMode('live');
 });
@@ -3332,7 +3332,7 @@ const pjName = (R) => (R && (projNames().get(R) || pathParts(R).pop())) || R || 
 const pjRows = (R) => (S.rows || []).filter((r) => { const p = projPath(r); return !!p && (p === R || p.startsWith(R + '/')); });
 const ownerOf = (t) => String((t.owner && typeof t.owner === 'object' ? t.owner.name : t.owner) || '');
 const TSTAT = () => ({ todo: L('à faire', 'to do'), working: L('en cours', 'working'), review: L('à relire', 'review'), done: L('fait', 'done'), blocked: L('bloqué', 'blocked') });
-const NOTEAM = () => L('La conversation, les modifications et les tâches passent par l’équipe : lancez Tolai avec --team (ou TOLAI_TEAM=on), puis rouvrez l’appel.', 'Chat, changes and tasks go through the team: start Tolai with --team (or TOLAI_TEAM=on), then open the call again.');
+const NOTEAM = () => L('La conversation, les modifications et les tâches passent par l’équipe : lancez Flightdeck avec --team (ou FLIGHTDECK_TEAM=on), puis rouvrez l’appel.', 'Chat, changes and tasks go through the team: start Flightdeck with --team (or FLIGHTDECK_TEAM=on), then open the call again.');
 async function roomOf(r) {   /* the team room (the git top folder) of a session's folder, asked once per folder */
   const p = projPath(r); if (!p) return ''; roomOf.m = roomOf.m || new Map(); if (roomOf.m.has(p)) return roomOf.m.get(p);
   let room = ''; if (window.TEAM_TOKEN) { const w = await teamApiCall('where?' + new URLSearchParams({ proj: r.proj, id: r.id })); room = (w && w.room) || ''; }
@@ -3427,7 +3427,7 @@ function pjWire() {
   f.onsubmit = async (e) => { e.preventDefault(); const b = f.querySelector('button[type=submit]'); b.disabled = true; try { await pjSend(ta); } finally { b.disabled = false; } };
 }
 const pjUpload = (files, ta) => { const room = PJ.room; return upFiles(files, ta, room, pjNote, () => PJ.room === room); };
-async function upFiles(files, ta, room, pjNote, still, solo) {   /* 📎: each file is written in the project's .tolai/uploads (team-api.js upload) and its path goes in the message, for the agents to read; the room's chat and an agent's composer under Activity */
+async function upFiles(files, ta, room, pjNote, still, solo) {   /* 📎: each file is written in the project's .flightdeck/uploads (team-api.js upload) and its path goes in the message, for the agents to read; the room's chat and an agent's composer under Activity */
   if (!room || !files.length) return; const put = [];
   for (const f of files.slice(0, 10)) {
     if (f.size > 20 * 1024 * 1024) { pjNote(L('{f} : trop gros (20 Mo au plus).', '{f}: too big (20 MB at most).').replace('{f}', f.name || 'file')); continue; }
@@ -3572,7 +3572,7 @@ let MISSING = [], missOpen = false;
 function missHtml(w) {
   if (!MISSING.length) return ''; const names = [...new Set(MISSING.map((m) => String(m.name || m.cwd || '?')))], n = names.slice(0, 3).join(', ') + (names.length > 3 ? ' +' + (names.length - 3) : '');
   const why = L('Retirez CLAUDE_CODE_SKIP_PROMPT_HISTORY de votre profil de shell, puis relancez Claude Code.', 'Remove CLAUDE_CODE_SKIP_PROMPT_HISTORY from your shell profile, then start Claude Code again.'), v = (t) => esc(t).replace('CLAUDE_CODE_SKIP_PROMPT_HISTORY', '<code class="mv">CLAUDE_<wbr>CODE_<wbr>SKIP_<wbr>PROMPT_<wbr>HISTORY</code>');   // the one cause the app can see: Claude Code writes its status there but no transcript (an inherited CLAUDE_CODE_CHILD_SESSION writes neither; another CLAUDE_CONFIG_DIR writes its status elsewhere)
-  return `<details class="miss" data-w="${w}"${missOpen ? ' open' : ''}><summary>${v(L('Claude Code est ouvert dans {0} mais n’enregistre aucun historique (CLAUDE_CODE_SKIP_PROMPT_HISTORY est défini) : Tolai ne peut pas le suivre.', 'Claude Code is open in {0} but saves no history (CLAUDE_CODE_SKIP_PROMPT_HISTORY is set), so Tolai cannot follow it.').replace('{0}', () => n))} <u title="${esc(why)}">${esc(L('Pourquoi ?', 'Why?'))}</u></summary><ul><li>${v(why)}</li></ul></details>`;
+  return `<details class="miss" data-w="${w}"${missOpen ? ' open' : ''}><summary>${v(L('Claude Code est ouvert dans {0} mais n’enregistre aucun historique (CLAUDE_CODE_SKIP_PROMPT_HISTORY est défini) : Flightdeck ne peut pas le suivre.', 'Claude Code is open in {0} but saves no history (CLAUDE_CODE_SKIP_PROMPT_HISTORY is set), so Flightdeck cannot follow it.').replace('{0}', () => n))} <u title="${esc(why)}">${esc(L('Pourquoi ?', 'Why?'))}</u></summary><ul><li>${v(why)}</li></ul></details>`;
 }
 function paintMissing() { paintProject(); const el = $('#eMiss'), h = missHtml('e'); if (el && el.dataset.k !== h) { el.dataset.k = h; el.innerHTML = h; } }
 async function pollMissing() {   // live only: the demo, a replay and an older server (no such address) ask nothing. Local, and the server looks at most every 10 s
@@ -3660,7 +3660,7 @@ $('#visit').onclick = (e) => { const v = S.visit; if (!v) return; if (e.target.c
 // The shell: a sidebar of every session (grouped by project), a title bar, Call / Tree tabs and the meeting control bar under the stage.
 // The sidebar is drawn from S.rows (/api/board, polled by sessPoll) like the row of tabs, which is now the "Following" row: the sessions at work.
 // A click on a session goes there as a click on its tab does (goSession, pinned). Phase B adds tabs to #viewSeg (a button with data-v and data-ic, then a body class in setView).
-const SIDE_KEY = 'tolai.sideOff';
+const SIDE_KEY = 'flightdeck.sideOff';
 function sideWide() { return !EMBED && innerWidth >= 900 && !document.body.classList.contains('fs'); }
 function sideFit() {
   let off = false; try { off = localStorage.getItem(SIDE_KEY) === '1'; } catch {}
@@ -3909,8 +3909,8 @@ function tileOnCanvas(c, id, x, y, w, h, big) {
 const SITE = 'atoll92.github.io/tolai';
 function drawFrame(cv, mark = 0) {   // mark: 1 = a clip to share (site address in the corner), 2 = its end card
   const c = cv.getContext('2d'), W = cv.width, H = cv.height, hide = prefs.hideCode; c.fillStyle = '#12131a'; c.fillRect(0, 0, W, H);   // hide: code, outputs, file names and the session title are masked; what agents say is kept
-  if (mark === 2) { c.textAlign = 'center'; c.font = '900 76px "Comic Sans MS",sans-serif'; c.fillStyle = '#e9eaf0'; c.fillText('Tolai', W / 2, H / 2 - 24); c.font = '28px sans-serif'; c.fillStyle = '#cdd6f4'; c.fillText(L('Vos agents Claude Code en appel d’équipe', 'Your Claude Code agents as a live team call'), W / 2, H / 2 + 36); c.font = 'bold 26px sans-serif'; c.fillStyle = '#f5c04a'; c.fillText(SITE, W / 2, H / 2 + 96); c.textAlign = 'start'; return; }
-  c.font = 'bold 20px "Comic Sans MS",sans-serif'; c.fillStyle = '#e9eaf0'; c.fillText('🎥 ' + ((!hide && S.title) || 'Tolai'), 20, 32);
+  if (mark === 2) { c.textAlign = 'center'; c.font = '900 76px "Comic Sans MS",sans-serif'; c.fillStyle = '#e9eaf0'; c.fillText('Flightdeck', W / 2, H / 2 - 24); c.font = '28px sans-serif'; c.fillStyle = '#cdd6f4'; c.fillText(L('Vos agents Claude Code en appel d’équipe', 'Your Claude Code agents as a live team call'), W / 2, H / 2 + 36); c.font = 'bold 26px sans-serif'; c.fillStyle = '#f5c04a'; c.fillText(SITE, W / 2, H / 2 + 96); c.textAlign = 'start'; return; }
+  c.font = 'bold 20px "Comic Sans MS",sans-serif'; c.fillStyle = '#e9eaf0'; c.fillText('🎥 ' + ((!hide && S.title) || 'Flightdeck'), 20, 32);
   if (mark) { c.font = '13px sans-serif'; c.textAlign = 'right'; const w = c.measureText(SITE).width; c.fillStyle = '#12131a'; c.fillRect(W - 32 - w, 8, w + 32, 34); c.fillStyle = '#8b90a8'; c.fillText(SITE, W - 20, 30); c.textAlign = 'start'; }
   const ids = Object.keys(S.agents).filter((id) => id === 'main' || id === 'user' || (S.status[id] && !S.gone.has(id))), sp = [...S.speakers].filter((id) => S.agents[id]).slice(0, 3), big = sp.length ? sp : ['main', 'user'];
   const pres = S.present && S.agents[S.present], m = pres && termModel(S.present), bw = Math.min(480, (W - 40) / big.length - 12), bh = pres ? (m.view === 'image' ? 420 : 330) : bw * 0.75;   // a picture gets a taller window
@@ -3962,7 +3962,7 @@ async function exportVideo(from = 0, to = 0, clip = 0) {   // clip: length in ms
   await done; clearInterval(timer); clearInterval(poll); S.exporting = false; S.stopAt = 0; recorder = null;
   if (clip) { pause(); S.idx = back; recomputeStatus(back); paintStatus(); }   // back where the replay was, so the same clip can be taken again
   syncUI();
-  const blob = new Blob(chunks, { type: mime.split(';')[0] || 'video/webm' }); window.__lastExport = blob.size; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `tolai${clip ? '-clip' : ''}.${ext}`; a.click();
+  const blob = new Blob(chunks, { type: mime.split(';')[0] || 'video/webm' }); window.__lastExport = blob.size; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `flightdeck${clip ? '-clip' : ''}.${ext}`; a.click();
 }
 
 // =====================================================================
@@ -3990,7 +3990,7 @@ function applyMute() {
   b.title = S.hush ? L('Le son s’active à votre premier clic dans l’appel', 'Sound turns on with your first click in the call') : elsewhere() ? L('Le son est joué dans une autre fenêtre — cliquer pour le reprendre ici', 'Sound is playing in another window — click to take it over here') : prefs.zen ? L('Zen : seulement les alertes, sans les voix (touche M)', 'Zen: alerts only, no voices (M key)') : L('Son (touche M)', 'Sound (M key)');
   AUD.apply(); if (AUD.calm()) { synth && synth.cancel(); AUD.stopAll(); }
 }
-async function audioSync(claim) {   // heartbeat + ownership: avoids two Tolai windows talking at the same time
+async function audioSync(claim) {   // heartbeat + ownership: avoids two Flightdeck windows talking at the same time
   try {
     const d = await (await fetch(`/api/audio?cid=${CID}${claim ? '&claim=1' : ''}`)).json(), before = S.owner;
     S.owner = d.owner; if (before !== S.owner) { applyMute(); updateHint(); }
@@ -4080,8 +4080,8 @@ $('#charPick').onclick = () => { $('#menu').classList.remove('on'); CHPICK.more 
 $('#modeSeg').onclick = async (e) => { const b = e.target.closest('button'); if (!b) return; await setMode(b.dataset.m); if (b.dataset.m === 'demo' && S.demo && !S.playing) togglePlay(); };   // the demo plays at once, as from the empty state
 // ⚙: the settings as a page. Built once from the menu and the old "All settings" panel: the same elements (ids, switches, handlers) moved into sections, with a search box that filters them
 const PREF_SECS = [   /* six groups (2.x): the fun is a group of its own, off for a new person */
-  ['general', () => L('Général', 'General'), () => L('La langue, l’écran d’ouverture et les sessions que Tolai suit.', 'Language, the screen Tolai opens on and the sessions it follows.'), ['#langSel', '#callTrMi', '#trHint', '#trNote', '#homeSel', '#modeSeg', '.mi[data-t=allSessions]', '#hidProj', '.mi[data-t=followTab]']],
-  ['alerts', () => L('Notifications', 'Notifications'), () => L('Quand et comment Tolai vous prévient.', 'When and how Tolai tells you something happened.'), ['.mi[data-t=needAlert]', '.mi[data-t=notify]', '.mi[data-t=askCard]']],
+  ['general', () => L('Général', 'General'), () => L('La langue, l’écran d’ouverture et les sessions que Flightdeck suit.', 'Language, the screen Flightdeck opens on and the sessions it follows.'), ['#langSel', '#callTrMi', '#trHint', '#trNote', '#homeSel', '#modeSeg', '.mi[data-t=allSessions]', '#hidProj', '.mi[data-t=followTab]']],
+  ['alerts', () => L('Notifications', 'Notifications'), () => L('Quand et comment Flightdeck vous prévient.', 'When and how Flightdeck tells you something happened.'), ['.mi[data-t=needAlert]', '.mi[data-t=notify]', '.mi[data-t=askCard]']],
   ['sound', () => L('Voix et son', 'Voice & sound'), () => L('Les voix qui lisent ce que disent les agents, et vos messages.', 'The voices that read what the agents say, and your own messages.'), ['.mi[data-t=voice]', '#voiceVolBox', '.mi[data-t=zen]', '#vstyleBox', '#vOffer', '#kokoroBox', '.mi[data-t=voiceYou]']],
   ['display', () => L('Apparence et personnages', 'Appearance & characters'), () => L('Qui est à l’écran, sous quel nom, et la mise en page.', 'Who is on screen, by which name, and how the page is laid out.'), ['#charPick', '.mi[data-t=customLaptop]', '#leadBox', '#projectLeadBox', '#subNamesBox', '.mi[data-t=ownNames]', '.mi[data-t=roster]', '.mi[data-t=focusLayout]', '.mi[data-t=vanish]', '.mi[data-t=files]']],
   ['fun', () => L('Pour le plaisir', 'Fun'), () => L('L’ambiance du bureau : rien de tout cela n’est nécessaire pour suivre vos agents.', 'The office mood: none of it is needed to follow your agents.'), ['.mi[data-t=office]', '#officeBox', '.mi[data-t=music]', '#musicBox', '.mi[data-t=reactions]', '.mi[data-t=banter]', '#chatSel', '.mi[data-t=epi]', '.mi[data-t=visits]']],
@@ -4138,13 +4138,13 @@ $('#station').value = prefs.station; $('#musicVol').value = prefs.musicVol; $('#
 $('#station').onchange = (e) => { prefs.station = e.target.value; savePrefs(); AUD.init(); RADIO.sync(); };
 $('#homeSel').value = AGV(); $('#homeSel').onchange = () => { prefs.home = $('#homeSel').value; savePrefs(); if (['call', 'activity'].includes(prefs.view)) setView(AGV()); };
 $('#chatSel').value = ['quiet', 'normal', 'lively'].includes(prefs.chat) ? prefs.chat : 'normal'; $('#chatSel').onchange = () => { prefs.chat = $('#chatSel').value; savePrefs(); };
-// ⚙ → All settings → Lead agent name (empty: Mai). The editor's tolai.leadName wins over it: the field then shows that name, greyed, and says where it is set
+// ⚙ → All settings → Lead agent name (empty: Mai). The editor's flightdeck.leadName wins over it: the field then shows that name, greyed, and says where it is set
 function leadField(projectChanged = false) {
   const f = $('#leadName'), ed = cleanLead(APP.lead); f.disabled = !!ed; if (document.activeElement !== f || ed) f.value = ed || cleanLead(prefs.leadName);
   const p = $('#projectLeadName'), key = projectLeadKey(); p.disabled = !!ed || !key; p.placeholder = cleanLead(prefs.leadName) || LEAD_NAME;
   if (projectChanged || document.activeElement !== p || ed) p.value = ed || (key ? cleanLead(prefs[key]) : '');
   const ph = $('#projectLeadHint'); ph.textContent = key ? leadProject.label + ' · ' + L('Vide : utiliser le nom par défaut.', 'Empty: use the default name.') : L('Ouvrez un projet pour choisir son nom.', 'Open a project to choose its name.');
-  const h = $('#leadHint'); h.style.display = ed ? '' : 'none'; h.textContent = ed ? L('Choisi dans les réglages de l’éditeur (tolai.leadName)', 'Set in the editor’s settings (tolai.leadName)') : '';
+  const h = $('#leadHint'); h.style.display = ed ? '' : 'none'; h.textContent = ed ? L('Choisi dans les réglages de l’éditeur (flightdeck.leadName)', 'Set in the editor’s settings (flightdeck.leadName)') : '';
 }
 function renameLead() { renameAll(true); }   // the lead and its forks take the new name at once, in the call, the list and the transcript, and a sub-agent that had that name gets another
 let leadTimer = null;
@@ -4230,7 +4230,7 @@ $('#bPlay').onclick = togglePlay;
 $('#mRecap').onclick = () => { $('#menu').classList.remove('on'); openRecap(); };
 $('#mExport').onclick = () => { $('#menu').classList.remove('on'); exportVideo(); };
 $('#mClip').onclick = () => { $('#menu').classList.remove('on'); exportVideo(0, 0, 25000); };
-$('#mBrowser').onclick = () => { $('#menu').classList.remove('on'); window.parent.postMessage({ tolai: 'openBrowser' }, '*'); };
+$('#mBrowser').onclick = () => { $('#menu').classList.remove('on'); window.parent.postMessage({ flightdeck: 'openBrowser' }, '*'); };
 $('#seek').oninput = (e) => seekTo(+e.target.value);
 $('#eNew').onclick = () => newProject();   /* no session yet: an agent in a folder of yours */
 $('#eAll').onclick = () => { prefs.allSessions = true; savePrefs(); document.querySelectorAll('.mi[data-t=allSessions] .sw').forEach((x) => x.classList.add('on')); allSessionsChanged(); };   /* every session again, as ⚙ Settings → Display */
@@ -4261,7 +4261,7 @@ function paintAttn(now = Date.now()) {
 // Nothing to open (another tool, an older Claude Code, a session a program runs): the call alone goes there, as before.
 function answerAt(c) {
   if (!S.live || S.demo || !c || !c.id || (answerAt.k === c.id && Date.now() - answerAt.at < 2000)) return; answerAt.k = c.id; answerAt.at = Date.now();   // one opening per click, not per repeated click
-  if (EMBED && APP.kind === 'editor') { window.parent.postMessage({ tolai: 'answer', proj: c.proj, id: c.id }, '*'); return; }   // in the editor: the extension opens a session of its own window itself, with no link
+  if (EMBED && APP.kind === 'editor') { window.parent.postMessage({ flightdeck: 'answer', proj: c.proj, id: c.id }, '*'); return; }   // in the editor: the extension opens a session of its own window itself, with no link
   fetch('/api/answer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ proj: c.proj, id: c.id }) }).then((r) => r.json()).then((a) => { if (a && a.how === 'app' && a.app) toast('✋ ' + L('Elle vous attend dans ', 'Waiting for you in ') + a.app); }).catch(() => {});
 }
 function goAttn(others, open) {   // the next thing that needs you: an agent of this session, or another session (which the call goes to); others: only the other sessions (the red line shows those); open: a click, which also opens it where it can be answered (G only moves, so that it can be pressed again)
@@ -4390,7 +4390,7 @@ async function openReport() {
   let r = null; try { r = await (await fetch('/api/errors')).json(); } catch {}
   const str = (x) => (typeof x === 'string' ? x.replace(/```/g, "'''") : ''), whole = (s) => (s.toWellFormed ? s.toWellFormed() : s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g, '').replace(/(^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '$1'));   // whole: no half of an emoji left by a cut, which a link cannot carry
   const errs = ((r && Array.isArray(r.errors) && r.errors) || []).filter((e) => e && typeof e === 'object').slice(-5).reverse(), one = (e) => `${str(e.t)} · ${str(e.v)} · ${str(e.where)}\n${str(e.msg)}${str(e.stack) ? '\n' + str(e.stack).split('\n').slice(0, 5).map((l) => '  ' + l.slice(0, 200)).join('\n') : ''}`;
-  const app = r ? [`Tolai ${r.version}${r.host ? ' · ' + r.host : ''}`, `${r.platform} · Node ${r.node}${r.electron ? ' · Electron ' + r.electron : ''}`] : ['Tolai']; app.push(navigator.userAgent, 'Language: ' + (prefs.lang || ''));
+  const app = r ? [`Flightdeck ${r.version}${r.host ? ' · ' + r.host : ''}`, `${r.platform} · Node ${r.node}${r.electron ? ' · Electron ' + r.electron : ''}`] : ['Flightdeck']; app.push(navigator.userAgent, 'Language: ' + (prefs.lang || ''));
   const body = (list) => whole('**What happened?**\n\n\n**App**\n' + app.join('\n') + '\n\n**Last errors in the local log**\n' + (list.length ? '```\n' + list.map(one).join('\n\n') + '\n```' : 'none'));
   let list = errs; while (list.length > 1 && encodeURIComponent(body(list)).length > 5500) list = list.slice(0, -1);   // the draft travels in the address: the oldest errors give way
   let text = body(list); while (encodeURIComponent(text).length > 5500) text = whole(text.slice(0, Math.floor(text.length * 0.8))) + '\n…\n```';   // one error alone that is too long is cut, and its block closed

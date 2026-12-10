@@ -1,10 +1,10 @@
-// team-api.js: the agents' room (team.js) driven from the call's Team panel. On unless TOLAI_TEAM=off (--team=off, tolai.team false):
+// team-api.js: the agents' room (team.js) driven from the call's Team panel. On unless FLIGHTDECK_TEAM=off (--team=off, flightdeck.team false):
 // server.js then answers /api/team/* (rooms, send, start, stop), each write with the token it gave the page in /api/prefs.js.
-// The person writes as in `tolai team send`; a worker is `tolai team start`, run detached, its output in <team dir>/workers/<pid>.log.
+// The person writes as in `flightdeck team send`; a worker is `flightdeck team start`, run detached, its output in <team dir>/workers/<pid>.log.
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process'), team = require('./team.js');
 
-const on = () => !/^(0|off|no|false)$/i.test(process.env.TOLAI_TEAM || '');   // on by default
+const on = () => !/^(0|off|no|false)$/i.test(process.env.FLIGHTDECK_TEAM || '');   // on by default
 let folders = () => [];   // the folders of the sessions server.js knows (set with use()): a worker starts only in one of them, or in a room
 const use = (fn) => { folders = fn; };
 const MAX_NAME = 40, MAX_TASK = 4000, TOOL = { claude: 'claude', codex: 'codex', agy: 'antigravity', antigravity: 'antigravity' };
@@ -58,11 +58,11 @@ function start(b) {   // { ok, pid, log } or { error }; resolves after a second,
   if (b.project && want) { const p = newProject(want, !!b.create); if (p.error) return Promise.resolve(p); }   /* ＋ New project: a folder of the person's own, never one the server would not have offered otherwise */
   const cwd = want && path.isAbsolute(want) ? real(want) : ''; let dir = false; try { dir = !!cwd && fs.statSync(cwd).isDirectory(); } catch {}
   if (!dir || !(known().has(cwd) || (b.project && inHome(cwd)))) return Promise.resolve({ error: 'cwd' });
-  const args = [path.join(__dirname, 'bin', 'tolai.js'), 'team', 'start', tool === 'antigravity' ? 'agy' : tool, '--cwd', cwd, '--mode', mode, ...(name ? ['--name', name] : []), ...(task ? ['--task', task] : []), ...(b.network && tool === 'codex' ? ['--network'] : []), ...(b.browser === false || b.browser === 'off' ? ['--browser', 'off'] : b.browser === 'visible' ? ['--browser', 'visible'] : [])];   /* the browser: headless unless the person asked to see it */
+  const args = [path.join(__dirname, 'bin', 'flightdeck.js'), 'team', 'start', tool === 'antigravity' ? 'agy' : tool, '--cwd', cwd, '--mode', mode, ...(name ? ['--name', name] : []), ...(task ? ['--task', task] : []), ...(b.network && tool === 'codex' ? ['--network'] : []), ...(b.browser === false || b.browser === 'off' ? ['--browser', 'off'] : b.browser === 'visible' ? ['--browser', 'visible'] : [])];   /* the browser: headless unless the person asked to see it */
   if (!fs.existsSync(args[0])) return Promise.resolve({ error: 'spawn', message: 'no command line in this build' });   // the macOS app ships no bin/
   const wdir = team.file('workers'); fs.mkdirSync(wdir, { recursive: true });
   const tmp = path.join(wdir, 'start-' + Date.now() + '-' + process.pid + '.log'), fd = fs.openSync(tmp, 'a');
-  const env = { ...process.env, ...(process.versions.electron ? { ELECTRON_RUN_AS_NODE: '1' } : {}) }; delete env.CLAUDECODE; delete env.CLAUDE_CODE_ENTRYPOINT; delete env.TOLAI_CHILD;   // the editor's or the app's runtime runs it as node
+  const env = { ...process.env, ...(process.versions.electron ? { ELECTRON_RUN_AS_NODE: '1' } : {}) }; delete env.CLAUDECODE; delete env.CLAUDE_CODE_ENTRYPOINT; delete env.FLIGHTDECK_CHILD;   // the editor's or the app's runtime runs it as node
   let child; try { child = spawn(process.execPath, args, { cwd, env, detached: true, stdio: ['ignore', fd, fd], windowsHide: true }); } catch (e) { fs.closeSync(fd); return Promise.resolve({ error: 'spawn', message: String(e.message || e) }); }
   fs.closeSync(fd);
   let log = tmp; if (child.pid) { const f = path.join(wdir, child.pid + '.log'); try { fs.renameSync(tmp, f); log = f; } catch {} }
@@ -151,11 +151,11 @@ function where(proj, id) {   // { room } for a session the call lists, or { erro
   const r = roomFor(real(s.cwd) || s.cwd); return r ? { room: r } : { error: 'room' };
 }
 
-function upload(b) {   // a file the person gives the room (📎, a drop, a pasted picture): written in the room's .tolai/uploads (ignored by git), its path put in the message so that an agent reads it
+function upload(b) {   // a file the person gives the room (📎, a drop, a pasted picture): written in the room's .flightdeck/uploads (ignored by git), its path put in the message so that an agent reads it
   const R = typeof b.room === 'string' ? b.room : ''; if (!R || !path.isAbsolute(R) || !known().has(R)) return { error: 'room' };
   const data = typeof b.data === 'string' ? Buffer.from(b.data, 'base64') : null; if (!data || !data.length) return { error: 'empty' }; if (data.length > MAX_UPLOAD) return { error: 'big' };
   const base = path.basename(String(b.name || '')).normalize('NFC').replace(/[^\p{L}\p{N}._\- ]+/gu, '_').replace(/^[.\s]+/, '').slice(-80) || 'file';
-  const top = path.join(R, '.tolai'), dir = path.join(top, 'uploads');
+  const top = path.join(R, '.flightdeck'), dir = path.join(top, 'uploads');
   for (const d of [top, dir]) { let st = null; try { st = fs.lstatSync(d); } catch {} if (st && !st.isDirectory()) return { error: 'cwd' }; if (!st) fs.mkdirSync(d); }   /* a link there is refused: the file goes in the room's own folder */
   const gi = path.join(top, '.gitignore'); if (!fs.existsSync(gi)) fs.writeFileSync(gi, '*\n');
   const t = new Date(), p2 = (n) => String(n).padStart(2, '0'), stamp = t.getFullYear() + p2(t.getMonth() + 1) + p2(t.getDate()) + '-' + p2(t.getHours()) + p2(t.getMinutes()) + p2(t.getSeconds());

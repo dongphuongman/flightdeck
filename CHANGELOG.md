@@ -2,7 +2,8 @@
 
 ## 0.2.0
 
-- Tolai now opens on an agent's page: what it was asked, each of its steps in one line, what it asks you and a box to message it, with Changes, Tasks, Call and Tree as tabs. Settings › General › Default screen brings the call back as the first screen.
+- Tolai is now **Flightdeck**: the app, the `flightdeck` command, the extension, the plugins and the agents' room server. An older install keeps working: its settings, room, voices and characters move to the new folders (`~/.config/flightdeck`, `~/.cache/flightdeck`, `~/.flightdeck`), the `TOLAI_*` variables still count, and `flightdeck team install` replaces the `tolai` server and hooks in Claude Code, Codex and Antigravity.
+- Flightdeck now opens on an agent's page: what it was asked, each of its steps in one line, what it asks you and a box to message it, with Changes, Tasks, Call and Tree as tabs. Settings › General › Default screen brings the call back as the first screen.
 - Each project has a page of its own: its agents, the room's chat with @Name mentions and /task cards, its tasks and the folder's uncommitted changes. It replaces Home, the Team panel and the separate team chat page; old chat links open the matching project or agent.
 - One name per agent everywhere (its name in the room, or what it works on), and a status in plain words with the time: working, needs you, idle, done or stopped.
 - Needs you, at the top of the sidebar, counts the agents waiting on you.
@@ -11,10 +12,10 @@
 - ■ Stop asks for a second click before it stops a background agent.
 - Settings come in six groups: General, Notifications, Voice & sound, Appearance & characters, Fun, Advanced. A dot on ⚙ shows where they are until you first open them.
 - For new people the voices and the fun extras start off, while the alert when an agent needs you stays on. Existing settings stay as they were.
-- `tolai team install` also gives the background agents a browser (Playwright, headless unless you tick Show the browser); `--no-browser` leaves it out.
+- `flightdeck team install` also gives the background agents a browser (Playwright, headless unless you tick Show the browser); `--no-browser` leaves it out.
 - In VS Code, ＋ Agent, New project and Hand off start their agent again.
 - A Mistral Vibe session's project page and Changes tab open too.
-- A project's chat, and an agent's message box under Activity, take files and pictures for its agents to read: 📎, a drop, or a pasted screenshot. Each is kept in the project's `.tolai/uploads` (left out of git) and the message carries its path.
+- A project's chat, and an agent's message box under Activity, take files and pictures for its agents to read: 📎, a drop, or a pasted screenshot. Each is kept in the project's `.flightdeck/uploads` (left out of git) and the message carries its path.
 - Agents no longer chat among themselves about everything: an answer to you goes to you alone (`team_send` to "you"), they message another agent only when you ask or their task needs it, and an agent's message to everyone no longer wakes the others.
 - Typing @ in a project's chat lists its agents to pick from (↑ ↓, Enter or Tab, or a click); Codex and Antigravity agents of a folder show under that project instead of a second one named after Claude Code's key for it.
 - A new project, and an agent still waiting for its first message, show in the list at once; the new project's page opens by itself, and a folder that is not a git repository says so instead of failing.

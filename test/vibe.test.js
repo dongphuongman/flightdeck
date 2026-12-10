@@ -1,9 +1,9 @@
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
 // test/vibe.test.js: Mistral Vibe sessions (vibe.js) read as a call, next to a Claude Code session that must stay exactly as it was. Made-up session folders in the two shapes
 // Vibe 2.26 writes them, each copied from a real session: the earlier one (messages.jsonl + meta.json, sub-agents in agents/) and the current one (unified/<id>/: snapshot, pages, journal). A real server on a free port.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-vibe-')), VB = path.join(tmp, 'vibe'), ROOT = path.join(VB, 'logs', 'session'), PROJECTS = path.join(tmp, 'projects');
-process.env.TOLAI_PREFS = path.join(tmp, 'prefs.json'); process.env.TOLAI_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.TOLAI_PROJECTS = PROJECTS; process.env.TOLAI_VIBE = VB;
+process.env.FLIGHTDECK_PREFS = path.join(tmp, 'prefs.json'); process.env.FLIGHTDECK_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.FLIGHTDECK_PROJECTS = PROJECTS; process.env.FLIGHTDECK_VIBE = VB;
 const get = (port, p) => new Promise((res, rej) => http.get({ port, path: p }, (x) => { let b = ''; x.on('data', (d) => { b += d; }); x.on('end', () => res({ status: x.statusCode, json: () => JSON.parse(b) })); }).on('error', rej));
 const serve = async () => { const srv = require('../server.js').start(0); await new Promise((r) => srv.once('listening', r)); return { port: srv.address().port, stop: () => { srv.close(); require('../server.js').shutdown(); } }; };
 
@@ -175,13 +175,13 @@ test('the current Vibe format: a snapshot, then the journal that follows it. Rea
 });
 
 test('Vibe can be turned off, and is not looked for when the app is pointed at one folder of Claude Code sessions', () => {
-  const vibe = require('../vibe.js'), keep = process.env.TOLAI_VIBE, wait = () => { const t = Date.now(); while (Date.now() - t < 2050) {} };
+  const vibe = require('../vibe.js'), keep = process.env.FLIGHTDECK_VIBE, wait = () => { const t = Date.now(); while (Date.now() - t < 2050) {} };
   try {
     assert.equal(vibe.sessions().length, 3);
-    process.env.TOLAI_VIBE = 'off'; wait(); assert.equal(vibe.home(), null); assert.equal(vibe.sessions().length, 0); assert.equal(vibe.fileOf(S1), null);
-    delete process.env.TOLAI_VIBE; assert.equal(vibe.home(), null, 'TOLAI_PROJECTS is set: only what is asked for is read');
-    const projects = process.env.TOLAI_PROJECTS; delete process.env.TOLAI_PROJECTS; process.env.VIBE_HOME = '/somewhere/vibe'; assert.equal(vibe.home(), '/somewhere/vibe'); delete process.env.VIBE_HOME; assert.equal(vibe.home(), path.join(os.homedir(), '.vibe')); process.env.TOLAI_PROJECTS = projects;
-  } finally { process.env.TOLAI_VIBE = keep; }
+    process.env.FLIGHTDECK_VIBE = 'off'; wait(); assert.equal(vibe.home(), null); assert.equal(vibe.sessions().length, 0); assert.equal(vibe.fileOf(S1), null);
+    delete process.env.FLIGHTDECK_VIBE; assert.equal(vibe.home(), null, 'FLIGHTDECK_PROJECTS is set: only what is asked for is read');
+    const projects = process.env.FLIGHTDECK_PROJECTS; delete process.env.FLIGHTDECK_PROJECTS; process.env.VIBE_HOME = '/somewhere/vibe'; assert.equal(vibe.home(), '/somewhere/vibe'); delete process.env.VIBE_HOME; assert.equal(vibe.home(), path.join(os.homedir(), '.vibe')); process.env.FLIGHTDECK_PROJECTS = projects;
+  } finally { process.env.FLIGHTDECK_VIBE = keep; }
 });
 
 test('a Vibe session the reader does not expect costs that session at most: the other sessions, of every tool, are still listed', async () => {

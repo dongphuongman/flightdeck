@@ -1,9 +1,9 @@
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
 // test/waiting.test.js: a session that waits on you, read from its transcript and from the status Claude Code keeps in <config>/sessions/<pid>.json. A Bash approval shows only there;
 // since when it has waited, apart from how long it worked before; a status file whose process has ended says nothing.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-waiting-')), PROJECTS = path.join(tmp, 'projects'), SESSIONS = path.join(tmp, 'sessions');
-Object.assign(process.env, { TOLAI_ANSWER: 'dry', TOLAI_PREFS: path.join(tmp, 'prefs.json'), TOLAI_KOKORO_DIR: path.join(tmp, 'kokoro'), TOLAI_PROJECTS: PROJECTS, TOLAI_CC_SESSIONS: SESSIONS });
+Object.assign(process.env, { FLIGHTDECK_ANSWER: 'dry', FLIGHTDECK_PREFS: path.join(tmp, 'prefs.json'), FLIGHTDECK_KOKORO_DIR: path.join(tmp, 'kokoro'), FLIGHTDECK_PROJECTS: PROJECTS, FLIGHTDECK_CC_SESSIONS: SESSIONS });
 fs.mkdirSync(SESSIONS, { recursive: true });
 
 const now = Date.now(), iso = (ago) => new Date(now - ago).toISOString(), id = (n) => `${String(n).repeat(8)}-${String(n).repeat(4)}-4${String(n).repeat(3)}-8${String(n).repeat(3)}-${String(n).repeat(12)}`;
@@ -131,7 +131,7 @@ test('a click on what needs you opens the session where it can be answered: its 
     core.noteEditor({ scheme: 'vscode', windowId: '7' });   // what the extension notes for its window
     assert.deepEqual((await ask({ id: sid })).j, { how: 'editor', link: `vscode://anthropic.claude-code/open?session=${sid}&windowId=7` }, 'that window, which brings up its tab');
     let here = ''; assert.deepEqual(core.answerIn(sid, { here: (x) => { here = x; } }), { how: 'editor', here: 1 }); assert.equal(here, sid, 'the extension of that very window opens it itself: no link, no prompt from the editor');
-    const note = path.join(path.dirname(process.env.TOLAI_PREFS), 'editors', process.pid + '.json'), n = JSON.parse(fs.readFileSync(note, 'utf8')); fs.writeFileSync(note, JSON.stringify({ ...n, ppid: n.ppid + 1, windowId: '9' }));
+    const note = path.join(path.dirname(process.env.FLIGHTDECK_PREFS), 'editors', process.pid + '.json'), n = JSON.parse(fs.readFileSync(note, 'utf8')); fs.writeFileSync(note, JSON.stringify({ ...n, ppid: n.ppid + 1, windowId: '9' }));
     assert.ok(!/windowId=9/.test((await ask({ id: sid })).j.link || ''), 'a note left by another process that had the same number (a crash) is not followed');
     core.forgetEditor(); const b = (await ask({ id: sid })).j; assert.ok(b.how === '' || (b.how === 'app' && b.app) || /^(vscode|vscode-insiders|cursor|windsurf|vscodium):\/\/anthropic\.claude-code\/open\?session=0d0d0d0d-0d0d-40d0-80d0-0d0d0d0d0d0d$/.test(b.link), JSON.stringify(b));   // no note: the editor among its parents, else the app it runs in (macOS), else nothing
     assert.deepEqual((await ask({ id: sdk })).j, { how: '' }, 'a session a program runs: no one to answer it there');

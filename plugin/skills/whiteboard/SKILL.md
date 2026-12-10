@@ -3,15 +3,15 @@ name: whiteboard
 description: Draw the day's standup of the Claude Code, Codex, Mistral Vibe and Cowork sessions on this computer as a Claude Whiteboard on claude.ai, one section per session (what it was asked, what it did, what it waits on) and what needs the user standing out. Use when the user asks to put the standup on a whiteboard, to draw or map what their agents did today, or for a board of their sessions.
 ---
 
-The user asked for a whiteboard of what their agent sessions did. Tolai reads the local session files and tells the day; you draw it on a Claude Whiteboard, a private artifact on claude.ai that the user can share.
+The user asked for a whiteboard of what their agent sessions did. Flightdeck reads the local session files and tells the day; you draw it on a Claude Whiteboard, a private artifact on claude.ai that the user can share.
 
 ## 1. Read the day
 
 Run both. They read local session files only, start no server and need Node.js 18 or later.
 
 ```bash
-npx -y tolai@1.54.1 report --json --titles
-npx -y tolai@1.54.1 status --json --titles
+npx -y flightdeck@1.54.1 report --json --titles
+npx -y flightdeck@1.54.1 status --json --titles
 ```
 
 - `report` gives one row per session with something written that day: `project`, `tool`, `start` and `end` (local time), `workMin` (time worked), `waitMin` (time it waited for the user), `turns` (messages the user sent), `calls` (commands, edits, reads, web, browser, artifacts), `subAgents`, `filesChanged`; and with `--titles`: `title`, `asked` (the user's first message of the day), `said` (the agent's last words that day), `files`, `artifacts`.

@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-// Tolai from a terminal: the live call in your browser, and one-line status for status bars (Claude Code, tmux, Neovim…).
-//   tolai [serve] [--port 4747] [--open]   start the local server and (optionally) open the page
-//   tolai status [--here] [--json] [--titles]  counts of working / needs you / your turn
-//   tolai statusline                        same, one short line; reads Claude Code's statusLine JSON on stdin
-//   tolai report [--day D] [--here] [--json] [--titles]  what each session did that day: time worked, time it waited for you, calls (and their kinds: read, test, delete…), test runs, files (the plugin's whiteboard and timesheet skills read it)
-//   tolai ask [QUESTION] [--with NAME]      a second opinion from another model, read-only (ask.js)
-//   tolai credits [--session ID] [--here] [--json]  a line for a pull request: who was on the call (the lead and its sub-agents, named as the call names them) and what they did (the plugin's credits skill)
+// Flightdeck from a terminal: the live call in your browser, and one-line status for status bars (Claude Code, tmux, Neovim…).
+//   flightdeck [serve] [--port 4747] [--open]   start the local server and (optionally) open the page
+//   flightdeck status [--here] [--json] [--titles]  counts of working / needs you / your turn
+//   flightdeck statusline                        same, one short line; reads Claude Code's statusLine JSON on stdin
+//   flightdeck report [--day D] [--here] [--json] [--titles]  what each session did that day: time worked, time it waited for you, calls (and their kinds: read, test, delete…), test runs, files (the plugin's whiteboard and timesheet skills read it)
+//   flightdeck ask [QUESTION] [--with NAME]      a second opinion from another model, read-only (ask.js)
+//   flightdeck credits [--session ID] [--here] [--json]  a line for a pull request: who was on the call (the lead and its sub-agents, named as the call names them) and what they did (the plugin's credits skill)
 // Everything reads the local session files Claude Code already writes. Nothing is sent anywhere unless the call is in French, Spanish or Brazilian Portuguese (or German, Danish, Japanese, Korean, Vietnamese or Chinese, once you say yes) or you turn on the jokes (they use your own Claude login or ANTHROPIC_API_KEY).
+require('../legacy.js').env();   // TOLAI_* still counts (Flightdeck was called Tolai)
 const path = require('path'), { spawn } = require('child_process');
 const pkg = require('../package.json');
 if (process.argv[2] === 'team') { Promise.resolve(require('../team.js').main(process.argv.slice(3))).then((code) => { process.exitCode = code; }, (e) => { console.error(e && e.message ? e.message : String(e)); process.exitCode = 1; }); return; }   // the agents' room (team.js): its own commands, the MCP server among them
@@ -21,15 +22,15 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === '-h' || a === '--help') flags.help = true; else if (a === '-v' || a === '--version') flags.version = true; else rest.push(a);
 }
 const cmd = rest[0] || 'serve';
-const HELP = `Tolai ${pkg.version} — your Claude Code, Codex and Mistral Vibe agents as a live video call
+const HELP = `Flightdeck ${pkg.version} — your Claude Code, Codex and Mistral Vibe agents as a live video call
 
 Usage
-  tolai [serve] [--port 4747] [--open]   start the local server (http://localhost:4747)
-  tolai status [--here] [--json]          what is going on right now (--here: this folder; inside Claude Code, also the folder it was launched in)
-  tolai statusline                        one short line for a status bar (reads Claude Code's JSON on stdin)
-  tolai report [--day D] [--json]         what each session did that day: time worked, waits for you, calls, test runs, files
-  tolai credits [--session ID] [--here] [--json]   a credits line for a pull request: the lead and sub-agents of a session, its time and calls
-  tolai ask [QUESTION] [--with NAME]     a second opinion from another model (Antigravity, Codex, Mistral Vibe, Claude, llm…), read-only (ask --help)
+  flightdeck [serve] [--port 4747] [--open]   start the local server (http://localhost:4747)
+  flightdeck status [--here] [--json]          what is going on right now (--here: this folder; inside Claude Code, also the folder it was launched in)
+  flightdeck statusline                        one short line for a status bar (reads Claude Code's JSON on stdin)
+  flightdeck report [--day D] [--json]         what each session did that day: time worked, waits for you, calls, test runs, files
+  flightdeck credits [--session ID] [--here] [--json]   a credits line for a pull request: the lead and sub-agents of a session, its time and calls
+  flightdeck ask [QUESTION] [--with NAME]     a second opinion from another model (Antigravity, Codex, Mistral Vibe, Claude, llm…), read-only (ask --help)
 
 Options
   --port N          port of the local server (default 4747)
@@ -45,8 +46,8 @@ Options
   --cowork DIR      where the Claude desktop app keeps its Cowork sessions (default: its local-agent-mode-sessions folder); "off" to leave them out
   --reply           let the call type into the followed Claude Code session's tmux pane (Linux, off by default; anyone who can run commands as you can then type into your sessions)
   --team            the call's Team panel: message the agents of a room, start and stop background workers (off by default)
-  --characters DIR  folder with your own pixel-art characters (default ~/.tolai/characters)
-  --from plugin     how the Claude Code plugin starts it (its usage, if you agree to share it, is counted apart); also TOLAI_FROM=plugin,
+  --characters DIR  folder with your own pixel-art characters (default ~/.flightdeck/characters)
+  --from plugin     how the Claude Code plugin starts it (its usage, if you agree to share it, is counted apart); also FLIGHTDECK_FROM=plugin,
                     which older versions ignore instead of refusing
   --here            status, report, credits: only sessions of the current folder (matched on its real path, as Claude Code names it);
                     inside Claude Code, the folder it was launched in counts too
@@ -58,20 +59,20 @@ Options
 `;
 if (flags.help || cmd === 'help') { process.stdout.write(HELP); process.exit(0); }
 if (flags.version || cmd === 'version') { console.log(pkg.version); process.exit(0); }
-if (flags.projects) process.env.TOLAI_PROJECTS = path.resolve(flags.projects);
-if (flags.projects && path.basename(path.resolve(flags.projects)) === 'projects' && !process.env.TOLAI_CC_SESSIONS) process.env.TOLAI_CC_SESSIONS = path.join(path.dirname(path.resolve(flags.projects)), 'sessions');   // another Claude Code folder: its sessions' status (what needs you) is beside its projects
-if (flags.codex !== undefined) process.env.TOLAI_CODEX = /^(0|off|no|false)?$/i.test(String(flags.codex)) ? 'off' : path.resolve(String(flags.codex));
-if (flags.vibe !== undefined) process.env.TOLAI_VIBE = /^(0|off|no|false)?$/i.test(String(flags.vibe)) ? 'off' : path.resolve(String(flags.vibe)); if (flags.antigravity !== undefined) process.env.TOLAI_ANTIGRAVITY = /^(0|off|no|false)?$/i.test(String(flags.antigravity)) ? 'off' : path.resolve(String(flags.antigravity));
-if (flags.cowork !== undefined) process.env.TOLAI_COWORK = /^(0|off|no|false)?$/i.test(String(flags.cowork)) ? 'off' : path.resolve(String(flags.cowork));
-if (flags.team !== undefined) { if (/^(1|on|yes|true)$/i.test(flags.team)) process.env.TOLAI_TEAM = 'on'; else process.env.TOLAI_TEAM = 'off'; }
-if (flags.reply !== undefined) { if (/^(1|on|yes|true)$/i.test(flags.reply)) process.env.TOLAI_REPLY = 'on'; else delete process.env.TOLAI_REPLY; }
-if (flags.config) { process.env.CLAUDE_CONFIG_DIR = path.resolve(flags.config); process.env.TOLAI_CLAUDE_DIRS = 'off'; }   // the one account asked for, not the other Claude Code folders
-if (flags.characters) process.env.TOLAI_CHARACTERS = path.resolve(flags.characters);
+if (flags.projects) process.env.FLIGHTDECK_PROJECTS = path.resolve(flags.projects);
+if (flags.projects && path.basename(path.resolve(flags.projects)) === 'projects' && !process.env.FLIGHTDECK_CC_SESSIONS) process.env.FLIGHTDECK_CC_SESSIONS = path.join(path.dirname(path.resolve(flags.projects)), 'sessions');   // another Claude Code folder: its sessions' status (what needs you) is beside its projects
+if (flags.codex !== undefined) process.env.FLIGHTDECK_CODEX = /^(0|off|no|false)?$/i.test(String(flags.codex)) ? 'off' : path.resolve(String(flags.codex));
+if (flags.vibe !== undefined) process.env.FLIGHTDECK_VIBE = /^(0|off|no|false)?$/i.test(String(flags.vibe)) ? 'off' : path.resolve(String(flags.vibe)); if (flags.antigravity !== undefined) process.env.FLIGHTDECK_ANTIGRAVITY = /^(0|off|no|false)?$/i.test(String(flags.antigravity)) ? 'off' : path.resolve(String(flags.antigravity));
+if (flags.cowork !== undefined) process.env.FLIGHTDECK_COWORK = /^(0|off|no|false)?$/i.test(String(flags.cowork)) ? 'off' : path.resolve(String(flags.cowork));
+if (flags.team !== undefined) { if (/^(1|on|yes|true)$/i.test(flags.team)) process.env.FLIGHTDECK_TEAM = 'on'; else process.env.FLIGHTDECK_TEAM = 'off'; }
+if (flags.reply !== undefined) { if (/^(1|on|yes|true)$/i.test(flags.reply)) process.env.FLIGHTDECK_REPLY = 'on'; else delete process.env.FLIGHTDECK_REPLY; }
+if (flags.config) { process.env.CLAUDE_CONFIG_DIR = path.resolve(flags.config); process.env.FLIGHTDECK_CLAUDE_DIRS = 'off'; }   // the one account asked for, not the other Claude Code folders
+if (flags.characters) process.env.FLIGHTDECK_CHARACTERS = path.resolve(flags.characters);
 if (flags.port !== undefined) {   // a real port number or nothing: no silent fallback to another port
   if (!/^\d+$/.test(String(flags.port)) || +flags.port < 1 || +flags.port > 65535) { console.error(`Invalid --port "${flags.port}": use a number between 1 and 65535.`); process.exit(2); }
   process.env.PORT = String(+flags.port);
 }
-process.env.TOLAI_HOST = (flags.from || process.env.TOLAI_FROM) === 'plugin' ? 'claude code plugin' : 'command line';   // named in a problem report (⚙ › Report a problem), and what the usage count counts (--from plugin or TOLAI_FROM=plugin: the Claude Code plugin's commands; the plugin uses the variable, since a version without --from refuses the flag)
+process.env.FLIGHTDECK_HOST = (flags.from || process.env.FLIGHTDECK_FROM) === 'plugin' ? 'claude code plugin' : 'command line';   // named in a problem report (⚙ › Report a problem), and what the usage count counts (--from plugin or FLIGHTDECK_FROM=plugin: the Claude Code plugin's commands; the plugin uses the variable, since a version without --from refuses the flag)
 const server = require('../server.js'), steps = require('../steps.js');
 const projKey = (dir) => String(dir || '').replace(/[^a-zA-Z0-9]/g, '-'), fold = (k) => (process.platform === 'win32' ? String(k || '').toLowerCase() : k);   // Claude Code's project folder naming · fold: on Windows a folder is the same whatever its case (c: or C:)
 const folderKeys = (dir) => [...new Set((Array.isArray(dir) ? dir : dir ? [dir] : []).filter(Boolean).map((d) => fold(projKey(d))))];
@@ -146,7 +147,7 @@ const fnv = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.
 const cleanName = (v) => Array.from(String(v == null ? '' : v).replace(/'/g, '’').replace(/[\u0000-\u001f\u007f-\u009f<>&"`\\]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 24).join('').trim();
 function castOf(agents, prefs, key) {
   prefs = prefs && typeof prefs === 'object' ? prefs : {};
-  const lead = cleanName(process.env.TOLAI_LEAD_NAME) || (key && cleanName(prefs['leadName:' + key])) || cleanName(prefs.leadName) || 'Mai', low = (n) => String(n).toLocaleLowerCase();
+  const lead = cleanName(process.env.FLIGHTDECK_LEAD_NAME) || (key && cleanName(prefs['leadName:' + key])) || cleanName(prefs.leadName) || 'Mai', low = (n) => String(n).toLocaleLowerCase();
   const isLead = (n) => { const l = low(lead), s = low(n || ''); return !!n && (s === l || (s.startsWith(l + ' ') && /^\d+$/.test(s.slice(l.length + 1)))); };
   const list = []; { const seen = new Set(); for (const v of (typeof prefs.subNames === 'string' ? prefs.subNames : '').split(/[,;\n]+/)) { const n = cleanName(v), k = low(n); if (n && !seen.has(k) && list.length < 200) { seen.add(k); list.push(n); } } }
   const book = {}, names = {};
@@ -182,8 +183,8 @@ function credits(id, dir, ccOnly) {   // ccOnly: Claude Code sessions only (run 
   const facts = [workMin ? `${dur(workMin)} of work` : '', commands ? plural(commands, 'command') : '', edits ? plural(edits, 'edit') + (files.size ? ` in ${plural(files.size, 'file')}` : '') : ''].filter(Boolean);
   const md = (s) => s.replace(/[\\`*_[\]~|#<>]/g, '\\$&');   // names are the person's own words: plain text in the line
   return { session: r.id, project: projLabel(String(r.project || r.proj)), lead: cast.lead, subAgents: subs, workMin, commands, edits, filesChanged: files.size,
-    markdown: `<sub>Built with Tolai by ${md(who)}${facts.map((f) => ' · ' + f).join('')}</sub>`,
-    text: `Built with Tolai by ${who}${facts.map((f) => ' · ' + f).join('')}` };
+    markdown: `<sub>Built with Flightdeck by ${md(who)}${facts.map((f) => ' · ' + f).join('')}</sub>`,
+    text: `Built with Flightdeck by ${who}${facts.map((f) => ' · ' + f).join('')}` };
 }
 
 if (cmd === 'credits') {
@@ -215,7 +216,7 @@ if (cmd === 'credits') {
   if (process.stdin.isTTY) go(); else { process.stdin.setEncoding('utf8'); process.stdin.on('data', (d) => (raw += d)); process.stdin.on('end', go); setTimeout(go, 800); }
 } else if (cmd === 'serve') {
   const port = +process.env.PORT || 4747, srv = server.start(port);
-  srv.on('error', (e) => { console.error(e.code === 'EADDRINUSE' ? `Port ${port} is already in use (Tolai may already be running, e.g. inside your editor). Try: tolai --port ${port + 1}` : String(e)); process.exit(1); });
+  srv.on('error', (e) => { console.error(e.code === 'EADDRINUSE' ? `Port ${port} is already in use (Flightdeck may already be running, e.g. inside your editor). Try: flightdeck --port ${port + 1}` : String(e)); process.exit(1); });
   srv.on('listening', () => { if (flags.open) { const url = `http://localhost:${port}/`, opener = process.platform === 'darwin' ? ['open', [url]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : ['xdg-open', [url]]; try { spawn(opener[0], opener[1], { stdio: 'ignore', detached: true }).on('error', () => {}).unref(); } catch {} } });
   process.on('SIGINT', () => { try { server.shutdown(); } catch {} process.exit(0); });
 } else { console.error(`Unknown command "${cmd}".\n\n${HELP}`); process.exit(2); }

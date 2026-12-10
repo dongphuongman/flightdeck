@@ -4,16 +4,16 @@
 // Require this file before anything requires server.js: it sets the folders the server reads, and server.js reads them when it is loaded. node --test runs each test file in its own process, so each file gets its own temporary folder, server and browser, and the files run side by side.
 const assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-live-'));
-process.env.TOLAI_PING_BASE = 'http://127.0.0.1:9/';   /* the usage count of a test page goes nowhere */
-process.env.TOLAI_UPDATE_URL = 'http://127.0.0.1:9/';   /* nor its check for a newer version */
-process.env.TOLAI_ANSWER = 'dry';   /* a click on what needs you says where it would go, and opens nothing */
-if (!process.env.TOLAI_TEAM) process.env.TOLAI_TEAM = 'off';   /* the team is on by default; these pages are checked as they were written, without the Team panel and its chat frame (team-api.test.js checks the team) */
-process.env.TOLAI_ALL_SESSIONS = "1"; process.env.TOLAI_CC_SESSIONS = path.join(tmp, 'sessions'); process.env.TOLAI_PREFS = path.join(tmp, 'prefs.json'); process.env.TOLAI_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.TOLAI_PROJECTS = path.join(tmp, 'projects');
-process.env.TOLAI_PACKS = path.join(tmp, 'packs'); process.env.TOLAI_CHARACTERS = path.join(tmp, 'characters'); process.env.TOLAI_ASK_DIR = path.join(tmp, 'ask');   /* not the packs and pictures of the machine the tests run on: the same call here as in CI */
-fs.writeFileSync(process.env.TOLAI_PREFS, JSON.stringify({ lang: 'en', voice: false, chat: 'normal', banter: true, roster: true, packSeen: 2, groveSeen: 2, _t: Date.now() }));   // no voice: a line lasts as long as its text, on every machine; roster: the list of agents on, the tests read it; packSeen: the Halloween line done for the season, else in October it goes before the lines the tests look for
+process.env.FLIGHTDECK_PING_BASE = 'http://127.0.0.1:9/';   /* the usage count of a test page goes nowhere */
+process.env.FLIGHTDECK_UPDATE_URL = 'http://127.0.0.1:9/';   /* nor its check for a newer version */
+process.env.FLIGHTDECK_ANSWER = 'dry';   /* a click on what needs you says where it would go, and opens nothing */
+if (!process.env.FLIGHTDECK_TEAM) process.env.FLIGHTDECK_TEAM = 'off';   /* the team is on by default; these pages are checked as they were written, without the Team panel and its chat frame (team-api.test.js checks the team) */
+process.env.FLIGHTDECK_ALL_SESSIONS = "1"; process.env.FLIGHTDECK_CC_SESSIONS = path.join(tmp, 'sessions'); process.env.FLIGHTDECK_PREFS = path.join(tmp, 'prefs.json'); process.env.FLIGHTDECK_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.FLIGHTDECK_PROJECTS = path.join(tmp, 'projects');
+process.env.FLIGHTDECK_PACKS = path.join(tmp, 'packs'); process.env.FLIGHTDECK_CHARACTERS = path.join(tmp, 'characters'); process.env.FLIGHTDECK_ASK_DIR = path.join(tmp, 'ask');   /* not the packs and pictures of the machine the tests run on: the same call here as in CI */
+fs.writeFileSync(process.env.FLIGHTDECK_PREFS, JSON.stringify({ lang: 'en', voice: false, chat: 'normal', banter: true, roster: true, packSeen: 2, groveSeen: 2, _t: Date.now() }));   // no voice: a line lasts as long as its text, on every machine; roster: the list of agents on, the tests read it; packSeen: the Halloween line done for the season, else in October it goes before the lines the tests look for
 // A stand-in for Claude Code, so that no test starts the real one: asked for Spanish it answers a Spanish sentence with the text in brackets, for any other language the name of that language.
-process.env.TOLAI_CLAUDE = path.join(tmp, 'claude'); delete process.env.ANTHROPIC_API_KEY;
-fs.writeFileSync(process.env.TOLAI_CLAUDE, `#!/usr/bin/env node
+process.env.FLIGHTDECK_CLAUDE = path.join(tmp, 'claude'); delete process.env.ANTHROPIC_API_KEY;
+fs.writeFileSync(process.env.FLIGHTDECK_CLAUDE, `#!/usr/bin/env node
 const a = process.argv.slice(2), sys = a[a.indexOf('--system-prompt') + 1] || '', lang = (s) => (/natural spoken ([A-Za-z ]+?),/.exec(s) || [])[1], tr = (l, t) => (l === 'Spanish' ? 'Ya está, todo listo y sin errores' : l) + ' [' + t + ']';
 if (a.includes('--input-format')) require('readline').createInterface({ input: process.stdin }).on('line', (l) => { const m = JSON.parse(l); console.log(JSON.stringify({ type: 'result', result: tr(lang(sys), m.message.content) })); });
 else { let s = ''; process.stdin.on('data', (d) => (s += d)).on('end', () => { const arr = JSON.parse(s.slice(s.indexOf('\\n') + 1)); console.log(JSON.stringify(arr.map((t) => tr(lang(s), t)))); }); }

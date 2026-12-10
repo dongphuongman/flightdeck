@@ -3,7 +3,7 @@
 // conversations/<id>.db are made here with the columns agy gives them; while a test keeps one open, it has its -wal and -shm files, as when agy runs.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), url = require('url');
 const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'as-agy-')), WORK = path.join(HOME, 'work');
-process.env.TOLAI_ANTIGRAVITY = HOME;
+process.env.FLIGHTDECK_ANTIGRAVITY = HOME;
 const agy = require('../antigravity.js');
 const Sqlite = (() => { try { const [a, b] = process.versions.node.split('.').map(Number); return a > 22 || (a === 22 && b >= 13) ? require('node:sqlite').DatabaseSync : null; } catch { return null; } })();
 const labels = [];

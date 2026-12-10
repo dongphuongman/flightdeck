@@ -6,12 +6,12 @@
 // All Codex sessions are listed under one made-up project, PROJ. No Claude Code project folder can have that name: theirs are paths with every other character turned into "-".
 const fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib');
 const PROJ = '_codex', SOURCE = 'codex';
-// Where Codex keeps its files: TOLAI_CODEX (a folder; "0" or "off" turns Codex sessions off), else $CODEX_HOME, else ~/.codex.
-// When TOLAI_PROJECTS points the app at one folder of Claude Code sessions (--projects, the tests), Codex is only read if it is asked for too.
+// Where Codex keeps its files: FLIGHTDECK_CODEX (a folder; "0" or "off" turns Codex sessions off), else $CODEX_HOME, else ~/.codex.
+// When FLIGHTDECK_PROJECTS points the app at one folder of Claude Code sessions (--projects, the tests), Codex is only read if it is asked for too.
 function home() {
-  const v = process.env.TOLAI_CODEX;
+  const v = process.env.FLIGHTDECK_CODEX;
   if (v != null) return /^(0|off|no|false)?$/i.test(v.trim()) ? null : v;
-  if (process.env.TOLAI_PROJECTS) return null;
+  if (process.env.FLIGHTDECK_PROJECTS) return null;
   return process.env.CODEX_HOME || path.join(os.homedir(), '.codex');
 }
 const dirKey = (cwd) => String(cwd || '').replace(/[^a-zA-Z0-9]/g, '-');   // the name Claude Code gives the same folder: how "this project" is asked for everywhere else

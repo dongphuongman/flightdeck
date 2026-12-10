@@ -1,10 +1,10 @@
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
 // test/accounts.test.js: Claude Code kept in several folders, one per account (alias claude-pro="CLAUDE_CONFIG_DIR=~/.claude-pro claude", issue #9). The app is started without that variable and reads them all:
-// ~/.claude, each ~/.claude-<name> that holds a projects folder, and the folders TOLAI_CLAUDE_DIRS names. Against a home folder made for the test, never the real one.
+// ~/.claude, each ~/.claude-<name> that holds a projects folder, and the folders FLIGHTDECK_CLAUDE_DIRS names. Against a home folder made for the test, never the real one.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), { spawn, spawnSync } = require('child_process');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-accounts-')), HOME = path.join(tmp, 'home'), WORK = path.join(tmp, 'elsewhere', 'claude-work');
-for (const k of ['TOLAI_PROJECTS', 'TOLAI_CC_SESSIONS', 'CLAUDE_CONFIG_DIR']) delete process.env[k];
-Object.assign(process.env, { HOME, USERPROFILE: HOME, TOLAI_CLAUDE_DIRS: WORK, TOLAI_COWORK: 'off', TOLAI_CODEX: '0', TOLAI_VIBE: '0', TOLAI_PREFS: path.join(tmp, 'prefs.json'), TOLAI_KOKORO_DIR: path.join(tmp, 'kokoro'), TOLAI_CHARACTERS: path.join(tmp, 'characters'), TOLAI_PACKS: path.join(tmp, 'packs') });
+for (const k of ['FLIGHTDECK_PROJECTS', 'FLIGHTDECK_CC_SESSIONS', 'CLAUDE_CONFIG_DIR']) delete process.env[k];
+Object.assign(process.env, { HOME, USERPROFILE: HOME, FLIGHTDECK_CLAUDE_DIRS: WORK, FLIGHTDECK_COWORK: 'off', FLIGHTDECK_CODEX: '0', FLIGHTDECK_VIBE: '0', FLIGHTDECK_PREFS: path.join(tmp, 'prefs.json'), FLIGHTDECK_KOKORO_DIR: path.join(tmp, 'kokoro'), FLIGHTDECK_CHARACTERS: path.join(tmp, 'characters'), FLIGHTDECK_PACKS: path.join(tmp, 'packs') });
 const live = [0, 1, 2].map(() => { const k = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 600e3)'], { stdio: 'ignore' }); k.unref(); return k; }); process.on('exit', () => { for (const k of live) try { k.kill(); } catch {} });   // a running Claude Code per status file: one process writes one
 
 const now = Date.now(), iso = (ago) => new Date(now - ago).toISOString(), id = (n) => `${String(n).repeat(8)}-${String(n).repeat(4)}-4${String(n).repeat(3)}-8${String(n).repeat(3)}-${String(n).repeat(12)}`;
@@ -73,24 +73,24 @@ test('the sessions of every Claude Code folder are in one call, each read from w
 });
 
 test('with one Claude Code folder, or one folder asked for, that folder alone is read', () => {
-  const home = path.join(tmp, 'home-one'), env = { ...process.env, HOME: home, USERPROFILE: home }; delete env.TOLAI_CLAUDE_DIRS;
+  const home = path.join(tmp, 'home-one'), env = { ...process.env, HOME: home, USERPROFILE: home }; delete env.FLIGHTDECK_CLAUDE_DIRS;
   put(path.join(home, '.claude', 'projects', '-work-app', id(5) + '.jsonl'), [user('Hello', 60e3), say('Hi.', 50e3)], 50e3);
   const list = (extra) => { const r = spawnSync(process.execPath, ['-e', "const s = require(process.argv[1]); console.log(JSON.stringify(s.sessionRows().map((r) => r.id))); s.shutdown(); process.exit(0)", path.join(__dirname, '..', 'server.js')], { env: { ...env, ...extra }, encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return JSON.parse(r.stdout.trim().split('\n').pop()); };
   assert.deepEqual(list({}), [id(5)]);
-  assert.deepEqual(list({ HOME, USERPROFILE: HOME, TOLAI_PROJECTS: path.join(HOME, '.claude-pro', 'projects') }).sort(), [id(2), id(8)].sort(), 'the other folders are left alone');
-  assert.deepEqual(list({ HOME, USERPROFILE: HOME, CLAUDE_CONFIG_DIR: path.join(HOME, '.claude-perso'), TOLAI_CLAUDE_DIRS: 'off' }).sort(), [id(1), id(3)].sort(), 'off: that folder alone (its copy of session 1 included)');
+  assert.deepEqual(list({ HOME, USERPROFILE: HOME, FLIGHTDECK_PROJECTS: path.join(HOME, '.claude-pro', 'projects') }).sort(), [id(2), id(8)].sort(), 'the other folders are left alone');
+  assert.deepEqual(list({ HOME, USERPROFILE: HOME, CLAUDE_CONFIG_DIR: path.join(HOME, '.claude-perso'), FLIGHTDECK_CLAUDE_DIRS: 'off' }).sort(), [id(1), id(3)].sort(), 'off: that folder alone (its copy of session 1 included)');
 });
 
 test('the command line reads every account, or the one --config names', () => {
-  const env = { ...process.env }; delete env.TOLAI_CLAUDE_DIRS;
-  const ids = (...a) => { const r = spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'tolai.js'), 'status', '--json', '--codex', 'off', '--vibe', 'off', '--cowork', 'off', ...a], { env, encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return JSON.parse(r.stdout).sessions.map((s) => s.id).filter((x) => [1, 2, 3, 4].some((n) => x === id(n))).sort(); };
+  const env = { ...process.env }; delete env.FLIGHTDECK_CLAUDE_DIRS;
+  const ids = (...a) => { const r = spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'flightdeck.js'), 'status', '--json', '--codex', 'off', '--vibe', 'off', '--cowork', 'off', ...a], { env, encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return JSON.parse(r.stdout).sessions.map((s) => s.id).filter((x) => [1, 2, 3, 4].some((n) => x === id(n))).sort(); };
   assert.deepEqual(ids(), [id(1), id(2), id(3)].sort());
   assert.deepEqual(ids('--config', path.join(HOME, '.claude-pro')), [id(2)]);
 });
 
 test('a twin account, whose projects folder is a link to another account, still has its own sessions folder read', (t) => {
   // claude --resume works from both logins when one config folder links its projects to the other's; each login still keeps the status of its own sessions in its own sessions folder
-  const home = path.join(tmp, 'home-twin'), main = path.join(home, '.claude'), twin = path.join(home, '.claude-twin'), env = { ...process.env, HOME: home, USERPROFILE: home }; delete env.TOLAI_CLAUDE_DIRS;
+  const home = path.join(tmp, 'home-twin'), main = path.join(home, '.claude'), twin = path.join(home, '.claude-twin'), env = { ...process.env, HOME: home, USERPROFILE: home }; delete env.FLIGHTDECK_CLAUDE_DIRS;
   put(path.join(main, 'projects', '-work-app', id(6) + '.jsonl'), [user('Ship it', 80e3), bash('npm publish', 30e3)], 30e3); fs.mkdirSync(path.join(main, 'sessions'), { recursive: true });
   fs.mkdirSync(path.join(twin, 'sessions'), { recursive: true }); fs.writeFileSync(path.join(twin, '.claude.json'), '{}');
   try { fs.symlinkSync(path.join(main, 'projects'), path.join(twin, 'projects'), 'junction'); } catch (e) { t.skip('no symlinks here: ' + e.code); return; }
@@ -104,7 +104,7 @@ test('a twin account, whose projects folder is a link to another account, still 
 
 test("a twin account's plan, written in its own plans folder, is the plan its menu shows", (t) => {
   // the twin writes its plans in <its folder>/plans, not in the folder its projects link to
-  const home = path.join(tmp, 'home-twin-plan'), main = path.join(home, '.claude'), twin = path.join(home, '.claude-twin'), pf = path.join(twin, 'plans', 'tidy-plan.md'), env = { ...process.env, HOME: home, USERPROFILE: home }; delete env.TOLAI_CLAUDE_DIRS;
+  const home = path.join(tmp, 'home-twin-plan'), main = path.join(home, '.claude'), twin = path.join(home, '.claude-twin'), pf = path.join(twin, 'plans', 'tidy-plan.md'), env = { ...process.env, HOME: home, USERPROFILE: home }; delete env.FLIGHTDECK_CLAUDE_DIRS;
   const write = { type: 'assistant', timestamp: iso(60e3), message: { role: 'assistant', stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 'toolu_w', name: 'Write', input: { file_path: pf, content: 'old' } }] } }, done = { type: 'user', timestamp: iso(60e3), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'toolu_w', content: 'ok' }] } };
   put(path.join(main, 'projects', '-work-app', id(6) + '.jsonl'), [user('Plan it', 90e3), write, done], 50e3); fs.mkdirSync(path.join(main, 'sessions'), { recursive: true });
   fs.mkdirSync(path.join(twin, 'plans'), { recursive: true }); fs.writeFileSync(pf, '# Plan\n1. Tidy\n'); fs.mkdirSync(path.join(twin, 'sessions'), { recursive: true }); fs.writeFileSync(path.join(twin, '.claude.json'), '{}');

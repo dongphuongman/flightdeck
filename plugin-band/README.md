@@ -1,25 +1,25 @@
-# Tolai band
+# Flightdeck band
 
-![Tolai](.claude-plugin/icon.png)
+![Flightdeck](.claude-plugin/icon.png)
 
 A line above your Claude Code prompt when another Claude Code session on this computer needs you:
 
     ✋ web-shop (VS Code) needs an approval
-    Tolai · /tolai:open shows them all   Hide
+    Flightdeck · /flightdeck:open shows them all   Hide
 
 and a short toast when one starts waiting for you, or finishes its turn. You stay in the session you are working in, and still know when another one is stuck on a question or an approval.
 
-It is a mod: a plugin of Claude Code's function hooks. It draws in the terminal and in the Claude desktop app's Code tab. In VS Code, the [Tolai extension](https://github.com/dongphuongman/tolai) shows the same in its status bar.
+It is a mod: a plugin of Claude Code's function hooks. It draws in the terminal and in the Claude desktop app's Code tab. In VS Code, the [Flightdeck extension](https://github.com/dongphuongman/tolai) shows the same in its status bar.
 
 ## Install
 
 In Claude Code 2.1.294 or later:
 
-    /plugin install tolai-band --marketplace dongphuongman/tolai
+    /plugin install flightdeck-band --marketplace dongphuongman/flightdeck
 
 With an earlier version it loads and does nothing: those versions do not run mods (and before 2.1.221 in the terminal, 2.1.269 elsewhere, they do not write the status it reads either).
 
-To see every session as a live team call, install the main plugin too: `/plugin install tolai --marketplace dongphuongman/tolai`, then `/tolai:open`.
+To see every session as a live team call, install the main plugin too: `/plugin install flightdeck --marketplace dongphuongman/flightdeck`, then `/flightdeck:open`.
 
 ## What it reads and runs
 

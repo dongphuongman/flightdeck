@@ -1,7 +1,7 @@
-// Tolai's band for Claude Code (a mod: Claude Code's function hooks). In the session you are in, a line above the prompt says when another Claude Code session
+// Flightdeck's band for Claude Code (a mod: Claude Code's function hooks). In the session you are in, a line above the prompt says when another Claude Code session
 // on this computer needs you (an approval, an answer), and a toast says when one needs you or has finished its turn. It reads only the status file each session keeps
 // in <config dir>/sessions/<pid>.json (written by Claude Code 2.1.221 and later in the terminal, 2.1.269 elsewhere; mods run from 2.1.294) and asks `ps` whether a waiting session's process still runs. Nothing is sent anywhere.
-// The whole call, with every session as a character: /tolai:open (the tolai plugin).
+// The whole call, with every session as a character: /flightdeck:open (the flightdeck plugin).
 import type { EngineInterface, Register } from 'claude-code'
 
 // What the band shows, kept in the module and not in $.state: $.state needs a "types" contract in plugin.json, which Claude Code before 2.1.29x refuses in a manifest.
@@ -25,7 +25,7 @@ export const whatOf = (w: unknown): string => (w === 'permission prompt' ? 'an a
 // waiting, and not on a dialog the person opened there themselves (/model, /config…): those say "dialog open"
 const waits = (s: Status): boolean => s.status === 'waiting' && s.waitingFor !== 'dialog open'
 // a session a program started with claude -p (entrypoint sdk-cli): its questions go to that program, and its turns are not yours. An Agent SDK host (sdk-ts, sdk-py: Zed, a home-made app)
-// may show its menus to a person, so those are kept (as liveStatus in Tolai's server)
+// may show its menus to a person, so those are kept (as liveStatus in Flightdeck's server)
 const byProgram = (s: Status): boolean => s.entrypoint === 'sdk-cli'
 
 // The processes that still run, of those asked about. A session that crashed leaves its file behind, saying what it was doing then.
@@ -113,7 +113,7 @@ export const register: Register = on => {
         ))}
         {list.length > 3 ? <Text dimColor>and {list.length - 3} more</Text> : null}
         <Box flexDirection="row" gap={1}>
-          <Text dimColor>Tolai · /tolai:open shows them all</Text>
+          <Text dimColor>Flightdeck · /flightdeck:open shows them all</Text>
           <Button
             key="hide"
             label="Hide"

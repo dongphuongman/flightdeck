@@ -1,8 +1,8 @@
 // The Agent page in a real window: the lead of the call named as the agent is in its room, ✓ Done and ↺ Not done, ■ Stop that asks for a second click, the dot on ⚙ until Settings is first opened.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
-process.env.TOLAI_TEAM = 'on';
+process.env.FLIGHTDECK_TEAM = 'on';
 const { tmp, missing, start, session, open, wait } = require('./live-helpers.js');
-process.env.TOLAI_TEAM_DIR = path.join(tmp, 'team'); process.env.TOLAI_CODEX = '0'; process.env.TOLAI_VIBE = '0';
+process.env.FLIGHTDECK_TEAM_DIR = path.join(tmp, 'team'); process.env.FLIGHTDECK_CODEX = '0'; process.env.FLIGHTDECK_VIBE = '0';
 const ROOM = path.join(tmp, 'work', 'shop'); fs.mkdirSync(ROOM, { recursive: true });
 
 test('the Agent page: Done, Stop with a second click, the dot on ⚙', { skip: missing || false }, async (t) => {
@@ -12,8 +12,8 @@ test('the Agent page: Done, Stop with a second click, the dot on ⚙', { skip: m
   s.say('Fixed, and the test passes.', { end: true, at: at + 1000 });
   const sl = spawn('sleep', ['300'], { stdio: 'ignore' }); t.after(() => { try { sl.kill(); } catch {} });
   const gone = new Promise((r) => sl.once('exit', r));
-  fs.mkdirSync(path.join(process.env.TOLAI_TEAM_DIR, 'agents'), { recursive: true });
-  fs.writeFileSync(path.join(process.env.TOLAI_TEAM_DIR, 'agents', sl.pid + '.json'), JSON.stringify({ name: 'Builder', tool: 'claude', sid: 's', pid: sl.pid, room: ROOM, cwd: ROOM, since: Date.now(), at: Date.now(), worker: 1 }));
+  fs.mkdirSync(path.join(process.env.FLIGHTDECK_TEAM_DIR, 'agents'), { recursive: true });
+  fs.writeFileSync(path.join(process.env.FLIGHTDECK_TEAM_DIR, 'agents', sl.pid + '.json'), JSON.stringify({ name: 'Builder', tool: 'claude', sid: 's', pid: sl.pid, room: ROOM, cwd: ROOM, since: Date.now(), at: Date.now(), worker: 1 }));
   const { page, errors } = await open(s);
   await page.evaluate(() => { delete prefs.setSeen; savePrefs(); gearDot(); setView('activity'); });
   // the call names the lead by its name in the room, as the list does
@@ -26,9 +26,9 @@ test('the Agent page: Done, Stop with a second click, the dot on ⚙', { skip: m
   // an agent of a new project, with no session yet: listed at once under its folder, and its row opens the project's page
   const NEW = fs.mkdtempSync(path.join(__dirname, '..', 'reports', 'live-newshop-')); t.after(() => fs.rmSync(NEW, { recursive: true, force: true }));   /* not in the temporary folder, whose agents the list leaves out */
   const s2 = spawn('sleep', ['300'], { stdio: 'ignore' }); t.after(() => { try { s2.kill(); } catch {} });
-  fs.writeFileSync(path.join(process.env.TOLAI_TEAM_DIR, 'agents', s2.pid + '.json'), JSON.stringify({ name: 'Newbie', tool: 'codex', sid: '', pid: s2.pid, room: NEW, cwd: NEW, since: Date.now(), at: Date.now(), worker: 1 }));
+  fs.writeFileSync(path.join(process.env.FLIGHTDECK_TEAM_DIR, 'agents', s2.pid + '.json'), JSON.stringify({ name: 'Newbie', tool: 'codex', sid: '', pid: s2.pid, room: NEW, cwd: NEW, since: Date.now(), at: Date.now(), worker: 1 }));
   const s3 = spawn('sleep', ['300'], { stdio: 'ignore' }); t.after(() => { try { s3.kill(); } catch {} });   // one in a temporary folder: left out, as its sessions are
-  fs.writeFileSync(path.join(process.env.TOLAI_TEAM_DIR, 'agents', s3.pid + '.json'), JSON.stringify({ name: 'Ghost', tool: 'claude', sid: '', pid: s3.pid, room: ROOM, cwd: ROOM, since: Date.now(), at: Date.now(), worker: 1 }));
+  fs.writeFileSync(path.join(process.env.FLIGHTDECK_TEAM_DIR, 'agents', s3.pid + '.json'), JSON.stringify({ name: 'Ghost', tool: 'claude', sid: '', pid: s3.pid, room: ROOM, cwd: ROOM, since: Date.now(), at: Date.now(), worker: 1 }));
   await page.waitForFunction(() => [...document.querySelectorAll('#side .srow.pend')].some((b) => /Newbie/.test(b.textContent) && /Waiting for a first message/.test(b.textContent)), { timeout: 15000 });
   assert.match(await page.$eval('#side', (e) => e.textContent), new RegExp(path.basename(NEW)));
   assert.doesNotMatch(await page.$eval('#side', (e) => e.textContent), /Ghost/);

@@ -1,10 +1,10 @@
-// reply.js: the human's line, typed into the tmux pane of a running Claude Code session. Off unless TOLAI_REPLY=on.
+// reply.js: the human's line, typed into the tmux pane of a running Claude Code session. Off unless FLIGHTDECK_REPLY=on.
 // Claude Code writes <config>/sessions/<pid>.json for each running session (pid, sessionId, status, name); server.js reads them (liveStatus) and hands its reader over with use(). The pane is the tmux pane whose shell is an ancestor of that pid.
 const fs = require('fs'), net = require('net'), { execFile } = require('child_process');
-const on = () => /^(1|on|yes|true)$/i.test(process.env.TOLAI_REPLY || '');
+const on = () => /^(1|on|yes|true)$/i.test(process.env.FLIGHTDECK_REPLY || '');
 let sessions = () => new Map();   // session id → its status file as server.js reads it; nothing until use() is called
 const use = (reader) => { sessions = reader; };
-const tmux = (args) => new Promise((resolve) => execFile(process.env.TOLAI_TMUX || 'tmux', args, { timeout: 3000, windowsHide: true }, (err, out) => resolve(err ? null : String(out))));
+const tmux = (args) => new Promise((resolve) => execFile(process.env.FLIGHTDECK_TMUX || 'tmux', args, { timeout: 3000, windowsHide: true }, (err, out) => resolve(err ? null : String(out))));
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function session(id) {   // the running session with this id, or null; raw: the status as written (a dialog you opened also says waiting, and must not get the line either)
   const w = sessions().get(id); return w ? { pid: w.pid, procStart: w.procStart, status: w.raw, name: w.name } : null;

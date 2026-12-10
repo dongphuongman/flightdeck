@@ -1,5 +1,5 @@
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
-// test/cli-credits.test.js: `tolai credits`, the line the plugin's credits skill puts in a pull request: who was on the call, named as the call names them, and what they did
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
+// test/cli-credits.test.js: `flightdeck credits`, the line the plugin's credits skill puts in a pull request: who was on the call, named as the call names them, and what they did
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
 const root = path.join(__dirname, '..'), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-credits-'));
 const at = (min) => new Date(Date.UTC(2026, 0, 1, 9, min)).toISOString(), line = (o) => JSON.stringify(o) + '\n';
@@ -16,11 +16,11 @@ for (const [a, tu, m] of [['a1', 'ta', 4], ['a2', 'tb', 4]]) {
   fs.writeFileSync(path.join(dir, 's1', 'subagents', `agent-${a}.meta.json`), JSON.stringify({ agentType: 'general-purpose', description: a === 'a1' ? 'Profiler' : 'Tests', toolUseId: tu }));
 }
 const prefs = path.join(tmp, 'prefs.json');
-const run = (args, env = {}) => spawnSync(process.execPath, [path.join(root, 'bin', 'tolai.js'), 'credits', ...args], { encoding: 'utf8', cwd: tmp,
-  env: { ...process.env, CLAUDE_CODE_SESSION_ID: '', TOLAI_LEAD_NAME: '', TOLAI_PROJECTS: path.join(tmp, 'projects'), TOLAI_CC_SESSIONS: path.join(tmp, 'sessions'), TOLAI_PREFS: prefs, TOLAI_CODEX: '0', TOLAI_VIBE: '0', TOLAI_COWORK: 'off', ...env } });
+const run = (args, env = {}) => spawnSync(process.execPath, [path.join(root, 'bin', 'flightdeck.js'), 'credits', ...args], { encoding: 'utf8', cwd: tmp,
+  env: { ...process.env, CLAUDE_CODE_SESSION_ID: '', FLIGHTDECK_LEAD_NAME: '', FLIGHTDECK_PROJECTS: path.join(tmp, 'projects'), FLIGHTDECK_CC_SESSIONS: path.join(tmp, 'sessions'), FLIGHTDECK_PREFS: prefs, FLIGHTDECK_CODEX: '0', FLIGHTDECK_VIBE: '0', FLIGHTDECK_COWORK: 'off', ...env } });
 
 test('the names the credits give are drawn from the same list as the call', () => {
-  const page = fs.readFileSync(path.join(root, 'public', 'index.html'), 'utf8'), cli = fs.readFileSync(path.join(root, 'bin', 'tolai.js'), 'utf8'), list = (s) => /const NAMES = (\[[^\]]*\])/.exec(s)[1];
+  const page = fs.readFileSync(path.join(root, 'public', 'index.html'), 'utf8'), cli = fs.readFileSync(path.join(root, 'bin', 'flightdeck.js'), 'utf8'), list = (s) => /const NAMES = (\[[^\]]*\])/.exec(s)[1];
   assert.equal(list(cli), list(page));
 });
 
@@ -30,10 +30,10 @@ test('the session it runs in is credited: the lead, each sub-agent by its name i
   const c = JSON.parse(r.stdout);
   assert.equal(c.lead, 'Ada'); assert.equal(c.subAgents.length, 2); assert.ok(!c.subAgents.includes('Ada'), 'never the lead\'s own name'); assert.notEqual(c.subAgents[0], c.subAgents[1]);
   assert.deepEqual([c.commands, c.edits, c.filesChanged], [3, 1, 1]); assert.ok(c.workMin >= 9, 'the minutes between its events');
-  assert.match(c.markdown, /^<sub>Built with Tolai by /);
+  assert.match(c.markdown, /^<sub>Built with Flightdeck by /);
   assert.ok(!/https?:|<img|<a /.test(c.markdown + c.text), 'no link and no picture in the line');
   assert.match(c.markdown, new RegExp(`by Ada, ${c.subAgents[0]} and ${c.subAgents[1]} · \\d+m of work · 3 commands · 1 edit in 1 file</sub>$`));
-  assert.match(c.text, /^Built with Tolai by Ada, .* · 1 edit in 1 file$/);
+  assert.match(c.text, /^Built with Flightdeck by Ada, .* · 1 edit in 1 file$/);
   assert.equal(run(['--session', 's1']).stdout.trim(), c.markdown, 'the Markdown line by default');
 });
 

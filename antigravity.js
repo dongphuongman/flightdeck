@@ -16,12 +16,12 @@
 // All Antigravity sessions are listed under one made-up project, PROJ, like Codex and Vibe ones.
 const fs = require('fs'), os = require('os'), path = require('path'), url = require('url');
 const PROJ = '_antigravity', SOURCE = 'antigravity', SYS = '.system_generated';
-// Where agy keeps its files: TOLAI_ANTIGRAVITY (a folder; "0" or "off" turns Antigravity sessions off), else ~/.gemini/antigravity-cli.
-// When TOLAI_PROJECTS points the app at one folder of Claude Code sessions (--projects, the tests), Antigravity is only read if it is asked for too.
+// Where agy keeps its files: FLIGHTDECK_ANTIGRAVITY (a folder; "0" or "off" turns Antigravity sessions off), else ~/.gemini/antigravity-cli.
+// When FLIGHTDECK_PROJECTS points the app at one folder of Claude Code sessions (--projects, the tests), Antigravity is only read if it is asked for too.
 function home() {
-  const v = process.env.TOLAI_ANTIGRAVITY;
+  const v = process.env.FLIGHTDECK_ANTIGRAVITY;
   if (v != null) return /^(0|off|no|false)?$/i.test(v.trim()) ? null : v;
-  if (process.env.TOLAI_PROJECTS) return null;
+  if (process.env.FLIGHTDECK_PROJECTS) return null;
   return path.join(os.homedir(), '.gemini', 'antigravity-cli');
 }
 const dirKey = (cwd) => String(cwd || '').replace(/[^a-zA-Z0-9]/g, '-');   // the name Claude Code gives the same folder: how "this project" is asked for everywhere else

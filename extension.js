@@ -1,11 +1,12 @@
-// Tolai — VS Code extension host. Runs the local server in a process of its own and shows it in a webview.
+// Flightdeck — VS Code extension host. Runs the local server in a process of its own and shows it in a webview.
 const vscode = require('vscode');
+require('./legacy.js').env();   // TOLAI_* still counts (Flightdeck was called Tolai)
 const http = require('http'), fs = require('fs'), path = require('path');
 
 let panel = null, side = null, status = null, started = null;
 const logErr = (where, e) => { try { require('./server.js').logError(where, e); } catch {} };   // the local error log (see logError in server.js): nothing is sent
 
-const cfg = () => vscode.workspace.getConfiguration('tolai');
+const cfg = () => { const c = vscode.workspace.getConfiguration('flightdeck'), old = vscode.workspace.getConfiguration('tolai'); return { get: (k, d) => { const i = typeof c.inspect === 'function' ? c.inspect(k) : null, set = !i || [i.globalValue, i.workspaceValue, i.workspaceFolderValue].some((v) => v !== undefined); return set ? c.get(k, d) : old.get(k, c.get(k, d)); } }; };   // a setting still under its Tolai name counts until set under Flightdeck's
 const tt = (s, ...a) => (vscode.l10n && vscode.l10n.t ? vscode.l10n.t(s, ...a) : s.replace(/\{(\d+)\}/g, (_, i) => a[i]));   // runtime strings: bundles in ./l10n, the English text is the key
 // Claude Code's project-dir naming. On Windows VS Code writes the drive letter small (c:\work\app), and the folder Claude Code is started in has it capital, as the system gives it: its project is C--work-app
 const keyOf = (p) => { const k = String(p || '').replace(/[^a-zA-Z0-9]/g, '-'); return process.platform === 'win32' ? k.replace(/^[a-z](?=--)/, (c) => c.toUpperCase()) : k; };
@@ -39,7 +40,7 @@ const getJson = (port, p) => new Promise((res, rej) => {   // what the server kn
   r.on('error', rej); r.on('timeout', () => { r.destroy(); rej(new Error('timeout')); });
 });
 
-// Each window runs its own server on a free port (a fixed port can be set; if that port already serves Tolai it is reused).
+// Each window runs its own server on a free port (a fixed port can be set; if that port already serves Flightdeck it is reused).
 // Reusing someone else's server by default caused trouble: it may run without the right environment (e.g. no way to call `claude`).
 // The server runs in a process of its own (the editor's own runtime, as a plain Node): in the extension host, which every extension shares, reading a large session held them all,
 // Claude Code's included, for a second or more. If that process cannot be started, or ends three times in a minute, the server runs in the extension host as it used to.
@@ -55,7 +56,7 @@ function ensureServer() {
   const mine = (started = new Promise((resolve) => {
     if (inHost) return hostServer(wanted, resolve);
     let kid, done = false, ours = false;
-    try { kid = require('child_process').fork(path.join(__dirname, 'server.js'), [], { env: { ...process.env, ...serverEnv(), PORT: String(wanted), ELECTRON_RUN_AS_NODE: '1', TOLAI_CHILD: '1' }, stdio: ['ignore', 'ignore', 'ignore', 'ipc'] }); }
+    try { kid = require('child_process').fork(path.join(__dirname, 'server.js'), [], { env: { ...process.env, ...serverEnv(), PORT: String(wanted), ELECTRON_RUN_AS_NODE: '1', FLIGHTDECK_CHILD: '1' }, stdio: ['ignore', 'ignore', 'ignore', 'ipc'] }); }
     catch (e) { logErr('server process', e); inHost = true; return hostServer(wanted, resolve); }
     const late = setTimeout(() => { if (!done) { logErr('server process', new Error('no answer in 8 s')); done = true; inHost = true; try { kid.kill(); } catch {} hostServer(wanted, resolve); } }, 8000);   // an editor whose runtime cannot run as Node: the extension host it is
     kid.on('message', async (m) => {
@@ -76,19 +77,19 @@ function ensureServer() {
 let stopping = false;
 async function url() {
   const { port, error } = await ensureServer();
-  if (error) throw new Error(`Port ${port} is busy and not serving Tolai. Set tolai.port to 0 (automatic) or another port.`);
+  if (error) throw new Error(`Port ${port} is busy and not serving Flightdeck. Set flightdeck.port to 0 (automatic) or another port.`);
   const q = `?live=1&proj=${encodeURIComponent(projKey())}`;
   return `http://localhost:${port}/${q}`;
 }
 
 async function openPanel(pin) {   // pin: { id, proj } of the session to follow (from the status bar)
   opened();
-  if (panel) { try { panel.reveal(); if (pin && pin.id) panel.webview.postMessage({ tolai: 'pin', id: pin.id, proj: pin.proj }); return; } catch { panel = null; } }   // a disposed panel falls through and is recreated
+  if (panel) { try { panel.reveal(); if (pin && pin.id) panel.webview.postMessage({ flightdeck: 'pin', id: pin.id, proj: pin.proj }); return; } catch { panel = null; } }   // a disposed panel falls through and is recreated
   let u;
   try { u = await url(); } catch (e) { return vscode.window.showErrorMessage(e.message); }
   if (pin && pin.id) u += `&pin=${encodeURIComponent(pin.id)}&pproj=${encodeURIComponent(pin.proj || '')}`;   // the session the call opens on, and where it is kept (pproj). The window goes on following its own folder (proj): a Vibe or Codex session is kept under its tool, which is not a folder, and put in proj it left the window showing that tool's sessions only
   const ext = await vscode.env.asExternalUri(vscode.Uri.parse(u + '&embed=1'));
-  panel = vscode.window.createWebviewPanel('tolai', 'Tolai', vscode.ViewColumn.Beside, { enableScripts: true, retainContextWhenHidden: true });
+  panel = vscode.window.createWebviewPanel('flightdeck', 'Flightdeck', vscode.ViewColumn.Beside, { enableScripts: true, retainContextWhenHidden: true });
   relay(panel.webview); panel.webview.html = frameHtml(ext.toString(true));
   panel.onDidDispose(() => (panel = null));
 }
@@ -96,17 +97,17 @@ const frameHtml = (src) => `<!doctype html><html><head><meta charset="utf-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src http://localhost:* http://127.0.0.1:* https:; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
     <style>html,body{margin:0;height:100%;background:#12131a}iframe{border:0;width:100%;height:100vh}</style></head>
     <body><iframe src="${src}" allow="autoplay; clipboard-write"></iframe>
-    <script>const vs = acquireVsCodeApi(); const fr = document.querySelector('iframe'); addEventListener('message', (e) => { if (e.source === fr.contentWindow) { if (e.data && e.data.tolai) vs.postMessage(e.data); } else if (e.data && (e.data.tolai === 'pin' || e.data.tolai === 'answered' || e.data.tolai === 'lead')) fr.contentWindow.postMessage(e.data, '*'); });</script></body></html>`;
+    <script>const vs = acquireVsCodeApi(); const fr = document.querySelector('iframe'); addEventListener('message', (e) => { if (e.source === fr.contentWindow) { if (e.data && e.data.flightdeck) vs.postMessage(e.data); } else if (e.data && (e.data.flightdeck === 'pin' || e.data.flightdeck === 'answered' || e.data.flightdeck === 'lead')) fr.contentWindow.postMessage(e.data, '*'); });</script></body></html>`;
 // Messages from the page: open it in the browser, or open the draft of a problem report (https only, known sites only).
 // A link that carries a query (the draft of a report) is handed over as text: given as a Uri, VS Code decodes and re-encodes the query, and the draft arrives cut at its first "&" or "#".
 const LINK_HOSTS = /^(www\.)?github\.com$/, ARTIFACT_PATH = /^\/(code\/)?artifact\/[\w-]+$/;   // LINK_HOSTS: the project's issues (a problem report)
 const relay = (webview) => webview.onDidReceiveMessage((m) => {
   if (!m) return;
-  if (m.tolai === 'openBrowser') openBrowser();
-  if (m.tolai === 'openCharacters') openCharacters();
-  if (m.tolai === 'answer' && typeof m.id === 'string') { const a = answerHere(m.id); if (a && a.how === 'app' && a.app) webview.postMessage({ tolai: 'answered', how: 'app', app: String(a.app) }); }   // the page says where it waits
-  if (m.tolai === 'notify' && typeof m.text === 'string' && !(m.text.includes('✋') && cfg().get('notifyNeedsYou') !== false && !callInView() && Date.now() - needsTold < 60e3)) vscode.window.showInformationMessage('Tolai: ' + m.text.slice(0, 120));   // the page's own "may be waiting for you ✋", from a call out of view, a minute after the notification that names the session (see needsYou): the same news twice. Otherwise it is the only word of it (a stalled agent, a sub-agent's approval, a session of another folder)
-  if (m.tolai === 'openExternal') { try { const u = new URL(m.url); if (u.protocol === 'https:' && (LINK_HOSTS.test(u.hostname) || (u.hostname === 'claude.ai' && ARTIFACT_PATH.test(u.pathname)))) vscode.env.openExternal(u.search || u.hash ? u.toString() : vscode.Uri.parse(u.toString())); } catch {} }
+  if (m.flightdeck === 'openBrowser') openBrowser();
+  if (m.flightdeck === 'openCharacters') openCharacters();
+  if (m.flightdeck === 'answer' && typeof m.id === 'string') { const a = answerHere(m.id); if (a && a.how === 'app' && a.app) webview.postMessage({ flightdeck: 'answered', how: 'app', app: String(a.app) }); }   // the page says where it waits
+  if (m.flightdeck === 'notify' && typeof m.text === 'string' && !(m.text.includes('✋') && cfg().get('notifyNeedsYou') !== false && !callInView() && Date.now() - needsTold < 60e3)) vscode.window.showInformationMessage('Flightdeck: ' + m.text.slice(0, 120));   // the page's own "may be waiting for you ✋", from a call out of view, a minute after the notification that names the session (see needsYou): the same news twice. Otherwise it is the only word of it (a stalled agent, a sub-agent's approval, a session of another folder)
+  if (m.flightdeck === 'openExternal') { try { const u = new URL(m.url); if (u.protocol === 'https:' && (LINK_HOSTS.test(u.hostname) || (u.hostname === 'claude.ai' && ARTIFACT_PATH.test(u.pathname)))) vscode.env.openExternal(u.search || u.hash ? u.toString() : vscode.Uri.parse(u.toString())); } catch {} }
 });
 
 // Sidebar view: the same live call, in the activity bar.
@@ -134,11 +135,11 @@ async function followTab() {
     const { port, error } = await ensureServer(); if (error) return; const named = (list) => list.filter((r) => typeof r.title === 'string' && (cut ? one(r.title).startsWith(label) : one(r.title) === label));
     let rows = named(await getJson(port, '/api/board')); if (!rows.length) rows = named(await getJson(port, '/api/sessions'));   // a conversation of another day is no longer among the sessions of the moment: it is looked up in the whole list
     const r = rows.find((x) => ws && inWorkspace(x, ws)) || rows[0]; if (!r) return;
-    for (const w of [panel, side]) if (w) w.webview.postMessage({ tolai: 'pin', id: r.id, proj: r.proj, tab: true });
+    for (const w of [panel, side]) if (w) w.webview.postMessage({ flightdeck: 'pin', id: r.id, proj: r.proj, tab: true });
   } catch (e) { if (!/ECONNREFUSED|ECONNRESET|socket hang up|timeout|JSON/.test(String(e && e.message))) logErr('follow tab', e); }   // a server that is starting again is not an error
 }
 
-// "Needs you": a notification when a session the status bar counts starts to wait on you (a question, an approval, a plan), naming it and what it asks (tolai.notifyNeedsYou).
+// "Needs you": a notification when a session the status bar counts starts to wait on you (a question, an approval, a plan), naming it and what it asks (flightdeck.notifyNeedsYou).
 // Once when it starts to wait, then nothing until it waits again: never a reminder. Not while the call is in view (the page alerts itself),
 // nor while you are on that session's Claude Code tab (its question is in front of you). Windows on the same folder share a mark in the extension's folder: the first to tell it tells it.
 let needsTold = 0;   // when needsYou last showed a notification (the clock, not the scan's time)
@@ -164,7 +165,7 @@ claimNeeds.tidy = 0;
 function noteWindow() {
   try {
     const scheme = vscode.env.uriScheme; if (typeof scheme !== 'string' || !scheme || !vscode.env.asExternalUri) return;
-    Promise.resolve(vscode.env.asExternalUri(vscode.Uri.parse(scheme + '://dongphuongman.tolai/window'))).then((u) => { const m = /\bwindowId=(\d+)/.exec(String((u && u.query) || (u && u.toString && u.toString()) || '')); require('./server.js').noteEditor({ scheme, windowId: m ? m[1] : '' }); }, () => {});
+    Promise.resolve(vscode.env.asExternalUri(vscode.Uri.parse(scheme + '://dongphuongman.flightdeck/window'))).then((u) => { const m = /\bwindowId=(\d+)/.exec(String((u && u.query) || (u && u.toString && u.toString()) || '')); require('./server.js').noteEditor({ scheme, windowId: m ? m[1] : '' }); }, () => {});
   } catch {}
 }
 const openHere = (sid, fallback) => Promise.resolve(vscode.commands.executeCommand('claude-vscode.primaryEditor.open', sid)).then(undefined, () => { if (fallback) fallback(); });   // Claude Code's own command, the one its link runs: the session's tab, brought up (an older Claude Code without it: the fallback)
@@ -186,7 +187,7 @@ function barText(act) {   // the status bar's text, from the sessions it counts
   const free = turns.some((r) => !r.limit && !r.auth), lim = turns.find((r) => r.limit), out = turns.some((r) => r.auth);   // a session stopped on your usage limit, or on a login that is gone: not a turn you can take (as the CLI's status)
   const parts = []; if (blocked) parts.push('$(warning) ' + tt('{0} needs you', blocked)); if (working) parts.push('$(sync~spin) ' + tt('{0} working', working));
   if (!blocked && !working) { if (free) parts.push('$(check) ' + tt('your turn')); else { if (lim) { const at = String(lim.limit.resets || '').replace(/\s*\([^)]*\)\s*$/, ''); parts.push('⏳ ' + (at ? tt('usage limit · resets {0}', clip(at, 30)) : tt('usage limit'))); } if (out) parts.push('$(warning) ' + tt('logged out')); } }   /* the reset time without its zone (Europe/Paris) */
-  return '$(device-camera-video) ' + (parts.join(' · ') || 'Tolai');
+  return '$(device-camera-video) ' + (parts.join(' · ') || 'Flightdeck');
 }
 function needsYou(rows, now = Date.now()) {   // rows: those the status bar counts, read in a focused window
   const on = cfg().get('notifyNeedsYou') !== false, here = new Set();
@@ -206,7 +207,7 @@ function needsYou(rows, now = Date.now()) {   // rows: those the status bar coun
 async function openCharacters() {
   try {
     const dir = require('./server.js').charactersDir(); const fresh = !fs.existsSync(dir); fs.mkdirSync(dir, { recursive: true });
-    if (fresh) fs.writeFileSync(require('path').join(dir, 'README.txt'), 'Put your pixel art here (PNG, GIF, WebP, up to 300 KB each).\nlead.png = the lead · you.png = you · any other image = a sub-agent\nname-talk.png = optional open-mouth frame of name.png\nThen press Reload in the Tolai settings menu.\n');
+    if (fresh) fs.writeFileSync(require('path').join(dir, 'README.txt'), 'Put your pixel art here (PNG, GIF, WebP, up to 300 KB each).\nlead.png = the lead · you.png = you · any other image = a sub-agent\nname-talk.png = optional open-mouth frame of name.png\nThen press Reload in the Flightdeck settings menu.\n');
     vscode.env.openExternal(vscode.Uri.file(dir));
   } catch (e) { vscode.window.showErrorMessage(e.message); }
 }
@@ -219,23 +220,23 @@ let extCtx = null;
 const opened = () => {};
 
 let codex0, vibe0, agy0, reply0, team0;   // what the environment asked for, put back when the setting is on
-const serverEnv = () => ({ TOLAI_CLAUDE: cfg().get('claudePath') || '', TOLAI_CHARACTERS: cfg().get('charactersPath') || '', TOLAI_CODEX: cfg().get('codex') === false ? 'off' : codex0, TOLAI_VIBE: cfg().get('vibe') === false ? 'off' : vibe0, TOLAI_ANTIGRAVITY: cfg().get('antigravity') === false ? 'off' : agy0, TOLAI_LEAD_NAME: String(cfg().get('leadName') || '').trim() || undefined, TOLAI_REPLY: cfg().get('reply') ? 'on' : reply0, TOLAI_TEAM: cfg().get('team') === false ? 'off' : team0 });   // undefined: not set
+const serverEnv = () => ({ FLIGHTDECK_CLAUDE: cfg().get('claudePath') || '', FLIGHTDECK_CHARACTERS: cfg().get('charactersPath') || '', FLIGHTDECK_CODEX: cfg().get('codex') === false ? 'off' : codex0, FLIGHTDECK_VIBE: cfg().get('vibe') === false ? 'off' : vibe0, FLIGHTDECK_ANTIGRAVITY: cfg().get('antigravity') === false ? 'off' : agy0, FLIGHTDECK_LEAD_NAME: String(cfg().get('leadName') || '').trim() || undefined, FLIGHTDECK_REPLY: cfg().get('reply') ? 'on' : reply0, FLIGHTDECK_TEAM: cfg().get('team') === false ? 'off' : team0 });   // undefined: not set
 function activate(ctx) {
   extCtx = ctx;
-  try { process.env.TOLAI_HOST = `${vscode.env.appName || 'editor'} ${vscode.version || ''}`.trim(); } catch {}   // named in a problem report: VS Code, Cursor, VSCodium…
-  codex0 = process.env.TOLAI_CODEX; vibe0 = process.env.TOLAI_VIBE; agy0 = process.env.TOLAI_ANTIGRAVITY; reply0 = process.env.TOLAI_REPLY; team0 = process.env.TOLAI_TEAM;
+  try { process.env.FLIGHTDECK_HOST = `${vscode.env.appName || 'editor'} ${vscode.version || ''}`.trim(); } catch {}   // named in a problem report: VS Code, Cursor, VSCodium…
+  codex0 = process.env.FLIGHTDECK_CODEX; vibe0 = process.env.FLIGHTDECK_VIBE; agy0 = process.env.FLIGHTDECK_ANTIGRAVITY; reply0 = process.env.FLIGHTDECK_REPLY; team0 = process.env.FLIGHTDECK_TEAM;
   noteWindow();
   const applyPath = () => { const e = serverEnv(); for (const [k, v] of Object.entries(e)) { if (v == null) delete process.env[k]; else process.env[k] = v; } if (started) started.then((s) => { if (s.kid && s.kid.connected) s.kid.send({ env: Object.fromEntries(Object.entries(e).map(([k, v]) => [k, v === undefined ? null : v])) }); }).catch(() => {}); };   /* null: unset there too (JSON leaves out undefined) */   // here (the characters folder, a server in the extension host) and in the server's process
-  applyPath(); ctx.subscriptions.push(vscode.workspace.onDidChangeConfiguration((ev) => { if (ev.affectsConfiguration('tolai.claudePath') || ev.affectsConfiguration('tolai.charactersPath') || ev.affectsConfiguration('tolai.codex') || ev.affectsConfiguration('tolai.vibe') || ev.affectsConfiguration('tolai.antigravity') || ev.affectsConfiguration('tolai.leadName') || ev.affectsConfiguration('tolai.reply') || ev.affectsConfiguration('tolai.team')) applyPath(); if (ev.affectsConfiguration('tolai.leadName')) for (const w of [panel, side]) if (w) try { w.webview.postMessage({ tolai: 'lead', name: String(cfg().get('leadName') || '') }); } catch {} }));   // the lead's new name, to the calls open now (a page loaded later has it from the server)
+  applyPath(); ctx.subscriptions.push(vscode.workspace.onDidChangeConfiguration((ev) => { if (ev.affectsConfiguration('flightdeck.claudePath') || ev.affectsConfiguration('flightdeck.charactersPath') || ev.affectsConfiguration('flightdeck.codex') || ev.affectsConfiguration('flightdeck.vibe') || ev.affectsConfiguration('flightdeck.antigravity') || ev.affectsConfiguration('flightdeck.leadName') || ev.affectsConfiguration('flightdeck.reply') || ev.affectsConfiguration('flightdeck.team')) applyPath(); if (ev.affectsConfiguration('flightdeck.leadName')) for (const w of [panel, side]) if (w) try { w.webview.postMessage({ flightdeck: 'lead', name: String(cfg().get('leadName') || '') }); } catch {} }));   // the lead's new name, to the calls open now (a page loaded later has it from the server)
   ctx.subscriptions.push(
-    vscode.commands.registerCommand('tolai.open', openPanel),
-    vscode.commands.registerCommand('tolai.openInBrowser', openBrowser),
-    vscode.commands.registerCommand('tolai.openCharacters', openCharacters),
-    vscode.commands.registerCommand('tolai.focus', () => vscode.commands.executeCommand('workbench.view.extension.tolai')),
-    vscode.window.registerWebviewViewProvider('tolai.view', sidebar, { webviewOptions: { retainContextWhenHidden: true } }),
+    vscode.commands.registerCommand('flightdeck.open', openPanel),
+    vscode.commands.registerCommand('flightdeck.openInBrowser', openBrowser),
+    vscode.commands.registerCommand('flightdeck.openCharacters', openCharacters),
+    vscode.commands.registerCommand('flightdeck.focus', () => vscode.commands.executeCommand('workbench.view.extension.flightdeck')),
+    vscode.window.registerWebviewViewProvider('flightdeck.view', sidebar, { webviewOptions: { retainContextWhenHidden: true } }),
   );
   status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 90);
-  status.text = '$(device-camera-video) Tolai'; status.tooltip = tt('Open the live Tolai call'); status.command = 'tolai.open';
+  status.text = '$(device-camera-video) Flightdeck'; status.tooltip = tt('Open the live Flightdeck call'); status.command = 'flightdeck.open';
   status.show(); ctx.subscriptions.push(status);
   // Glanceable state without opening anything: counts for this workspace, red when a session waits for your answer. Reads the session files directly (no server needed).
   let target = null;
@@ -244,7 +245,7 @@ function activate(ctx) {
     if (polling) return; polling = true;
     try {
       const bar = cfg().get('statusBar'), tell = cfg().get('notifyNeedsYou') !== false;
-      if (!bar) { if (status.text !== '$(device-camera-video) Tolai') { status.text = '$(device-camera-video) Tolai'; status.backgroundColor = undefined; status.tooltip = tt('Open the live Tolai call'); } if (!tell) return needsYou([]); }   // counts off: the plain button stays (and the notifications, unless they are off too)
+      if (!bar) { if (status.text !== '$(device-camera-video) Flightdeck') { status.text = '$(device-camera-video) Flightdeck'; status.backgroundColor = undefined; status.tooltip = tt('Open the live Flightdeck call'); } if (!tell) return needsYou([]); }   // counts off: the plain button stays (and the notifications, unless they are off too)
       if (!vscode.window.state.focused) return;
       const key = projKey(), rows = require('./server.js').boardRows().filter((r) => (key ? inWorkspace(r, key) : !r.tmp)), now = Date.now();   // read here, as before (the ends of the transcripts only): no server process for a window whose call is never opened
       needsYou(rows, now); if (!bar) return;
@@ -252,11 +253,11 @@ function activate(ctx) {
       status.text = barText(act);
       status.backgroundColor = blocked ? new vscode.ThemeColor('statusBarItem.errorBackground') : undefined;
       const best = act.find((r) => r.state === 'blocked') || act.find((r) => r.state === 'working') || act.find((r) => r.state === 'waiting') || act[0] || null; target = best ? { id: best.id, proj: best.proj } : null;
-      status.tooltip = act.length ? [...act].sort((x, y) => (y.state === 'blocked') - (x.state === 'blocked')).slice(0, 6).map((r) => tipLine(r, now)).join('\n') + '\n\n' + tt('Click to open the call') : tt('Open the live Tolai call');
+      status.tooltip = act.length ? [...act].sort((x, y) => (y.state === 'blocked') - (x.state === 'blocked')).slice(0, 6).map((r) => tipLine(r, now)).join('\n') + '\n\n' + tt('Click to open the call') : tt('Open the live Flightdeck call');
     } catch (e) { logErr('status bar', e); } finally { polling = false; }
   };
-  ctx.subscriptions.push(vscode.commands.registerCommand('tolai.openStatus', () => openPanel(target)));
-  status.command = 'tolai.openStatus';
+  ctx.subscriptions.push(vscode.commands.registerCommand('flightdeck.openStatus', () => openPanel(target)));
+  status.command = 'flightdeck.openStatus';
   try { ctx.subscriptions.push(vscode.window.onDidChangeWindowState((s) => { if (s.focused) poll(); })); } catch {}   // refresh the moment the window regains focus
   try { ctx.subscriptions.push(vscode.window.tabGroups.onDidChangeTabs(followTab), vscode.window.tabGroups.onDidChangeTabGroups(followTab)); } catch {}
   const pollT = setInterval(poll, 4000); poll(); ctx.subscriptions.push({ dispose: () => clearInterval(pollT) });

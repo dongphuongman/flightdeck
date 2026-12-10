@@ -1,6 +1,6 @@
 {
-  "name": "tolai",
-  "displayName": "Tolai: Claude Code & Codex Agent Monitor",
+  "name": "flightdeck",
+  "displayName": "Flightdeck: Claude Code & Codex Agent Monitor",
   "description": "%extension.description%",
   "version": "0.2.0",
   "publisher": "dongphuongman",
@@ -35,86 +35,86 @@
   "contributes": {
     "commands": [
       {
-        "command": "tolai.open",
+        "command": "flightdeck.open",
         "title": "%command.open.title%"
       },
       {
-        "command": "tolai.openInBrowser",
+        "command": "flightdeck.openInBrowser",
         "title": "%command.openInBrowser.title%"
       },
       {
-        "command": "tolai.focus",
+        "command": "flightdeck.focus",
         "title": "%command.focus.title%"
       },
       {
-        "command": "tolai.openCharacters",
+        "command": "flightdeck.openCharacters",
         "title": "%command.openCharacters.title%"
       }
     ],
     "configuration": {
-      "title": "Tolai",
+      "title": "Flightdeck",
       "properties": {
-        "tolai.port": {
+        "flightdeck.port": {
           "type": "number",
           "default": 0,
           "description": "%config.port.description%"
         },
-        "tolai.autoOpen": {
+        "flightdeck.autoOpen": {
           "type": "boolean",
           "default": false,
           "description": "%config.autoOpen.description%"
         },
-        "tolai.onlyThisWorkspace": {
+        "flightdeck.onlyThisWorkspace": {
           "type": "boolean",
           "default": true,
           "description": "%config.onlyThisWorkspace.description%"
         },
-        "tolai.statusBar": {
+        "flightdeck.statusBar": {
           "type": "boolean",
           "default": true,
           "description": "%config.statusBar.description%"
         },
-        "tolai.notifyNeedsYou": {
+        "flightdeck.notifyNeedsYou": {
           "type": "boolean",
           "default": true,
           "description": "%config.notifyNeedsYou.description%"
         },
-        "tolai.codex": {
+        "flightdeck.codex": {
           "type": "boolean",
           "default": true,
           "description": "%config.codex.description%"
         },
-        "tolai.vibe": {
+        "flightdeck.vibe": {
           "type": "boolean",
           "default": true,
           "description": "%config.vibe.description%"
         },
-        "tolai.antigravity": {
+        "flightdeck.antigravity": {
           "type": "boolean",
           "default": true,
           "description": "%config.antigravity.description%"
         },
-        "tolai.reply": {
+        "flightdeck.reply": {
           "type": "boolean",
           "default": false,
           "description": "%config.reply.description%"
         },
-        "tolai.team": {
+        "flightdeck.team": {
           "type": "boolean",
           "default": true,
           "description": "%config.team.description%"
         },
-        "tolai.claudePath": {
+        "flightdeck.claudePath": {
           "type": "string",
           "default": "",
           "description": "%config.claudePath.description%"
         },
-        "tolai.charactersPath": {
+        "flightdeck.charactersPath": {
           "type": "string",
           "default": "",
           "description": "%config.charactersPath.description%"
         },
-        "tolai.leadName": {
+        "flightdeck.leadName": {
           "type": "string",
           "default": "",
           "maxLength": 24,
@@ -125,17 +125,17 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "tolai",
-          "title": "Tolai",
+          "id": "flightdeck",
+          "title": "Flightdeck",
           "icon": "media/icon.svg"
         }
       ]
     },
     "views": {
-      "tolai": [
+      "flightdeck": [
         {
           "type": "webview",
-          "id": "tolai.view",
+          "id": "flightdeck.view",
           "name": "%view.name%"
         }
       ]

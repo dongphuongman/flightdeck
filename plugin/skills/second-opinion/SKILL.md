@@ -3,14 +3,14 @@ name: second-opinion
 description: Get a second opinion from another model on a decision, a plan, a diff or a bug — Antigravity (Gemini), Codex (GPT), Mistral Vibe, Claude with another model, a model through `llm` (OpenAI, Gemini, Ollama…) or a command of the user's own — read-only, and continue the conversation with it. Use when the user asks for a second opinion, a review by another model, or to "ask AG / Codex / Mistral / Gemini / GPT / another model", or when the user (in this session or in their CLAUDE.md) asked you to consult another model at such moments; never on your own initiative otherwise.
 ---
 
-The user wants another model's view. Tolai's `ask` command runs a reviewer the user already has and is signed in to, read-only, and gives you its answer. The reviewer also joins Tolai's call as one of your sub-agents, named after its tool.
+The user wants another model's view. Flightdeck's `ask` command runs a reviewer the user already has and is signed in to, read-only, and gives you its answer. The reviewer also joins Flightdeck's call as one of your sub-agents, named after its tool.
 
 ## 1. Ask
 
 Run it from the project folder. It needs Node.js 18 or later. A reviewer can take a few minutes (Antigravity thinks before it writes): give the command a timeout of 10 minutes, or run it in the background and wait for it.
 
 ```bash
-npx -y tolai@1.54.1 ask "QUESTION" [--with NAME] [--diff [RANGE]] [--file PATH]...
+npx -y flightdeck@1.54.1 ask "QUESTION" [--with NAME] [--diff [RANGE]] [--file PATH]...
 ```
 
 - **The question** must stand on its own: the reviewer has not seen this conversation. Say what is being decided, the options, what you lean towards and why, and the constraints. One question per ask.
@@ -22,8 +22,8 @@ Every reviewer runs read-only (plan mode, a read-only sandbox, or no access to t
 
 ## 2. When it does not answer
 
-- `Which reviewer?` (exit 3): no default yet and several are installed. Ask the user once which one they want, from the list in the message, then run `npx -y tolai@1.54.1 ask --default NAME`, and ask again.
-- `… is not installed` or `No reviewer is installed`: tell the user, and name the ones Tolai can ask. Do not install anything yourself.
+- `Which reviewer?` (exit 3): no default yet and several are installed. Ask the user once which one they want, from the list in the message, then run `npx -y flightdeck@1.54.1 ask --default NAME`, and ask again.
+- `… is not installed` or `No reviewer is installed`: tell the user, and name the ones Flightdeck can ask. Do not install anything yourself.
 - `could not answer` with a quota, sign-in or price message: tell the user in one sentence; do not retry in a loop.
 - `This session already asked N times` (exit 4): the cap protects the user's quota. Ask the user before adding `--force`.
 - `Unknown command "ask"`: the app version this plugin runs is older than the command; tell the user to update the plugin.

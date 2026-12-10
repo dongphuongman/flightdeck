@@ -1,10 +1,10 @@
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
 // test/recent-claude-code.test.js: what recent Claude Code versions changed in the files the app reads. Sub-agents launched in the background (all of them, in VS Code and the desktop app, 2.1.302),
 // forks that start their file with a copy of the message that launched them (2.1.302), transcripts that also keep each request sent (lines of 100 KB and more, 2.1.300), idle compaction (2.1.299),
 // and what the app now shows from them: the cost Claude Code counted (2.1.300), the effort and the advisor of each agent (2.1.275). A transcript without them shows none of it.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-bg-')), PROJECTS = path.join(tmp, 'projects');
-Object.assign(process.env, { TOLAI_PREFS: path.join(tmp, 'prefs.json'), TOLAI_KOKORO_DIR: path.join(tmp, 'kokoro'), TOLAI_PROJECTS: PROJECTS, TOLAI_CC_SESSIONS: path.join(tmp, 'sessions'), TOLAI_CLAUDE: path.join(tmp, 'no-claude') });
+Object.assign(process.env, { FLIGHTDECK_PREFS: path.join(tmp, 'prefs.json'), FLIGHTDECK_KOKORO_DIR: path.join(tmp, 'kokoro'), FLIGHTDECK_PROJECTS: PROJECTS, FLIGHTDECK_CC_SESSIONS: path.join(tmp, 'sessions'), FLIGHTDECK_CLAUDE: path.join(tmp, 'no-claude') });
 
 const now = Date.now(), iso = (ago) => new Date(now - ago).toISOString(), id = (n) => `${String(n).repeat(8)}-${String(n).repeat(4)}-4${String(n).repeat(3)}-8${String(n).repeat(3)}-${String(n).repeat(12)}`;
 const DIR = path.join(PROJECTS, '-work-shop'), file = (n) => path.join(DIR, id(n) + '.jsonl'), sub = (n, aid) => path.join(DIR, id(n), 'subagents', 'agent-' + aid);

@@ -1,7 +1,7 @@
 'use strict';
 // Plan limits: how much of a subscription's 5-hour and weekly windows is used, and when each resets. Read only from files on this computer; nothing is fetched.
 // Claude Code (and Cowork, which runs on the same subscription), the freshest of:
-//  - limits.json beside the settings, written by `tolai statusline` from the rate_limits Claude Code hands its status line after each answer (subscribers only);
+//  - limits.json beside the settings, written by `flightdeck statusline` from the rate_limits Claude Code hands its status line after each answer (subscribers only);
 //  - the copy Claude Code keeps in .claude.json (cachedUsageUtilization), written when it fetched your usage itself (/usage): often hours or days old.
 // Codex: the rate_limits that every token_count record of its session files carries (primary and secondary windows, their length in minutes).
 // A window whose reset time has passed is dropped (it started again from 0, and what it is at now is unknown), and so is a reading older than STALE.
@@ -20,7 +20,7 @@ function result(windows, asOf, src, now) {   // the windows still running, or nu
 }
 
 // ---- Claude Code
-const savedFile = (dir) => process.env.TOLAI_LIMITS || path.join(dir, 'limits.json');
+const savedFile = (dir) => process.env.FLIGHTDECK_LIMITS || path.join(dir, 'limits.json');
 function save(dir, statusJson) {   // from the status line's JSON: keep its rate_limits, if it has any. Written only when they changed or a minute went by, so a status line redrawn often costs nothing
   const all = statusJson && statusJson.rate_limits; if (!all || typeof all !== 'object') return false;
   const rl = {}; for (const k of Object.keys(KEYS)) { const w = all[k]; if (w && typeof w === 'object' && typeof w.used_percentage === 'number') rl[k] = { used_percentage: w.used_percentage, resets_at: typeof w.resets_at === 'number' ? w.resets_at : typeof w.resets_at === 'string' ? w.resets_at.slice(0, 40) : null }; }   // only the percentages and reset times of the two windows, whatever else Claude Code may add

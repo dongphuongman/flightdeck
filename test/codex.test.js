@@ -1,8 +1,8 @@
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
 // test/codex.test.js: Codex sessions (codex.js) read as a call, next to a Claude Code session that must stay exactly as it was. Made-up rollout files in the two formats, a real server on a free port.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-codex-')), CX = path.join(tmp, 'codex'), PROJECTS = path.join(tmp, 'projects');
-process.env.TOLAI_PREFS = path.join(tmp, 'prefs.json'); process.env.TOLAI_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.TOLAI_PROJECTS = PROJECTS; process.env.TOLAI_CODEX = CX;
+process.env.FLIGHTDECK_PREFS = path.join(tmp, 'prefs.json'); process.env.FLIGHTDECK_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.FLIGHTDECK_PROJECTS = PROJECTS; process.env.FLIGHTDECK_CODEX = CX;
 const get = (port, p) => new Promise((res, rej) => http.get({ port, path: p }, (x) => { let b = ''; x.on('data', (d) => { b += d; }); x.on('end', () => res({ status: x.statusCode, json: () => JSON.parse(b) })); }).on('error', rej));
 const serve = async () => { const srv = require('../server.js').start(0); await new Promise((r) => srv.once('listening', r)); return { port: srv.address().port, stop: () => { srv.close(); require('../server.js').shutdown(); } }; };
 
@@ -174,21 +174,21 @@ test('the live call follows a Codex session: the newest session wins, a project 
 });
 
 test('Codex can be turned off, and is not looked for when the app is pointed at one folder of Claude Code sessions', () => {
-  const codex = require('../codex.js'), was = process.env.TOLAI_CODEX;
+  const codex = require('../codex.js'), was = process.env.FLIGHTDECK_CODEX;
   try {
     assert.equal(codex.sessions().length, 2);
     const HALF = '01a00000-0000-7000-8000-00000000000d', meta = JSON.stringify({ timestamp: new Date().toISOString(), type: 'session_meta', payload: { id: HALF, cwd: WORK, parent_thread_id: NEW } });
     fs.writeFileSync(fileOf(HALF), meta.slice(0, 90)); const t = new Date(Date.now() + 5000); fs.utimesSync(fileOf(HALF), t, t);   // a file caught while its first line is being written
-    process.env.TOLAI_CODEX = CX + path.sep; assert.equal(codex.sessions().length, 2);   // (another spelling of the folder: a fresh look at the files)
-    fs.writeFileSync(fileOf(HALF), meta + '\n'); process.env.TOLAI_CODEX = CX; assert.equal(codex.sessions().length, 2); assert.equal(codex.inProject(HALF, WORK.replace(/[^a-zA-Z0-9]/g, '-')), true);   // read again once whole: still not a session (another thread started it), and its folder is known
+    process.env.FLIGHTDECK_CODEX = CX + path.sep; assert.equal(codex.sessions().length, 2);   // (another spelling of the folder: a fresh look at the files)
+    fs.writeFileSync(fileOf(HALF), meta + '\n'); process.env.FLIGHTDECK_CODEX = CX; assert.equal(codex.sessions().length, 2); assert.equal(codex.inProject(HALF, WORK.replace(/[^a-zA-Z0-9]/g, '-')), true);   // read again once whole: still not a session (another thread started it), and its folder is known
     fs.unlinkSync(fileOf(HALF));
-    process.env.TOLAI_CODEX = 'off'; assert.equal(codex.home(), null); assert.deepEqual(codex.sessions(), []); assert.equal(codex.fileOf(NEW), null);
-    delete process.env.TOLAI_CODEX; assert.equal(codex.home(), null);   // TOLAI_PROJECTS is set (as in every other test file): the real ~/.codex is left alone
-  } finally { process.env.TOLAI_CODEX = was; }
+    process.env.FLIGHTDECK_CODEX = 'off'; assert.equal(codex.home(), null); assert.deepEqual(codex.sessions(), []); assert.equal(codex.fileOf(NEW), null);
+    delete process.env.FLIGHTDECK_CODEX; assert.equal(codex.home(), null);   // FLIGHTDECK_PROJECTS is set (as in every other test file): the real ~/.codex is left alone
+  } finally { process.env.FLIGHTDECK_CODEX = was; }
 });
 
 test('a thread Codex compressed (rollout….jsonl.zst) is listed, named and read like the others; the plain file wins while both exist; one compressed while it is open stays open', { skip: typeof require('zlib').zstdCompressSync !== 'function' && 'this Node has no zstd' }, async () => {
-  const zlib = require('zlib'), codex = require('../codex.js'), was = process.env.TOLAI_CODEX, fresh = () => { process.env.TOLAI_CODEX = process.env.TOLAI_CODEX === CX ? CX + path.sep : CX; };   // another spelling of the folder: a fresh look at the files
+  const zlib = require('zlib'), codex = require('../codex.js'), was = process.env.FLIGHTDECK_CODEX, fresh = () => { process.env.FLIGHTDECK_CODEX = process.env.FLIGHTDECK_CODEX === CX ? CX + path.sep : CX; };   // another spelling of the folder: a fresh look at the files
   const ZID = '01a00000-0000-7000-8000-00000000000e', BAD = '01a00000-0000-7000-8000-00000000000f', long = 'y'.repeat(200000), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   at(-7200000); const lines = [
     rec('session_meta', { id: ZID, timestamp: new Date(clock).toISOString(), cwd: WORK, originator: 'Codex Desktop', source: 'vscode' }),
@@ -214,5 +214,5 @@ test('a thread Codex compressed (rollout….jsonl.zst) is listed, named and read
     await sleep(100); assert.ok(!codex.sessions(500).some((x) => x.id === BAD)); assert.equal((await get(s.port, q(BAD))).status, 200);   // a file that is not zstd: not listed, an empty session when asked for by id, never a crash
     const z0 = zlib.zstdDecompressSync; zlib.zstdDecompressSync = undefined;   // a Node without zstd (VS Code's or Electron's may be older): the compressed threads are left out, as before
     try { fresh(); assert.ok(!codex.sessions(500).some((x) => x.id === ZID)); assert.equal(codex.fileOf(ZID), null); } finally { zlib.zstdDecompressSync = z0; }
-  } finally { s.stop(); for (const f of [plain, zst, bad]) fs.rmSync(f, { force: true }); process.env.TOLAI_CODEX = was; }
+  } finally { s.stop(); for (const f of [plain, zst, bad]) fs.rmSync(f, { force: true }); process.env.FLIGHTDECK_CODEX = was; }
 });

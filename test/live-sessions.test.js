@@ -58,7 +58,7 @@ test('live call: sessions, tabs and replays', { skip: missing || false, timeout:
   await t.test('in VS Code the call goes to the Claude Code tab you go to, and stays there until you type somewhere; what the agents write elsewhere does not take it back', async () => {
     const s = session(), old = path.join(tmp, 'projects', s.proj, 'old.jsonl'), ago = Date.now() - 45 * 60000; s.user('hello'); s.say('Ready.', { end: true });
     fs.writeFileSync(old, [{ type: 'user', message: { role: 'user', content: 'an older conversation' } }, { type: 'assistant', message: { id: 'o1', role: 'assistant', stop_reason: 'end_turn', content: [{ type: 'text', text: 'Done.' }] } }].map((r) => JSON.stringify({ timestamp: new Date(ago).toISOString(), ...r })).join('\n') + '\n'); fs.utimesSync(old, ago / 1000, ago / 1000);   // a second session of the same folder, quiet for long enough to have no tab of its own
-    const c = await open(s, true, '&embed=1'), tab = (id) => c.page.evaluate((proj, id) => window.postMessage({ tolai: 'pin', id, proj, tab: true }, '*'), s.proj, id);   // what extension.js sends when you change tab
+    const c = await open(s, true, '&embed=1'), tab = (id) => c.page.evaluate((proj, id) => window.postMessage({ flightdeck: 'pin', id, proj, tab: true }, '*'), s.proj, id);   // what extension.js sends when you change tab
     const at = () => c.page.evaluate(() => ({ id: S.cur && S.cur.id, row: !!document.querySelector('#tabs .stab') })), goes = (id) => c.until((k) => S.cur && S.cur.id === k, id);
     await c.quiet(500); assert.deepEqual(await at(), { id: 's', row: false });
     await tab('s'); await wait(2500); assert.deepEqual(await at(), { id: 's', row: false }, 'the tab of the session the call is in: nothing moves, no row of tabs');
@@ -101,7 +101,7 @@ test('live call: sessions, tabs and replays', { skip: missing || false, timeout:
     assert.ok(!(await c.page.evaluate(() => document.querySelector('#tabs').textContent)).includes('📌'), 'the visitor takes the call there without pinning it'); await c.page.click('#tabs .stab.on'); await wait(1500); assert.deepEqual([await at(), await c.page.evaluate(() => document.querySelector('#tabs .stab.on').textContent.includes('📌'))], ['b', true], 'a click on the call’s own tab pins it there');
     q.user('Third session'); await goes('q'); await rowIs(['First session turn', 'Second session turn', '>Third session working']);   // a third one is started while the call was kept in the second: it goes there, nothing was to be let go first
     await tabOf('First session'); await goes('s'); await rowIs(['>First session turn', 'Second session turn', 'Third session working']);
-    const CC = process.env.TOLAI_CC_SESSIONS, qst = (st) => { fs.mkdirSync(CC, { recursive: true }); fs.writeFileSync(path.join(CC, '2.json'), JSON.stringify({ pid: process.pid, sessionId: 'q', status: st, ...(st === 'waiting' ? { waitingFor: 'input needed' } : {}), statusUpdatedAt: Date.now() })); };   // what Claude Code writes while its question is open, then once it is answered: a question alone in the transcript is only a guess, which never brings a visitor
+    const CC = process.env.FLIGHTDECK_CC_SESSIONS, qst = (st) => { fs.mkdirSync(CC, { recursive: true }); fs.writeFileSync(path.join(CC, '2.json'), JSON.stringify({ pid: process.pid, sessionId: 'q', status: st, ...(st === 'waiting' ? { waitingFor: 'input needed' } : {}), statusUpdatedAt: Date.now() })); };   // what Claude Code writes while its question is open, then once it is answered: a question alone in the transcript is only a guess, which never brings a visitor
     const ask = () => { const tid = q.tool('AskUserQuestion', { questions: [{ question: 'Which one?', header: 'Choice', options: [{ label: 'A', description: 'a' }, { label: 'B', description: 'b' }], multiSelect: false }] }); qst('waiting'); return tid; }, first = ask();
     await comes('blocked'); v = await visitor(); assert.match(v.says, /Third session/); assert.match(v.says, /question/); await rowIs(['>First session turn', 'Second session turn', 'Third session blocked']);   // a question: said as such, in red
     await c.page.click('#visit .vx'); assert.equal(await visitor(), null, '✕ sends the visitor away'); assert.equal(await at(), 's'); const visited = Date.now();
@@ -116,7 +116,7 @@ test('live call: sessions, tabs and replays', { skip: missing || false, timeout:
   });
 
   await t.test('a session of another tool in the same folder has its tab, which names the tool; in its call the lead says it too', async () => {
-    const s = session(), VB = path.join(tmp, 'vibe'), vid = 'session_20261013_100000_abcd1234', vd = path.join(VB, 'logs', 'session', vid), ago = Date.now() - 180000; process.env.TOLAI_VIBE = VB; fs.mkdirSync(vd, { recursive: true });
+    const s = session(), VB = path.join(tmp, 'vibe'), vid = 'session_20261013_100000_abcd1234', vd = path.join(VB, 'logs', 'session', vid), ago = Date.now() - 180000; process.env.FLIGHTDECK_VIBE = VB; fs.mkdirSync(vd, { recursive: true });
     fs.writeFileSync(path.join(vd, 'meta.json'), JSON.stringify({ start_time: new Date(ago - 60000).toISOString(), environment: { working_directory: '/' + s.proj.slice(1) }, child_sessions: [], title: 'Review the diff' }));   // a Mistral Vibe session started in the folder of the Claude Code one, in a terminal
     fs.writeFileSync(path.join(vd, 'messages.jsonl'), [{ role: 'user', content: 'Review the diff' }, { role: 'assistant', content: 'Nothing to change.' }].map((l) => JSON.stringify(l)).join('\n') + '\n'); fs.utimesSync(path.join(vd, 'messages.jsonl'), ago / 1000, ago / 1000);
     s.user('Claude session'); s.say('Ready.', { end: true }); const c = await open(s);
@@ -125,12 +125,12 @@ test('live call: sessions, tabs and replays', { skip: missing || false, timeout:
     await c.page.click('#tabs .stab:not(.on):not(.all)'); await c.until((id) => S.cur && S.cur.id === id, vid); await c.until(`(${tabs})() === 'Claude session|>[Vibe] Review the diff'`); await c.until(() => { const r = document.querySelector('#roster .rr[data-id="main"] .ro'); return r && r.textContent === 'Lead · Vibe'; });
     const was = await c.page.evaluate(() => prefs.proj || ''); await c.page.evaluate((id) => openSession('_vibe', id), vid); await wait(1500);   // the same session opened from the Sessions view or from ⋯
     assert.deepEqual(await c.page.evaluate(() => ({ id: S.cur && S.cur.id, to: S.pick && S.pick.id, proj: prefs.proj || '' })), { id: vid, to: vid, proj: was }, 'the call is kept there, and the project to follow is not “Mistral Vibe”: it used to be, and a window with no folder then never showed a Claude Code session again');
-    assert.notEqual(JSON.parse(fs.readFileSync(process.env.TOLAI_PREFS, 'utf8')).proj, '_vibe', 'nor is it saved');
+    assert.notEqual(JSON.parse(fs.readFileSync(process.env.FLIGHTDECK_PREFS, 'utf8')).proj, '_vibe', 'nor is it saved');
     await c.close();
     const d = await open(s, true, `&pin=${vid}&pproj=_vibe`), both = `(${tabs})().split('|').sort().join('|')`;   // the call as the VS Code status bar opens it on the Vibe session: kept there, in a window that still follows its folder
     await d.until(`${both} === '>[Vibe] Review the diff|Claude session'`, null, 30000); assert.deepEqual(await d.page.evaluate(() => ({ id: S.cur.id, to: S.pick && S.pick.id, at: S.pick && S.pick.proj })), { id: vid, to: vid, at: '_vibe' });
     s.user('Back to this one'); await d.until(() => S.cur && S.cur.id === 's' && !S.pick); await d.until(`${both} === '>Claude session|[Vibe] Review the diff'`);   // you type in the Claude Code session of the folder: the call goes there. Opened on a Vibe session, the window used to stay among the Vibe sessions
-    await d.close(); delete process.env.TOLAI_VIBE;
+    await d.close(); delete process.env.FLIGHTDECK_VIBE;
   });
 
   await t.test('an editor open on another folder than the sessions: the call goes to the latest session of anywhere, and the tabs show the others too', async () => {
@@ -147,7 +147,7 @@ test('live call: sessions, tabs and replays', { skip: missing || false, timeout:
   });
 
   await t.test('a menu left open for minutes, the call opened on it: the lead needs you and shows what it asks, not "your turn"', async () => {
-    const s = session(), at = Date.now() - 300000, CC = process.env.TOLAI_CC_SESSIONS; s.user('Build it', at - 60000); s.tool('Bash', { command: 'npm run build', description: 'Build' }, { at });
+    const s = session(), at = Date.now() - 300000, CC = process.env.FLIGHTDECK_CC_SESSIONS; s.user('Build it', at - 60000); s.tool('Bash', { command: 'npm run build', description: 'Build' }, { at });
     fs.mkdirSync(CC, { recursive: true }); fs.writeFileSync(path.join(CC, '1.json'), JSON.stringify({ pid: process.pid, sessionId: 's', status: 'waiting', waitingFor: 'permission prompt', statusUpdatedAt: at + 5000 }));   // what Claude Code writes while its permission menu is open
     const c = await open(s);
     try {

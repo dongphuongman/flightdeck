@@ -1,8 +1,8 @@
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
 // test/cowork.test.js: the sessions of Cowork (a tab of the Claude desktop app), kept in the app's own folder in the format of Claude Code, against a real server on a free port
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-cowork-')), PROJECTS = path.join(tmp, 'projects'), CW = path.join(tmp, 'Claude', 'local-agent-mode-sessions');
-process.env.TOLAI_PREFS = path.join(tmp, 'prefs.json'); process.env.TOLAI_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.TOLAI_PROJECTS = PROJECTS; process.env.TOLAI_COWORK = CW;
+process.env.FLIGHTDECK_PREFS = path.join(tmp, 'prefs.json'); process.env.FLIGHTDECK_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.FLIGHTDECK_PROJECTS = PROJECTS; process.env.FLIGHTDECK_COWORK = CW;
 const get = (port, p) => new Promise((res, rej) => { http.get({ port, path: p }, (x) => { let b = ''; x.on('data', (d) => { b += d; }); x.on('end', () => res({ status: x.statusCode, json: (() => { try { return JSON.parse(b); } catch { return null; } })() })); }).on('error', rej); });
 const talk = (ask, answer) => [{ type: 'user', timestamp: '2026-10-13T10:00:00Z', message: { role: 'user', content: ask } }, { type: 'assistant', timestamp: '2026-10-13T10:00:05Z', message: { role: 'assistant', stop_reason: 'end_turn', content: [{ type: 'text', text: answer }] } }].map((r) => JSON.stringify(r)).join('\n') + '\n';
 const S1 = '11111111-1111-4111-8111-111111111111', S2 = '22222222-2222-4222-8222-222222222222', CC = '33333333-3333-4333-8333-333333333333';
@@ -35,12 +35,12 @@ test('Cowork sessions are listed under Cowork with the name the app gave them, a
   } finally { srv.close(); core.shutdown(); }
 });
 test('Cowork sessions are left out when turned off, and when the app is pointed at one folder without being asked for them', async () => {
-  const core = require('../server.js'), keep = process.env.TOLAI_COWORK, later = () => new Promise((r) => setTimeout(r, 1300));   // the call goes by the list of sessions, which is worked out at most once every 1.2 s
+  const core = require('../server.js'), keep = process.env.FLIGHTDECK_COWORK, later = () => new Promise((r) => setTimeout(r, 1300));   // the call goes by the list of sessions, which is worked out at most once every 1.2 s
   try {
-    process.env.TOLAI_COWORK = 'off'; await later(); assert.equal(core.currentSession('', null, null).id, CC); assert.deepEqual(core.currentSession('_cowork', { proj: '_cowork', id: S2 }, null), core.currentSession('_cowork', null, null));
-    delete process.env.TOLAI_COWORK; await later(); assert.equal(core.currentSession('', null, null).id, CC);   // TOLAI_PROJECTS is set (as in every other test file): the real folder of the desktop app is left alone
-    process.env.TOLAI_COWORK = CW; await later(); assert.equal(core.currentSession('', null, null).id, S1);
-  } finally { process.env.TOLAI_COWORK = keep; }
+    process.env.FLIGHTDECK_COWORK = 'off'; await later(); assert.equal(core.currentSession('', null, null).id, CC); assert.deepEqual(core.currentSession('_cowork', { proj: '_cowork', id: S2 }, null), core.currentSession('_cowork', null, null));
+    delete process.env.FLIGHTDECK_COWORK; await later(); assert.equal(core.currentSession('', null, null).id, CC);   // FLIGHTDECK_PROJECTS is set (as in every other test file): the real folder of the desktop app is left alone
+    process.env.FLIGHTDECK_COWORK = CW; await later(); assert.equal(core.currentSession('', null, null).id, S1);
+  } finally { process.env.FLIGHTDECK_COWORK = keep; }
 });
 test('a task Cowork runs on a schedule is nobody typing: it does not take the call from the session you went to; and Cowork sessions take no place of a Claude Code session in the list or on the board', async () => {
   const core = require('../server.js'), later = () => new Promise((r) => setTimeout(r, 3200));   // the folders of Cowork are looked at once every 3 s

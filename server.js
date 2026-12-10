@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Tolai: turns Claude Code session transcripts into a replayable "team call" timeline.
+// Flightdeck: turns Claude Code session transcripts into a replayable "team call" timeline.
 // No dependencies. Run: node server.js  → http://localhost:4747
+require('./legacy.js').env();   // TOLAI_* still counts (Flightdeck was called Tolai)
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -9,13 +10,13 @@ const crypto = require('crypto');
 const codex = require('./codex.js');     // Codex sessions, read as the same call (see codex.js)
 const vibe = require('./vibe.js');       // Mistral Vibe sessions, the same way (see vibe.js)
 const ask = require('./ask.js');   // second opinions (ask.js): a reviewer's session joins the call of the session that asked, as a sub-agent, and is not listed on its own
-const teamApi = require('./team-api.js');   // the Team panel: rooms, messages and workers driven from the call (see team-api.js); on unless TOLAI_TEAM=off
+const teamApi = require('./team-api.js');   // the Team panel: rooms, messages and workers driven from the call (see team-api.js); on unless FLIGHTDECK_TEAM=off
 const team = require('./team.js');   // the agents' room (team.js): the sessions a session messaged join its call, their messages as what they say to one another
 const antigravity = require('./antigravity.js');   // Antigravity CLI sessions, the same way (see antigravity.js)
 const limits = require('./limits.js');   // plan limits (5-hour and weekly windows), read from local files only (see limits.js)
 const steps = require('./steps.js');   // what kind of step each call was (read, test, delete…), and whether a command runs tests (see steps.js)
 const boards = require('./boards.js');   // Claude Whiteboards and Sheets, drawn again from the session's writes for the shared screen (see boards.js)
-const reply = require('./reply.js');     // the human's line, typed into the session's tmux pane (see reply.js); off unless TOLAI_REPLY=on
+const reply = require('./reply.js');     // the human's line, typed into the session's tmux pane (see reply.js); off unless FLIGHTDECK_REPLY=on
 const SOURCES = [codex, vibe, antigravity], sourceOf = (proj) => SOURCES.find((m) => m.PROJ === proj) || null, guard = (fn, or) => { try { return fn(); } catch (e) { logError('reader', e); return or; } };   // guard: a session of another tool that cannot be read costs that session, never the list   // the tools other than Claude Code: each lists its sessions under one made-up project
 const kokoro = require('./kokoro.js');   // natural voices, installed on demand (see kokoro.js)
 const zlib = require('zlib');
@@ -23,13 +24,13 @@ const { execFileSync, execFile } = require('child_process');
 
 const PORT = process.env.PORT || 4747;
 const REPLY_TOKEN = crypto.randomBytes(24).toString('hex'), replyTokenOk = (t) => { if (typeof t !== 'string') return false; const a = Buffer.from(t), b = Buffer.from(REPLY_TOKEN); return a.length === b.length && crypto.timingSafeEqual(a, b); };   // made at each start, given only to the page through /api/prefs.js
-// Same place Claude Code writes to: honours CLAUDE_CONFIG_DIR (custom config dirs are common on Linux); TOLAI_PROJECTS overrides it.
-const CLAUDE_HOME = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), ONE_FOLDER = !!process.env.TOLAI_PROJECTS, EXTRA_HOMES = String(process.env.TOLAI_CLAUDE_DIRS || '');
-const ROOT = process.env.TOLAI_PROJECTS || path.join(CLAUDE_HOME, 'projects');
+// Same place Claude Code writes to: honours CLAUDE_CONFIG_DIR (custom config dirs are common on Linux); FLIGHTDECK_PROJECTS overrides it.
+const CLAUDE_HOME = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), ONE_FOLDER = !!process.env.FLIGHTDECK_PROJECTS, EXTRA_HOMES = String(process.env.FLIGHTDECK_CLAUDE_DIRS || '');
+const ROOT = process.env.FLIGHTDECK_PROJECTS || path.join(CLAUDE_HOME, 'projects');
 // Some people keep one Claude Code folder per account, each started with its own CLAUDE_CONFIG_DIR (alias claude-pro="CLAUDE_CONFIG_DIR=~/.claude-pro claude", issue #9): the app is started without it and would read neither.
-// So every such folder is read too: ~/.claude, each ~/.claude-<name> (or .claude_<name>, .claude.<name>) that holds a projects folder, and the ones TOLAI_CLAUDE_DIRS names ("off": none of them). The one of this process comes first.
+// So every such folder is read too: ~/.claude, each ~/.claude-<name> (or .claude_<name>, .claude.<name>) that holds a projects folder, and the ones FLIGHTDECK_CLAUDE_DIRS names ("off": none of them). The one of this process comes first.
 // A ~/.claude-<name> is an account only if Claude Code was started with it: it then keeps its own .claude.json there (.config.json for one an old Claude Code made, .claude-custom-oauth.json…; the default one is in the home folder, so a copy of ~/.claude has none), and its name does not end like a backup's (.bak, -old, " copy 2", -20251001…).
-// A session id is unique, so a session found in two folders (a copy) is taken from the one whose last record is the latest (resumed there), then the larger, then the first: a copy made with cp -r has fresh file dates, which say nothing. With TOLAI_PROJECTS (--projects, the tests) that one folder alone is read, as before.
+// A session id is unique, so a session found in two folders (a copy) is taken from the one whose last record is the latest (resumed there), then the larger, then the first: a copy made with cp -r has fresh file dates, which say nothing. With FLIGHTDECK_PROJECTS (--projects, the tests) that one folder alone is read, as before.
 const sizeOf = (f) => { try { return fs.statSync(f).size; } catch { return -1; } };   // -1 for a file that is gone: an empty one still counts
 const isFile = (f) => { try { return fs.statSync(f).isFile(); } catch { return false; } };
 const stampMemo = new Map();
@@ -41,7 +42,7 @@ function lastStamp(f) {   // the time of a transcript's last record, read from i
 const fuller = (a, b) => { const sa = sizeOf(a), sb = sizeOf(b); if (sa === sb) return false; const ta = lastStamp(a), tb = lastStamp(b); return ta !== tb ? ta > tb : sa > sb; };   // of two copies of one session, a the one to read: written later, or holding more. The same size: a copy left as it was, b (the first) without reading either
 let homesMemo = { at: 0, list: [] };
 function claudeHomes() {   // [CLAUDE_HOME, the other folders that hold sessions]; looked for again every 30 s, for an account added while the app runs
-  if (ONE_FOLDER || /^(0|off|no|false)$/i.test(EXTRA_HOMES.trim())) return [CLAUDE_HOME];   // TOLAI_CLAUDE_DIRS=off: that one folder (the command line's --config)
+  if (ONE_FOLDER || /^(0|off|no|false)$/i.test(EXTRA_HOMES.trim())) return [CLAUDE_HOME];   // FLIGHTDECK_CLAUDE_DIRS=off: that one folder (the command line's --config)
   const now = Date.now(); if (now - homesMemo.at < 30e3) return homesMemo.list;
   const home = os.homedir(), real = (d) => { try { return fs.statSync(d).isDirectory() ? fs.realpathSync(d) : ''; } catch { return ''; } };
   let names = []; try { names = fs.readdirSync(home).filter((n) => /^\.claude[-_.][^\\/]+$/.test(n) && !/([-_.~ ](bak|bkp|backup|old|orig|copy|save|saved|prev|archive|snapshot)[\dT_.-]*| \(copy( \d+)?\)| \d+|[-_.]\d{6,}[\dT_.-]*|~)$/i.test(n) && ['.claude.json', '.config.json', '.claude-custom-oauth.json'].some((j) => isFile(path.join(home, n, j)))).sort(); } catch {}
@@ -55,12 +56,12 @@ const projRoots = () => { const h = claudeHomes(); return h.length < 2 ? [ROOT] 
 const PUBLIC = path.join(__dirname, 'public');
 // Cowork, a tab of the Claude desktop app, keeps each of its sessions in the app's own folder, in the format of Claude Code: <folder>/<account>/<organisation>/<session>/.claude/projects/<project>/<id>.jsonl.
 // They are listed under one made-up project, as the sessions of the other tools are, and read like any Claude Code session from there on.
-// Where: TOLAI_COWORK (a folder; "0" or "off" turns them off), else where the desktop app keeps its files on this system. When TOLAI_PROJECTS points the app at one folder (--projects, the tests), only if asked for.
+// Where: FLIGHTDECK_COWORK (a folder; "0" or "off" turns them off), else where the desktop app keeps its files on this system. When FLIGHTDECK_PROJECTS points the app at one folder (--projects, the tests), only if asked for.
 const COWORK = '_cowork';
 function coworkHomes() {
-  const v = process.env.TOLAI_COWORK, home = os.homedir(), sub = 'local-agent-mode-sessions';
+  const v = process.env.FLIGHTDECK_COWORK, home = os.homedir(), sub = 'local-agent-mode-sessions';
   if (v != null) return /^(0|off|no|false)?$/i.test(v.trim()) ? [] : [v];
-  if (process.env.TOLAI_PROJECTS) return [];
+  if (process.env.FLIGHTDECK_PROJECTS) return [];
   if (process.platform === 'darwin') return [path.join(home, 'Library', 'Application Support', 'Claude', sub)];
   if (process.platform !== 'win32') return [path.join(process.env.XDG_CONFIG_HOME || path.join(home, '.config'), 'Claude', sub)];
   const local = process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), out = [path.join(process.env.APPDATA || path.join(home, 'AppData', 'Roaming'), 'Claude', sub)];
@@ -157,10 +158,10 @@ const absPath = (f, cwd) => (/^~([\\/]|$)/.test(f) ? path.join(os.homedir(), f.s
 // a: what it did · x, y: where it clicked, in the frame of the page's screenshots · t: what it typed or the key it pressed · u: the address it went to · q: what it looked for · n: its own one-line account of the step
 // Claude Preview (the desktop app's preview of a local server, mcp__Claude_Preview__preview_*, also offered by its browser) is one too: its steps are named after the tool, without "preview_" (start, eval, resize, screenshot, logs, stop…).
 const BROWSER_MCP = /^mcp__(?:[^_]+__)?(claude-in-chrome|Claude_in_Chrome|Claude_Browser|Claude_Preview|playwright_visible|playwright)__/;   // playwright: Playwright MCP (browser_navigate, browser_click…), the browser of the team's background agents
-// Playwright MCP saves its screenshots as files (--output-dir: the folder "playwright" beside the team's, which Tolai's set-up gives it) and answers with their path: the call shows them as the picture of that call.
+// Playwright MCP saves its screenshots as files (--output-dir: the folder "playwright" beside the team's, which Flightdeck's set-up gives it) and answers with their path: the call shows them as the picture of that call.
 // Only a file of that folder, named in the answer, is ever read; pwShots remembers which call took which, for /api/media.
 const PW_SHOT = /\[Screenshot[^\]]*\]\(([^)\s]+\.(?:png|jpe?g))\)/i, PW_TOOL = /^mcp__(?:[^_]+__)?playwright(?:_visible)?__/, pwShots = new Map();
-const pwDir = () => process.env.TOLAI_PLAYWRIGHT_DIR || path.join(path.dirname(require('./team.js').file('x').replace(/[\\/]x$/, '')), 'playwright');
+const pwDir = () => process.env.FLIGHTDECK_PLAYWRIGHT_DIR || path.join(path.dirname(require('./team.js').file('x').replace(/[\\/]x$/, '')), 'playwright');
 function pwShot(name, text, id) {   // 1 when the answer of a Playwright call names a screenshot that is there, 0 otherwise
   const m = PW_TOOL.test(name || '') && typeof text === 'string' ? PW_SHOT.exec(text) : null, base = m ? path.basename(m[1]) : '';
   if (!/^[\w.\-]{1,160}\.(png|jpe?g)$/i.test(base) || !id) return 0;
@@ -358,12 +359,12 @@ function subFiles(proj, id) {
   return out;
 }
 const subFilesOf = (proj, id) => { const sx = sourceOf(proj), own = sx && sx.subFiles ? guard(() => sx.subFiles(id), null) || Object.assign([], { dirs: [], journals: [] }) : null, out = own ? Object.assign([...own], { dirs: own.dirs || [], journals: own.journals || [] }) : subFiles(proj, id);   /* a copy: a reader may keep its list */ if (!sx || !sx.subFiles) for (const x of reviewerSubs(id)) out.push(x); for (const x of teamSubs(proj, id)) out.push(x); return out; };   // Mistral Vibe keeps its sub-agents its own way; a Claude Code session also has the reviewers it asked (ask.js)
-// The reviewers a session asked for a second opinion (`tolai ask`, noted in ask.js's links): each one a sub-agent of its lead. A Claude Code reviewer, or one ask.js wrote the transcript of, is
+// The reviewers a session asked for a second opinion (`flightdeck ask`, noted in ask.js's links): each one a sub-agent of its lead. A Claude Code reviewer, or one ask.js wrote the transcript of, is
 // read as any sub-agent; one of another tool is handed over whole by its reader (lazy: only when the call is built) and renamed (foreign). The last twelve of a session.
 const REVIEW_TOOL = { _codex: 'codex', _vibe: 'vibe', _antigravity: 'antigravity' }, reviewerIds = () => guard(() => ask.links().ids, new Set()), isReviewerOf = (ids, proj, id) => ids.size > 0 && ids.has((REVIEW_TOOL[proj] || 'claude') + ':' + id);
-// Tolai shows only the sessions of its team rooms (team.js members(): in a room now, in a message, owner of a task; or started by a worker or a hand-off, known by its first prompt).
-// TOLAI_ALL_SESSIONS=1, or the setting "Show every session on this computer" (prefs.allSessions), shows every session as before. The demo is always shown.
-const allSessions = () => process.env.TOLAI_ALL_SESSIONS === '1' || (process.env.TOLAI_ALL_SESSIONS !== '0' && !!(readPrefs() || {}).allSessions);
+// Flightdeck shows only the sessions of its team rooms (team.js members(): in a room now, in a message, owner of a task; or started by a worker or a hand-off, known by its first prompt).
+// FLIGHTDECK_ALL_SESSIONS=1, or the setting "Show every session on this computer" (prefs.allSessions), shows every session as before. The demo is always shown.
+const allSessions = () => process.env.FLIGHTDECK_ALL_SESSIONS === '1' || (process.env.FLIGHTDECK_ALL_SESSIONS !== '0' && !!(readPrefs() || {}).allSessions);
 const briefSeen = new Map();   /* "proj/id" -> true, or false once the first prompt was read and is no worker's */
 function teamShown(proj, id, set) {
   if (proj === '_demo') return true;
@@ -371,7 +372,7 @@ function teamShown(proj, id, set) {
   if (tool && (set || guard(() => team.members(), new Set())).has(tool + ':' + id)) return true;
   const k = proj + '/' + id; if (briefSeen.has(k)) return briefSeen.get(k);
   const sx = sourceOf(proj), f = sx ? guard(() => sx.fileOf(id), '') : path.join(projDir(proj, id), id + '.jsonl'); let head = ''; try { head = f ? readHead(f, 32 * 1024) : ''; } catch {}
-  const yes = head.includes(team.BRIEF_MARK); if (yes || head.length >= 32 * 1024 || /"type":"user"|"role":"user"/.test(head)) { if (briefSeen.size > 5000) briefSeen.clear(); briefSeen.set(k, yes); }
+  const yes = head.includes(team.BRIEF_MARK) || head.includes(team.BRIEF_OLD); if (yes || head.length >= 32 * 1024 || /"type":"user"|"role":"user"/.test(head)) { if (briefSeen.size > 5000) briefSeen.clear(); briefSeen.set(k, yes); }
   return yes;
 }
 const teamFilter = () => { if (allSessions()) return () => true; const set = guard(() => team.members(), new Set()); return (proj, id) => teamShown(proj, id, set); };
@@ -591,7 +592,7 @@ function listSessions() {
   const out = listSessions0(); sessionsMemo = { at: Date.now(), rows: out }; return out;
 }
 function listSessions0(since) {   // since: every session written since then, however many (the day report), instead of the most recent ones
-  const rows = [], rv0 = reviewerIds(), ok = since != null ? () => true : teamFilter(), skip = (proj, id) => isReviewerOf(rv0, proj, id) || !ok(proj, id);   /* ok: Tolai's sessions only (teamFilter); the day report reads every one */   // rv: second-opinion reviewers, shown in the call of the session that asked them, not as sessions of their own
+  const rows = [], rv0 = reviewerIds(), ok = since != null ? () => true : teamFilter(), skip = (proj, id) => isReviewerOf(rv0, proj, id) || !ok(proj, id);   /* ok: Flightdeck's sessions only (teamFilter); the day report reads every one */   // rv: second-opinion reviewers, shown in the call of the session that asked them, not as sessions of their own
   for (const m of SOURCES) for (const r of guard(() => m.sessions(since != null ? 2000 : 30), [])) if (!skip(m.PROJ, r.id)) rows.push({ proj: m.PROJ, id: r.id, mtime: r.mtime, size: r.size, agents: guard(() => (m.subCount ? m.subCount(r.id) : m.subFiles ? m.subFiles(r.id).length : 0), 0), cx: r, src: m });
   for (const proj of projects()) {
     for (const { id, file } of transcripts(proj)) {
@@ -705,7 +706,7 @@ const menuOf = (b) => {   // what a menu waiting for you shows, from the call it
 };
 // Claude Code also keeps <config>/sessions/<pid>.json for each open session: its status (busy, idle, or waiting while a menu waits for your answer: a permission, a question) and since when.
 // It is the only sign of a Bash approval: in the transcript, a command waiting for your go-ahead looks just like one that runs. A file whose process has ended is left out.
-const CC_SESSIONS = process.env.TOLAI_CC_SESSIONS || path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'sessions'), CC_SESSIONS_SET = !!process.env.TOLAI_CC_SESSIONS;
+const CC_SESSIONS = process.env.FLIGHTDECK_CC_SESSIONS || path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'sessions'), CC_SESSIONS_SET = !!process.env.FLIGHTDECK_CC_SESSIONS;
 const statusDirs = () => { const h = CC_SESSIONS_SET ? [] : claudeHomes().concat(twinHomes()); return h.length < 2 ? [CC_SESSIONS] : h.map((d) => path.join(d, 'sessions')); };   // each folder read keeps the status of its own sessions
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 function liveStatus() {   // session id → { status, since, pid, ep (where it runs: claude-vscode, cli, claude-desktop, sdk-cli…), and for missingTranscripts: raw (the status as written), cwd, kind, startedAt, version, updatedAt (when the file was last written: a /clear moves it, and the id, but not statusUpdatedAt) }
@@ -730,7 +731,7 @@ reply.use(liveStatus);   // reply.js finds the session to type into with this sa
 // (a new id and updatedAt, while status and statusUpdatedAt are still those of the id before) have written no transcript yet, and need none.
 let missingMemo = { at: 0, list: [] }; const transcriptSeen = new Set(), busySeen = new Map();   // transcriptSeen: ids found once are not looked for again, a transcript stays where it was written · busySeen: id → when it was first seen busy (at most 500)
 function missingTranscripts() {   // [{ id, cwd, name, version, ep, since }]: one look every 10 s at most
-  if (process.env.TOLAI_PROJECTS && !process.env.TOLAI_CC_SESSIONS) return [];   // sessions read from another folder than the one these status files belong to: every live session would look as if it wrote nothing
+  if (process.env.FLIGHTDECK_PROJECTS && !process.env.FLIGHTDECK_CC_SESSIONS) return [];   // sessions read from another folder than the one these status files belong to: every live session would look as if it wrote nothing
   const now = Date.now(); if (now - missingMemo.at < 10e3) return missingMemo.list;
   const list = [], roots = projRoots(); let dirs = null;
   for (const [id, w] of liveStatus()) {
@@ -743,7 +744,7 @@ function missingTranscripts() {   // [{ id, cwd, name, version, ep, since }]: on
     if (dirs.some((d) => mtimeOf(path.join(d, name)))) { transcriptSeen.add(id); continue; }
     list.push({ id, cwd: w.cwd, name: w.cwd ? path.basename(w.cwd) : '', version: w.version, ep: w.ep, since: w.startedAt || w.since });
   }
-  const mine = allSessions() ? null : guard(() => team.members(), new Set()), shown = mine ? list.filter((x) => mine.has('claude:' + x.id)) : list;   /* Tolai's sessions only (teamFilter): a live session that is no agent of a room is none of the app's business */
+  const mine = allSessions() ? null : guard(() => team.members(), new Set()), shown = mine ? list.filter((x) => mine.has('claude:' + x.id)) : list;   /* Flightdeck's sessions only (teamFilter): a live session that is no agent of a room is none of the app's business */
   missingMemo = { at: now, list: shown }; return shown;
 }
 // When the person last did something in a session: an order, a slash command, a "!" command, an order typed while the lead was working. It is what moves the live call (see currentSession).
@@ -762,7 +763,7 @@ function typedBefore(file) {   // the first look at a session whose last order i
   for (let i = lines.length - 1; i >= (cut ? 1 : 0); i--) { if (!lines[i].includes('"type":"user"') && !lines[i].includes('"queued_command"')) continue; try { const a = typedAt(JSON.parse(lines[i])); if (a) return a; } catch {} }
   return 0;
 }
-// Answer in Claude Code: a click on what needs you goes where it can be answered. The session's process (its status file) leads to the editor window that runs it: each Tolai
+// Answer in Claude Code: a click on what needs you goes where it can be answered. The session's process (its status file) leads to the editor window that runs it: each Flightdeck
 // extension notes its window in <settings folder>/editors/<extension host pid>.json (its link scheme, its window number), and Claude Code's extension opens
 // <scheme>://anthropic.claude-code/open?session=<id>&windowId=<n> in that window, which brings up the session's tab. Without that note: the editor among the session's parent processes (macOS),
 // in whichever window was last used. A session in a terminal or in the Claude app (macOS): that app is brought to the front. Nothing leaves the computer: a local link or app is opened.
@@ -779,8 +780,8 @@ function procTree() {   // pid → { ppid, cmd }: one look at every process (mac
   try { for (const l of execFileSync('ps', ['-axo', 'pid=,ppid=,comm='], { encoding: 'utf8', timeout: 3000, maxBuffer: 16 << 20 }).split('\n')) { const x = /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(l); if (x) m.set(+x[1], { ppid: +x[2], cmd: x[3] }); } } catch {}
   return m;
 }
-function openLocal(args) {   // a link or an app, opened as a click on it would be (TOLAI_ANSWER=dry: said, not opened, for the tests)
-  if (process.env.TOLAI_ANSWER === 'dry') return;
+function openLocal(args) {   // a link or an app, opened as a click on it would be (FLIGHTDECK_ANSWER=dry: said, not opened, for the tests)
+  if (process.env.FLIGHTDECK_ANSWER === 'dry') return;
   const [cmd, a] = process.platform === 'darwin' ? ['open', args] : process.platform === 'win32' ? ['rundll32', ['url.dll,FileProtocolHandler', args[args.length - 1]]] : ['xdg-open', [args[args.length - 1]]];
   try { spawn(cmd, a, { stdio: 'ignore', detached: true, windowsHide: true }).on('error', () => {}).unref(); } catch {}
 }
@@ -892,7 +893,7 @@ function bgAtWork(proj, id, bg, now) {   // bg: [agent id, launched at] or [work
   return false;
 }
 function boardRows0() {
-  const now = Date.now(), rows = [], live = liveStatus(), rv = reviewerIds(), ok = teamFilter();   /* ok: Tolai's sessions only (teamFilter) */
+  const now = Date.now(), rows = [], live = liveStatus(), rv = reviewerIds(), ok = teamFilter();   /* ok: Flightdeck's sessions only (teamFilter) */
   for (const m of SOURCES) for (const r of guard(() => m.sessions(), [])) if (now - r.mtime < 12 * 3600e3 && !isReviewerOf(rv, m.PROJ, r.id) && ok(m.PROJ, r.id)) rows.push({ proj: m.PROJ, id: r.id, st: { mtimeMs: r.mtime, size: r.size }, cx: r, src: m });
   for (const proj of projects()) {
     for (const { id, file } of transcripts(proj)) { if (isReviewerOf(rv, proj, id)) continue; try { const st = fs.statSync(file); if (now - st.mtimeMs < 12 * 3600e3 && ok(proj, id)) rows.push({ proj, id, st }); } catch {} }
@@ -923,7 +924,7 @@ function boardRows0() {
   }).filter(Boolean);
 }
 // Settings live in a file, not only in the page's localStorage: the port changes between VS Code windows and reloads, and localStorage is per origin (port included).
-const PREFS = process.env.TOLAI_PREFS || (process.platform === 'win32' ? path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'tolai', 'prefs.json') : path.join(os.homedir(), '.config', 'tolai', 'prefs.json'));
+const PREFS = process.env.FLIGHTDECK_PREFS || require('./legacy.js').moved(process.platform === 'win32' ? path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'flightdeck', 'prefs.json') : path.join(os.homedir(), '.config', 'flightdeck', 'prefs.json'));
 // The sessions you put away as done (✓ on a card of the Sessions view): "project/id" → when the session had last moved at that time. Kept in a file of its own beside the settings and read again when it changes,
 // so that every window agrees at once, whichever server it talks to. A session that moves again is no longer put away.
 const DONE = path.join(path.dirname(PREFS), 'done.json'); let doneMemo = { sig: null, map: new Map() };
@@ -948,7 +949,7 @@ function writePrefs(v) { fs.mkdirSync(path.dirname(PREFS), { recursive: true });
 // tidy: the home folder is written "~" (also in the form Claude Code names its project folders) and the address of the page, which carries the project in its query, is written "page".
 // The same error is written once an hour at most, 60 lines an hour at most, and the file loses its older half past 256 KB. Logging never throws.
 const ERRLOG = path.join(path.dirname(PREFS), 'errors.log'), errSeen = new Map(), errRate = { at: 0, n: 0 };
-const VERSION = (() => { for (const p of ['package.json', '../package.json']) try { const j = JSON.parse(fs.readFileSync(path.join(__dirname, p), 'utf8')); if (/tolai/.test(j.name)) return String(j.version || ''); } catch {} return ''; })();   // ../: the desktop app keeps this file in core/
+const VERSION = (() => { for (const p of ['package.json', '../package.json']) try { const j = JSON.parse(fs.readFileSync(path.join(__dirname, p), 'utf8')); if (/flightdeck/.test(j.name)) return String(j.version || ''); } catch {} return ''; })();   // ../: the desktop app keeps this file in core/
 // homeRe: the home folder in the forms a message or a stack writes it: as it is, with "/" for "\", with "\\" (inside JSON), and with "-" for every other character (a project folder of Claude Code).
 // On Windows the case is not told apart: the editor writes the drive "c:" where the system says "C:". A home of a few letters ("/root") is not looked for in its dashed form, which would be found in any text.
 function homeRe(home, win) {
@@ -979,9 +980,9 @@ function logError(where, e) {
 // Where this server runs (named in a problem report). Nothing is counted and nothing is sent: no usage ping, no update check.
 const GITHUB_REPO = 'https://github.com/dongphuongman/tolai';
 function appKind() {
-  const h = String(process.env.TOLAI_HOST || ''), lead = String(process.env.TOLAI_LEAD_NAME || '').trim().slice(0, 100);
+  const h = String(process.env.FLIGHTDECK_HOST || ''), lead = String(process.env.FLIGHTDECK_LEAD_NAME || '').trim().slice(0, 100);
   const kind = h === 'desktop app' ? 'desktop' : h === 'command line' ? 'cli' : h === 'claude code plugin' ? 'plugin' : h ? 'editor' : '';
-  return { kind, rate: GITHUB_REPO, track: false, updates: false, version: VERSION, ...(lead ? { lead } : {}) };   // track, updates: always false, so the page asks about neither. lead: the lead's name set in the editor (tolai.leadName)
+  return { kind, rate: GITHUB_REPO, track: false, updates: false, version: VERSION, ...(lead ? { lead } : {}) };   // track, updates: always false, so the page asks about neither. lead: the lead's name set in the editor (flightdeck.leadName)
 }
 const verParts = (v) => String(v || '').split('-')[0].split('.').map((n) => parseInt(n, 10) || 0);
 // What's new (the page says it once after an update): the entries of the app's own CHANGELOG.md, read from disk, nothing fetched. since: the version the person last saw; without it, this version's entry only.
@@ -994,10 +995,10 @@ function changes(since) {
   return { version: VERSION, entries: out };
 }
 const newerThan = (a, b) => { const x = verParts(a), y = verParts(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
-function updateInfo() { return Promise.resolve({ on: false, current: VERSION }); }   // no update check: Tolai asks no registry
+function updateInfo() { return Promise.resolve({ on: false, current: VERSION }); }   // no update check: Flightdeck asks no registry
 function errorReport() {   // what ⚙ › Report a problem shows: the app, the system and the last errors of the log
   let errors = []; try { errors = fs.readFileSync(ERRLOG, 'utf8').split('\n').filter(Boolean).slice(-40).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter((x) => x && typeof x === 'object'); } catch {}
-  return { version: VERSION, host: String(process.env.TOLAI_HOST || '').slice(0, 80), platform: `${process.platform} ${os.release()} ${process.arch}`, node: process.version, electron: process.versions.electron || '', file: tidy(ERRLOG, 300), errors };
+  return { version: VERSION, host: String(process.env.FLIGHTDECK_HOST || '').slice(0, 80), platform: `${process.platform} ${os.release()} ${process.arch}`, node: process.version, electron: process.versions.electron || '', file: tidy(ERRLOG, 300), errors };
 }
 // An exception nobody caught is written before the process does what it would have done anyway (the "monitor" event changes nothing to that). Inside an editor the process is shared with
 // every other extension: there, only an error that went through this folder is ours. OWN: the process was started from this folder (node server.js, the command, the desktop app, a test).
@@ -1045,7 +1046,7 @@ function currentSession(projFilter, pick, stick, anyTmp) {   // pick: { proj, id
   const to = top.find((r) => same(r, stick)) || top.sort((a, b) => b.mtime - a.mtime)[0];   // two sessions whose last order is not known (or of the same instant): the call stays where it is
   if (to) return { proj: to.proj, id: to.id, mtime: to.mtime, asked, why: last ? 'typed' : 'busy' };   // why: shown by the page, in the row of tabs
   if (there(stick) && inScope(stick) && teamFilter()(stick.proj, stick.id)) return { proj: stick.proj, id: stick.id, mtime: sessionMtime(stick.proj, stick.id), asked, why: 'stay' };   // nobody is at work: the call stays where it is
-  let best = null; const ok = teamFilter();   /* Tolai's sessions only (teamFilter) */
+  let best = null; const ok = teamFilter();   /* Flightdeck's sessions only (teamFilter) */
   const consider = (proj, id, m) => { if ((!best || m > best.mtime) && ok(proj, id)) best = { proj, id, mtime: m }; };
   for (const m of SOURCES) for (const r of guard(() => m.sessions(), [])) if (inScope({ proj: m.PROJ, id: r.id })) consider(m.PROJ, r.id, r.mtime);
   for (const proj of projects()) {
@@ -1289,7 +1290,7 @@ function bundledClaude() {
 function findClaude() {
   if (claudeCache && exists(claudeCache)) return claudeCache;
   const home = os.homedir(), win = process.platform === 'win32', names = win ? ['claude.exe', 'claude.cmd', 'claude.bat'] : ['claude'], cands = [];
-  if (process.env.TOLAI_CLAUDE) cands.push(process.env.TOLAI_CLAUDE);
+  if (process.env.FLIGHTDECK_CLAUDE) cands.push(process.env.FLIGHTDECK_CLAUDE);
   for (const d of (process.env.PATH || '').split(path.delimiter)) for (const n of names) cands.push(path.join(d, n));
   const dirs = win ? [path.join(home, '.local', 'bin'), path.join(home, '.claude', 'local'), path.join(process.env.APPDATA || '', 'npm'), path.join(process.env.LOCALAPPDATA || '', 'Programs', 'claude')]
     : ['/opt/homebrew/bin', '/usr/local/bin', path.join(home, '.claude/local'), path.join(home, '.local/bin'), path.join(home, '.npm-global/bin'), path.join(home, '.bun/bin'), path.join(home, '.volta/bin')];
@@ -1414,7 +1415,7 @@ function loadVoices() {   // the same list for the page, asked without waiting: 
   if (sayVoices) return Promise.resolve(sayVoices);
   return sayVoicesJob || (sayVoicesJob = new Promise((resolve) => { try { execFile(VOICES_CMD[0], VOICES_CMD[1], { encoding: 'utf8', timeout: VOICES_CMD[2], windowsHide: true }, (err, out) => resolve(sayVoices || (sayVoices = parseVoices(err ? '' : String(out))))); } catch { resolve(sayVoices || (sayVoices = parseVoices(''))); } }));
 }
-const ttsDir = process.platform === 'linux' ? path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'tolai', 'tts') : path.join(os.tmpdir(), 'tolai-tts-' + (process.getuid ? process.getuid() : 'user'));   // Linux: /tmp is shared by every user, and a folder or file put there first by someone else would have been used (written through, or played); macOS and Windows give each user a temporary folder of their own
+const ttsDir = process.platform === 'linux' ? path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'flightdeck', 'tts') : path.join(os.tmpdir(), 'flightdeck-tts-' + (process.getuid ? process.getuid() : 'user'));   // Linux: /tmp is shared by every user, and a folder or file put there first by someone else would have been used (written through, or played); macOS and Windows give each user a temporary folder of their own
 try { fs.mkdirSync(ttsDir, { recursive: true, mode: 0o700 }); } catch {}
 const ttsJobs = new Map();
 const ttsClean = () => { try { for (const f of fs.readdirSync(ttsDir)) { const p = path.join(ttsDir, f); if (Date.now() - fs.statSync(p).mtimeMs > 864e5) fs.unlinkSync(p); } } catch {} };   // drop cached audio older than a day
@@ -1458,7 +1459,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 //   so one character becomes many: it is the one given again when there are more agents than characters
 //   an extra whose kind starts with "sticker" (name+sticker1-2.png) is worn by the thing on the desk, not by the character: drawn over the laptop, under the hands
 const CHAR_NAME = /^[\w][\w .()+\-]{0,78}\.(png|gif|webp|jpe?g)$/i, CHAR_MAX = 300 * 1024, CHAR_TYPES = { png: 'image/png', gif: 'image/gif', webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg' };
-const charactersDir = () => process.env.TOLAI_CHARACTERS || path.join(os.homedir(), '.tolai', 'characters');
+const charactersDir = () => process.env.FLIGHTDECK_CHARACTERS || require('./legacy.js').moved(path.join(os.homedir(), '.flightdeck', 'characters'));
 // lstat, not stat: a symlink is not a regular file, so it is skipped and never served
 // No packs: the characters are drawn by the page, or are the pictures of your own folder (charactersDir).
 const packDir = () => null;
@@ -1584,7 +1585,7 @@ function start(port = PORT) {
     if (url.pathname === '/api/done' && req.method === 'POST') return readBody((body) => { try { const v = JSON.parse(body); json({ ok: setDone(String(v.proj || ''), String(v.id || ''), v.on !== false) }); } catch (e) { logError('done', e); json({ error: String(e.message || e) }, 400); } });
     if (url.pathname === '/api/errors' && req.method === 'POST') return readBody((body) => { try { const b = JSON.parse(body) || {}; logError('page' + (typeof b.where === 'string' && b.where ? ' ' + b.where.slice(0, 40) : ''), { message: String(b.msg || ''), stack: String(b.stack || '') }); json({ ok: true }); } catch (e) { json({ error: String(e.message || e) }, 400); } });   // an error of the page, written to the local log
     if (url.pathname === '/api/errors') return json(errorReport());
-    if (url.pathname === '/api/current') { const q = (k) => url.searchParams.get(k) || ''; return json({ ...currentSession(q('proj'), q('pid') ? { proj: q('pproj'), id: q('pid'), since: q('since') ? +q('since') : NaN, pin: q('pin') === '1' } : null, { proj: q('sproj'), id: q('sid') }), ...(allSessions() ? {} : { team: 1 }) }); }   /* team: Tolai shows only its rooms' sessions (teamFilter), the empty state says so */
+    if (url.pathname === '/api/current') { const q = (k) => url.searchParams.get(k) || ''; return json({ ...currentSession(q('proj'), q('pid') ? { proj: q('pproj'), id: q('pid'), since: q('since') ? +q('since') : NaN, pin: q('pin') === '1' } : null, { proj: q('sproj'), id: q('sid') }), ...(allSessions() ? {} : { team: 1 }) }); }   /* team: Flightdeck shows only its rooms' sessions (teamFilter), the empty state says so */
     if (url.pathname === '/api/board') return json(boardRows());
     if (url.pathname === '/api/limits') { const tool = url.searchParams.get('tool'); return json(tool === 'codex' ? guard(() => (codex.home() ? limits.codex(codex.files()) : null), null) : guard(() => limits.claude(path.dirname(PREFS)), null)); }   // { windows: [{ key, pct, resetsAt }], asOf, src } or null
     if (url.pathname === '/api/missing') return json(missingTranscripts());   // live Claude Code sessions whose transcript is not where the call reads (missingTranscripts)
@@ -1680,10 +1681,10 @@ function start(port = PORT) {
     res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream', ...(path.extname(file) === '.html' ? { 'content-security-policy': "frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" } : {}) });
     res.end(fs.readFileSync(file));
   } catch (e) { logError(req.method + ' ' + url.pathname, e); if (res.headersSent) return res.destroy(); json({ error: String(e.message || e) }, 500); }
-  }).listen(port, '127.0.0.1', function () { console.log(`Tolai → http://localhost:${this.address().port}`); });
+  }).listen(port, '127.0.0.1', function () { console.log(`Flightdeck → http://localhost:${this.address().port}`); });
 }
 module.exports = { saveLimits: (statusJson) => guard(() => limits.save(path.dirname(PREFS), statusJson), false), answerIn, missingTranscripts, noteEditor, forgetEditor, _winArg: winArg, start, currentSession, shutdown, findClaude, bundledClaude, boardRows, timeline: (proj, id) => timelineEntry(proj, id).tl, transcriptFile: (proj, id) => path.join(projDir(proj, id), id + '.jsonl'), sessionRows: listSessions, sessionsSince: (t) => listSessions0(+t || 0), codexPending: () => guard(() => !!(codex.zPending && codex.zPending()), false), charactersDir, listCharacters, logError, updateInfo, _reveal: reveal, _scrub: { tidy, homeRe }, _artifact: { page: artifactPage, csp: artifactCsp }, readPrefs, leadKey: (proj, id) => guard(() => (leadProject(proj, id) || {}).key || '', '') };
-if (require.main === module && process.env.TOLAI_CHILD === '1' && typeof process.send === 'function') {   // started by the VS Code extension in a process of its own (see extension.js): reading a large session no longer stops the editor's extensions. Asked for by name: pm2 and others give any app a channel too
+if (require.main === module && process.env.FLIGHTDECK_CHILD === '1' && typeof process.send === 'function') {   // started by the VS Code extension in a process of its own (see extension.js): reading a large session no longer stops the editor's extensions. Asked for by name: pm2 and others give any app a channel too
   const srv = start(+process.env.PORT || 0), tell = (m) => { try { process.send(m); } catch {} };
   srv.on('listening', () => tell({ port: srv.address().port })).on('error', (e) => { tell({ error: e.code || String(e) }); process.exit(1); });
   process.on('message', (m) => { if (m && m.env && typeof m.env === 'object') for (const [k, v] of Object.entries(m.env)) { if (v == null) delete process.env[k]; else process.env[k] = String(v); } });   // a setting changed in the editor (claudePath, codex, vibe…)
@@ -1691,7 +1692,7 @@ if (require.main === module && process.env.TOLAI_CHILD === '1' && typeof process
   process.on('uncaughtException', (e) => logError('crash', e)); process.on('unhandledRejection', (e) => logError('promise', e));   // written down and gone on, as in the extension host it ran in before: one odd request does not end the call
 } else if (require.main === module) {
   start().on('error', (e) => {
-    console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is already in use (maybe Tolai is already running, e.g. inside VS Code). Try: PORT=4790 node server.js` : String(e));
+    console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is already in use (maybe Flightdeck is already running, e.g. inside VS Code). Try: PORT=4790 node server.js` : String(e));
     process.exit(1);
   });
 }

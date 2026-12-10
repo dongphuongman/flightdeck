@@ -15,11 +15,11 @@ body:
   - type: dropdown
     id: app
     attributes:
-      label: Which Tolai
+      label: Which Flightdeck
       multiple: true
       options:
         - VS Code extension (or Cursor, Windsurf…)
-        - Command line (npx tolai)
+        - Command line (npx flightdeck)
         - macOS app
         - Claude Code plugin
     validations:
@@ -27,8 +27,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Tolai version
-      description: The extension's version in the Extensions view, or `npx tolai --version`.
+      label: Flightdeck version
+      description: The extension's version in the Extensions view, or `npx flightdeck --version`.
     validations:
       required: true
   - type: dropdown

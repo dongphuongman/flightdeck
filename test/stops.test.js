@@ -1,9 +1,9 @@
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
 // test/stops.test.js: a session stopped by your usage limit or by a login that is gone, said as such and not as "gave up"; a lead waiting on a background workflow, which is not your turn;
 // the live Claude Code sessions whose transcript is not where the call reads (/api/missing); the title of a Cowork session in the desktop app's newer folder layout; what the command line says of all that; an option of the command line given without its value.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), { spawnSync } = require('child_process');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-stops-')), PROJECTS = path.join(tmp, 'projects'), SESSIONS = path.join(tmp, 'sessions'), CW = path.join(tmp, 'cowork');
-Object.assign(process.env, { TOLAI_ANSWER: 'dry', TOLAI_PREFS: path.join(tmp, 'prefs.json'), TOLAI_KOKORO_DIR: path.join(tmp, 'kokoro'), TOLAI_PROJECTS: PROJECTS, TOLAI_CC_SESSIONS: SESSIONS, TOLAI_COWORK: CW, TOLAI_CODEX: 'off', TOLAI_VIBE: 'off' });
+Object.assign(process.env, { FLIGHTDECK_ANSWER: 'dry', FLIGHTDECK_PREFS: path.join(tmp, 'prefs.json'), FLIGHTDECK_KOKORO_DIR: path.join(tmp, 'kokoro'), FLIGHTDECK_PROJECTS: PROJECTS, FLIGHTDECK_CC_SESSIONS: SESSIONS, FLIGHTDECK_COWORK: CW, FLIGHTDECK_CODEX: 'off', FLIGHTDECK_VIBE: 'off' });
 fs.mkdirSync(SESSIONS, { recursive: true });
 
 const now = Date.now(), iso = (ago) => new Date(now - ago).toISOString(), id = (n) => `${String(n).repeat(8)}-${String(n).repeat(4)}-4${String(n).repeat(3)}-8${String(n).repeat(3)}-${String(n).repeat(12)}`;
@@ -101,8 +101,8 @@ test('the command line says your usage limit and when it resets, ahead of your t
   const T = fs.mkdtempSync(path.join(os.tmpdir(), 'as-stops-cli-')), P = path.join(T, 'projects'), S = path.join(T, 'sessions'); fs.mkdirSync(S, { recursive: true });
   write(path.join(P, '-work-a', id(1) + '.jsonl'), [user('Ship it', 120e3), fail("You've hit your limit · resets 7:20pm (Europe/Paris)", 30e3, 'rate_limit')], 30e3);
   write(path.join(P, '-work-a', id(2) + '.jsonl'), [user('Notes', 120e3), say('Here are the notes.', 60e3)], 60e3);
-  const env = { ...process.env, TOLAI_PREFS: path.join(T, 'prefs.json') }; for (const k of ['TOLAI_CC_SESSIONS', 'TOLAI_PROJECTS', 'TOLAI_COWORK', 'TOLAI_HOST']) delete env[k];
-  const cli = (...a) => spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'tolai.js'), ...a, '--projects', P, '--codex', 'off', '--vibe', 'off'], { env, encoding: 'utf8' });
+  const env = { ...process.env, FLIGHTDECK_PREFS: path.join(T, 'prefs.json') }; for (const k of ['FLIGHTDECK_CC_SESSIONS', 'FLIGHTDECK_PROJECTS', 'FLIGHTDECK_COWORK', 'FLIGHTDECK_HOST']) delete env[k];
+  const cli = (...a) => spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'flightdeck.js'), ...a, '--projects', P, '--codex', 'off', '--vibe', 'off'], { env, encoding: 'utf8' });
   assert.equal(cli('status').stdout.trim(), '⏳ usage limit · resets 7:20pm (Europe/Paris) · ✓ your turn');
   const j = JSON.parse(cli('status', '--json').stdout); assert.equal(j.yourTurn, 1); assert.deepEqual(j.sessions.find((s) => s.id === id(1)).limit, { resets: '7:20pm (Europe/Paris)' });
   write(path.join(P, '-work-a', id(3) + '.jsonl'), [user('Build it', 120e3), call('toolu_b', 'Bash', { command: 'npm run build', description: 'Build for production' }, 40e3)], 40e3);
@@ -114,7 +114,7 @@ test('the command line says your usage limit and when it resets, ahead of your t
   write(path.join(P, '-work-a', id(1) + '.jsonl'), [user('Ship it', 120e3), fail('Not logged in · Please run /login', 30e3, 'authentication_failed')], 30e3);
   assert.equal(cli('status').stdout.trim(), '✋ 1 needs you · ⚠ logged out: run /login');
   const loggedOut = JSON.parse(cli('status', '--json').stdout); assert.equal(loggedOut.yourTurn, 1); assert.equal(loggedOut.sessions.find((s) => s.id === id(1)).auth, 1);
-  const sl = spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'tolai.js'), 'statusline', '--projects', P, '--codex', 'off', '--vibe', 'off'], { env, encoding: 'utf8', input: '{}' });
+  const sl = spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'flightdeck.js'), 'statusline', '--projects', P, '--codex', 'off', '--vibe', 'off'], { env, encoding: 'utf8', input: '{}' });
   assert.equal(sl.stdout.trim(), '✋1 ⚠login');
   write(path.join(P, '-work-a', id(2) + '.jsonl'), [user('Notes', 120e3), fail("You've hit your limit · resets 7:20pm (Europe/Paris)", 60e3, 'rate_limit')], 60e3);
   assert.equal(JSON.parse(cli('status', '--json').stdout).yourTurn, 0);
@@ -125,8 +125,8 @@ test('statusline keeps showing a session after it moves into a subfolder: the fo
   write(path.join(P, '-work-app', id(8) + '.jsonl'), [user('Build it', 120e3), call('toolu_app', 'Bash', { command: 'npm run build' }, 30e3)], 30e3);
   fs.writeFileSync(path.join(S, '308.json'), JSON.stringify({ pid: process.pid, sessionId: id(8), status: 'waiting', waitingFor: 'permission prompt', statusUpdatedAt: now - 25e3 }));
   write(path.join(P, '-work-other', id(9) + '.jsonl'), [user('Ship it', 120e3), fail("You've hit your limit · resets 7:20pm", 40e3, 'rate_limit')], 40e3);
-  const env = { ...process.env, TOLAI_PREFS: path.join(T, 'prefs.json'), TOLAI_COWORK: 'off' }; for (const k of ['TOLAI_CC_SESSIONS', 'TOLAI_PROJECTS', 'TOLAI_HOST']) delete env[k];
-  const cli = (input) => spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'tolai.js'), 'statusline', '--projects', P, '--codex', 'off', '--vibe', 'off', '--antigravity', 'off'], { env, encoding: 'utf8', input: JSON.stringify(input) });
+  const env = { ...process.env, FLIGHTDECK_PREFS: path.join(T, 'prefs.json'), FLIGHTDECK_COWORK: 'off' }; for (const k of ['FLIGHTDECK_CC_SESSIONS', 'FLIGHTDECK_PROJECTS', 'FLIGHTDECK_HOST']) delete env[k];
+  const cli = (input) => spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'flightdeck.js'), 'statusline', '--projects', P, '--codex', 'off', '--vibe', 'off', '--antigravity', 'off'], { env, encoding: 'utf8', input: JSON.stringify(input) });
   assert.equal(cli({ cwd: '/work/app/sub', workspace: { current_dir: '/work/app/sub', project_dir: '/work/app' } }).stdout.trim(), '✋1');
   assert.equal(cli({ cwd: '/work/app', workspace: { current_dir: '/work/app' } }).stdout.trim(), '✋1');
   assert.equal(cli({ cwd: '/work/app' }).stdout.trim(), '✋1');
@@ -137,8 +137,8 @@ test('statusline keeps showing a session after it moves into a subfolder: the fo
 });
 
 test('an option given without its value says so and stops, instead of taking the next option as its value or reading your real sessions', () => {
-  const T = fs.mkdtempSync(path.join(os.tmpdir(), 'as-stops-missing-')), env = { ...process.env, HOME: T, USERPROFILE: T, TOLAI_PREFS: path.join(T, 'prefs.json'), TOLAI_PROJECTS: path.join(T, 'projects'), TOLAI_CC_SESSIONS: path.join(T, 'sessions'), TOLAI_CODEX: 'off', TOLAI_VIBE: 'off', TOLAI_COWORK: 'off' };
-  const cli = (...a) => spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'tolai.js'), ...a], { env, encoding: 'utf8' });
+  const T = fs.mkdtempSync(path.join(os.tmpdir(), 'as-stops-missing-')), env = { ...process.env, HOME: T, USERPROFILE: T, FLIGHTDECK_PREFS: path.join(T, 'prefs.json'), FLIGHTDECK_PROJECTS: path.join(T, 'projects'), FLIGHTDECK_CC_SESSIONS: path.join(T, 'sessions'), FLIGHTDECK_CODEX: 'off', FLIGHTDECK_VIBE: 'off', FLIGHTDECK_COWORK: 'off' };
+  const cli = (...a) => spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'flightdeck.js'), ...a], { env, encoding: 'utf8' });
   const followed = cli('status', '--codex', '--json'); assert.equal(followed.status, 2); assert.equal(followed.stderr.trim(), 'Missing value for --codex.'); assert.equal(followed.stdout, '');
   const short = cli('status', '--projects', '-h'); assert.equal(short.status, 2); assert.equal(short.stderr.trim(), 'Missing value for --projects.'); assert.equal(short.stdout, '');
   const ver = cli('status', '--day', '-v'); assert.equal(ver.status, 2); assert.equal(ver.stderr.trim(), 'Missing value for --day.'); assert.equal(ver.stdout, '');

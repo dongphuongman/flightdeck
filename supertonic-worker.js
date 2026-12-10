@@ -38,7 +38,7 @@ function seeded(str) {
   return () => { h = (h + 0x6d2b79f5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 async function main() {
-  const dir = process.env.TOLAI_KOKORO_DIR, model = process.env.TOLAI_ST_DIR || path.join(dir, 'supertonic-3');
+  const dir = process.env.FLIGHTDECK_KOKORO_DIR, model = process.env.FLIGHTDECK_ST_DIR || path.join(dir, 'supertonic-3');
   const ort = createRequire(path.join(dir, 'node_modules', 'x.js'))('onnxruntime-node');   // resolved from the install folder, not from the extension
   const onnx = (n) => path.join(model, 'onnx', n), cfg = JSON.parse(fs.readFileSync(onnx('tts.json'), 'utf8')), index = JSON.parse(fs.readFileSync(onnx('unicode_indexer.json'), 'utf8'));
   // without ONNX Runtime's memory arena and patterns, the worker holds about 470 MB instead of 760, at the same speed (measured on an M1 Pro, November 2026)

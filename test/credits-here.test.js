@@ -1,16 +1,16 @@
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
 // test/credits-here.test.js: credits --here finds Codex, Mistral Vibe and Claude Code sessions only in the folder where they started
 const { test, after } = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-credits-here-')), PROJECTS = path.join(tmp, 'projects'), EMPTY_PROJECTS = path.join(tmp, 'empty-projects'), CODEX = path.join(tmp, 'codex'), VIBE = path.join(tmp, 'vibe'), X0 = path.join(tmp, 'x'), Y0 = path.join(tmp, 'y'), Z0 = path.join(tmp, 'z'), W0 = path.join(tmp, 'w');
 fs.mkdirSync(PROJECTS); fs.mkdirSync(EMPTY_PROJECTS); fs.mkdirSync(X0); fs.mkdirSync(Y0); fs.mkdirSync(Z0); fs.mkdirSync(W0); const X = fs.realpathSync(X0), Y = fs.realpathSync(Y0), Z = fs.realpathSync(Z0), W = fs.realpathSync(W0);
 assert.ok(fs.existsSync(X)); assert.ok(fs.existsSync(Y)); assert.ok(fs.existsSync(Z)); assert.ok(fs.existsSync(W));
-const NOW = Date.now(), AT = new Date(NOW - 120000).toISOString(), LATER = new Date(NOW - 60000).toISOString(), RECENT = new Date(NOW - 30000), OLD = new Date(2026, 0, 2, 13, 0), CLI = path.join(__dirname, '..', 'bin', 'tolai.js'), SERVER = path.join(__dirname, '..', 'server.js');
-const ENV = { ...process.env, CLAUDE_CODE_SESSION_ID: '', CLAUDECODE: '', TOLAI_PREFS: path.join(tmp, 'prefs.json'), TOLAI_CC_SESSIONS: path.join(tmp, 'cc-sessions'), TOLAI_CLAUDE_DIRS: 'off' };
+const NOW = Date.now(), AT = new Date(NOW - 120000).toISOString(), LATER = new Date(NOW - 60000).toISOString(), RECENT = new Date(NOW - 30000), OLD = new Date(2026, 0, 2, 13, 0), CLI = path.join(__dirname, '..', 'bin', 'flightdeck.js'), SERVER = path.join(__dirname, '..', 'server.js');
+const ENV = { ...process.env, CLAUDE_CODE_SESSION_ID: '', CLAUDECODE: '', FLIGHTDECK_PREFS: path.join(tmp, 'prefs.json'), FLIGHTDECK_CC_SESSIONS: path.join(tmp, 'cc-sessions'), FLIGHTDECK_CLAUDE_DIRS: 'off' };
 const projectKey = (dir) => dir.replace(/[^a-zA-Z0-9]/g, '-');
 const credits = (cwd, codex, vibe, projects = PROJECTS, env = ENV) => spawnSync(process.execPath, [CLI, 'credits', '--here', '--json', '--projects', projects, '--codex', codex, '--vibe', vibe, '--cowork', 'off'], { cwd, env, encoding: 'utf8' });
 const creditedId = (cwd, codex, vibe, projects, env) => { const r = credits(cwd, codex, vibe, projects, env); assert.equal(r.status, 0, r.stderr || r.stdout); const c = JSON.parse(r.stdout); assert.ok(c.session, r.stdout); return c.session; };
 const assertNotCredited = (cwd, codex, vibe, projects) => { const r = credits(cwd, codex, vibe, projects); assert.equal(r.status, 1, r.stderr || r.stdout); assert.match(r.stderr, /No session in this folder\./); };
-const sessionRow = (id, codex, vibe, projects = PROJECTS) => JSON.parse(spawnSync(process.execPath, ['-e', `const r = require(${JSON.stringify(SERVER)}).sessionRows().find((x) => x.id === ${JSON.stringify(id)}); process.stdout.write(JSON.stringify(r || null));`], { env: { ...ENV, TOLAI_PROJECTS: projects, TOLAI_CODEX: codex, TOLAI_VIBE: vibe, TOLAI_COWORK: 'off' }, encoding: 'utf8' }).stdout);
+const sessionRow = (id, codex, vibe, projects = PROJECTS) => JSON.parse(spawnSync(process.execPath, ['-e', `const r = require(${JSON.stringify(SERVER)}).sessionRows().find((x) => x.id === ${JSON.stringify(id)}); process.stdout.write(JSON.stringify(r || null));`], { env: { ...ENV, FLIGHTDECK_PROJECTS: projects, FLIGHTDECK_CODEX: codex, FLIGHTDECK_VIBE: vibe, FLIGHTDECK_COWORK: 'off' }, encoding: 'utf8' }).stdout);
 after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 const CID = '01a00000-0000-7000-8000-0000000000d1', rollout = path.join(CODEX, 'sessions', '2026', '11', '28', `rollout-2026-11-28T10-00-00-${CID}.jsonl`);

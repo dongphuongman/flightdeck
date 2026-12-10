@@ -1,8 +1,8 @@
-// Tolai desktop app: the same local server as the extension, in its own window, with an indicator in the menu bar (macOS) or tray (Windows, Linux)
+// Flightdeck desktop app: the same local server as the extension, in its own window, with an indicator in the menu bar (macOS) or tray (Windows, Linux)
 // that shows what your agents are doing and notifies you when one is waiting for your answer. Nothing leaves your machine.
 const { app, BrowserWindow, Tray, Menu, nativeImage, shell, Notification, session } = require('electron');
 const path = require('path'), fs = require('fs');
-process.env.TOLAI_HOST = 'desktop app';   // named in a problem report (⚙ › Report a problem)
+process.env.FLIGHTDECK_HOST = 'desktop app';   // named in a problem report (⚙ › Report a problem)
 const core = require('./core/server.js');
 const SELFTEST = process.argv.includes('--selftest') ? process.argv[process.argv.indexOf('--selftest') + 1] : null;   // renders the window to a PNG and quits: used to check a build
 let win = null, tray = null, port = 0, quitting = false, lastNeeds = 0, trayTimer = null, notifyFailed = false;
@@ -19,7 +19,7 @@ else app.on('second-instance', () => showWindow());
 
 function showWindow() { if (!win) createWindow(); if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
 function createWindow() {
-  win = new BrowserWindow({ width: 1280, height: 820, minWidth: 420, minHeight: 360, backgroundColor: '#12131a', title: 'Tolai', show: !SELFTEST,
+  win = new BrowserWindow({ width: 1280, height: 820, minWidth: 420, minHeight: 360, backgroundColor: '#12131a', title: 'Flightdeck', show: !SELFTEST,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, autoplayPolicy: 'document-user-activation-required' } });
   win.loadURL(`http://localhost:${port}/`);
   win.webContents.setWindowOpenHandler(({ url }) => { openOutside(url); return { action: 'deny' }; });   // no window ever opens inside the app
@@ -37,10 +37,10 @@ function refreshTray() {
   if (!tray) return; let c; try { c = counts(); } catch { return; }
   const rest = !c.needs && !c.working, text = [c.needs ? `✋${c.needs}` : '', c.working ? `⚙${c.working}` : '', rest && c.free ? '✓' : '', rest && !c.free && c.limit != null ? '⏳' : '', rest && !c.free && c.auth ? '⚠' : ''].filter(Boolean).join(' ');   // the reset time without its zone (Europe/Paris)
   if (process.platform === 'darwin') tray.setTitle(text ? ' ' + text : '');
-  tray.setToolTip('Tolai' + (text ? ' — ' + [c.needs && `${c.needs} need you`, c.working && `${c.working} working`, rest && c.free && 'your turn', rest && !c.free && c.limit != null && 'usage limit' + (c.limit ? ' · resets ' + c.limit : ''), rest && !c.free && c.auth && 'logged out: run /login'].filter(Boolean).join(', ') : ''));
+  tray.setToolTip('Flightdeck' + (text ? ' — ' + [c.needs && `${c.needs} need you`, c.working && `${c.working} working`, rest && c.free && 'your turn', rest && !c.free && c.limit != null && 'usage limit' + (c.limit ? ' · resets ' + c.limit : ''), rest && !c.free && c.auth && 'logged out: run /login'].filter(Boolean).join(', ') : ''));
   if (c.needs > lastNeeds && !(win && win.isFocused()) && Notification.isSupported()) {
     const r = c.latest, clip = (s, k) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > k ? s.slice(0, k - 1).trimEnd() + '…' : s; };
-    const n = new Notification({ title: 'Tolai', body: r ? `✋ ${clip(r.title || r.id, 60)} is waiting for your answer` + (r.ask ? ': ' + clip(r.ask, 80) : '') : 'An agent is waiting for your answer ✋' });   // its question, or the call it waits to run: Bash(npm test)
+    const n = new Notification({ title: 'Flightdeck', body: r ? `✋ ${clip(r.title || r.id, 60)} is waiting for your answer` + (r.ask ? ': ' + clip(r.ask, 80) : '') : 'An agent is waiting for your answer ✋' });   // its question, or the call it waits to run: Bash(npm test)
     n.on('click', () => { let a = null; try { a = r && core.answerIn(r.id); } catch {} if (!a || (a.how !== 'editor' && a.how !== 'app')) showWindow(); });   // where it can be answered, brought to the front alone: its Claude Code tab in the editor, its terminal or the Claude app (server.js, answerIn); else this window
     n.on('failed', (e, err) => { if (!notifyFailed) console.warn('notification not shown:', err); notifyFailed = true; });   // macOS refuses it when notifications are off for the app, or the app is not signed
     n.show();
@@ -51,7 +51,7 @@ function createTray() {
   const small = nativeImage.createFromPath(path.join(__dirname, 'core/media/tray.png'));   // 18 px drawing (and tray@2x.png beside it); the store icon shrunk as a fallback
   tray = new Tray(small.isEmpty() ? nativeImage.createFromPath(path.join(__dirname, 'core/media/icon.png')).resize({ width: 18, height: 18 }) : small);
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Open Tolai', click: showWindow }, { label: 'Open in browser', click: () => shell.openExternal(`http://localhost:${port}/`) },
+    { label: 'Open Flightdeck', click: showWindow }, { label: 'Open in browser', click: () => shell.openExternal(`http://localhost:${port}/`) },
     { label: 'Open characters folder', click: () => { const d = core.charactersDir(); try { fs.mkdirSync(d, { recursive: true }); } catch {} shell.openPath(d); } },
     { type: 'separator' }, { label: 'Quit', click: () => { quitting = true; app.quit(); } },
   ]));

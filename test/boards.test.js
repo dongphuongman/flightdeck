@@ -1,8 +1,8 @@
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
 // test/boards.test.js: a Claude Whiteboard and a Claude Sheet on the shared screen, drawn again from the session's own writes; and the day report the plugin's whiteboard and timesheet skills read
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), { execFileSync } = require('child_process');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-boards-'));
-const ENV = { TOLAI_PREFS: path.join(tmp, 'prefs.json'), TOLAI_PROJECTS: path.join(tmp, 'projects'), TOLAI_CC_SESSIONS: path.join(tmp, 'sessions'), TOLAI_CODEX: 'off', TOLAI_VIBE: 'off', TOLAI_COWORK: 'off', TOLAI_CLAUDE_DIRS: 'off', TOLAI_CLAUDE: path.join(tmp, 'no-claude') };
+const ENV = { FLIGHTDECK_PREFS: path.join(tmp, 'prefs.json'), FLIGHTDECK_PROJECTS: path.join(tmp, 'projects'), FLIGHTDECK_CC_SESSIONS: path.join(tmp, 'sessions'), FLIGHTDECK_CODEX: 'off', FLIGHTDECK_VIBE: 'off', FLIGHTDECK_COWORK: 'off', FLIGHTDECK_CLAUDE_DIRS: 'off', FLIGHTDECK_CLAUDE: path.join(tmp, 'no-claude') };
 Object.assign(process.env, ENV);
 const get = (port, p) => new Promise((ok, no) => http.get({ port, path: p }, (x) => { let b = ''; x.setEncoding('utf8'); x.on('data', (d) => { b += d; }); x.on('end', () => ok({ status: x.statusCode, body: b, csp: x.headers['content-security-policy'] || '' })); }).on('error', no));
 let t = 0; const at = () => new Date(2026, 0, 1, 12, 0, t++).toISOString();   // local noon: the report counts local days
@@ -68,7 +68,7 @@ test('the day report: time worked and waited, calls and files of each session th
     user(T(15, 0), 'One more'), say(T(15, 0, 30), 'Done for today.'),
   ];
   const dir = path.join(tmp, 'projects', '-day'); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'd1.jsonl'), lines.map(L).join('\n') + '\n');
-  const run = (...a) => JSON.parse(execFileSync(process.execPath, [path.join(__dirname, '..', 'bin', 'tolai.js'), 'report', '--json', '--day', '2026-01-02', ...a], { env: { ...process.env, ...ENV }, encoding: 'utf8' }));
+  const run = (...a) => JSON.parse(execFileSync(process.execPath, [path.join(__dirname, '..', 'bin', 'flightdeck.js'), 'report', '--json', '--day', '2026-01-02', ...a], { env: { ...process.env, ...ENV }, encoding: 'utf8' }));
   const r = run(), s = r.rows.find((x) => x.id === 'd1');
   assert.equal(r.day, '2026-01-02'); assert.ok(s, 'the session of that day');
   assert.deepEqual([s.start, s.end, s.turns, s.tool, s.filesChanged], ['11:50', '15:00', 4, 'Claude Code', 1]);
@@ -78,8 +78,8 @@ test('the day report: time worked and waited, calls and files of each session th
   assert.ok(!('title' in s) && !('files' in s) && !('said' in s), 'no words of the session without --titles');
   const w = run('--titles').rows.find((x) => x.id === 'd1');
   assert.deepEqual([w.asked, w.said, w.files], ['yesterday evening? no: a message before noon', 'Done for today.', ['~' + path.sep + path.join('proj', 'a.js')]]);
-  assert.equal(JSON.parse(execFileSync(process.execPath, [path.join(__dirname, '..', 'bin', 'tolai.js'), 'report', '--json', '--day', '2026-01-03'], { env: { ...process.env, ...ENV }, encoding: 'utf8' })).rows.filter((x) => x.id === 'd1').length, 0, 'nothing that day');
-  assert.throws(() => execFileSync(process.execPath, [path.join(__dirname, '..', 'bin', 'tolai.js'), 'report', '--day', 'someday'], { env: { ...process.env, ...ENV }, stdio: 'pipe' }), /Invalid --day/);
+  assert.equal(JSON.parse(execFileSync(process.execPath, [path.join(__dirname, '..', 'bin', 'flightdeck.js'), 'report', '--json', '--day', '2026-01-03'], { env: { ...process.env, ...ENV }, encoding: 'utf8' })).rows.filter((x) => x.id === 'd1').length, 0, 'nothing that day');
+  assert.throws(() => execFileSync(process.execPath, [path.join(__dirname, '..', 'bin', 'flightdeck.js'), 'report', '--day', 'someday'], { env: { ...process.env, ...ENV }, stdio: 'pipe' }), /Invalid --day/);
 });
 
 test("what is not a board stays as it was, odd records cost their own picture only, and a Sheet made elsewhere shows its own sheets", async () => {
@@ -127,9 +127,9 @@ test("what is not a board stays as it was, odd records cost their own picture on
 test('the day report counts every session of a busy day, not only the most recent ones', () => {
   const dir = path.join(tmp, 'projects', '-busy'); fs.mkdirSync(dir, { recursive: true });
   for (let n = 0; n < 70; n++) { const ts = (m) => new Date(2026, 0, 3, 9, n, m).toISOString(); fs.writeFileSync(path.join(dir, `b${n}.jsonl`), [{ type: 'user', timestamp: ts(0), message: { content: 'go ' + n } }, { type: 'assistant', timestamp: ts(30), message: { content: [{ type: 'text', text: 'Done.' }] } }].map(L).join('\n') + '\n'); }
-  const r = JSON.parse(execFileSync(process.execPath, [path.join(__dirname, '..', 'bin', 'tolai.js'), 'report', '--json', '--day', '2026-01-03'], { env: { ...process.env, ...ENV }, encoding: 'utf8' }));
+  const r = JSON.parse(execFileSync(process.execPath, [path.join(__dirname, '..', 'bin', 'flightdeck.js'), 'report', '--json', '--day', '2026-01-03'], { env: { ...process.env, ...ENV }, encoding: 'utf8' }));
   assert.equal(r.rows.filter((x) => /^b\d+$/.test(x.id)).length, 70);
-  assert.throws(() => execFileSync(process.execPath, [path.join(__dirname, '..', 'bin', 'tolai.js'), 'report', '--day', '2026-02-31'], { env: { ...process.env, ...ENV }, stdio: 'pipe' }), /no such day/);
+  assert.throws(() => execFileSync(process.execPath, [path.join(__dirname, '..', 'bin', 'flightdeck.js'), 'report', '--day', '2026-02-31'], { env: { ...process.env, ...ENV }, stdio: 'pipe' }), /no such day/);
 });
 
 test('a Sheet drawn again: a delete takes away the rows and columns it names, the column widths move with their columns when columns are inserted or deleted, and thousands of new sheets cost little', () => {

@@ -1,8 +1,8 @@
 // Project names in real windows, with only synthetic transcripts and isolated preferences.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
 const { tmp, missing, start, session, open, wait } = require('./live-helpers.js');
-process.env.TOLAI_CODEX = path.join(tmp, 'codex');
-process.env.TOLAI_VIBE = path.join(tmp, 'vibe');
+process.env.FLIGHTDECK_CODEX = path.join(tmp, 'codex');
+process.env.FLIGHTDECK_VIBE = path.join(tmp, 'vibe');
 const A = path.join(tmp, 'work', 'app-old'), B = path.join(tmp, 'work', 'app', 'old');
 const raw = (f, r) => fs.appendFileSync(f, JSON.stringify({ timestamp: new Date(Date.now() - 600000).toISOString(), ...r }) + '\n');
 const claude = (cwd) => {
@@ -14,14 +14,14 @@ const claude = (cwd) => {
   s.say('Reviewed.', { sub: 1, end: true }); s.say('All done.', { end: true }); return s;
 };
 const codex = (id, cwd) => {
-  const dir = path.join(process.env.TOLAI_CODEX, 'sessions', '2026', '10', '27'); fs.mkdirSync(dir, { recursive: true });
+  const dir = path.join(process.env.FLIGHTDECK_CODEX, 'sessions', '2026', '10', '27'); fs.mkdirSync(dir, { recursive: true });
   const f = path.join(dir, 'rollout-2026-10-27T10-00-00-' + id + '.jsonl');
   raw(f, { type: 'session_meta', payload: { id, cwd, source: 'cli' } });
   raw(f, { type: 'event_msg', payload: { type: 'user_message', message: 'Review the project' } });
   raw(f, { type: 'event_msg', payload: { type: 'agent_message', message: 'All done.' } }); return id;
 };
 const vibe = (id, cwd) => {
-  const dir = path.join(process.env.TOLAI_VIBE, 'logs', 'session', id); fs.mkdirSync(dir, { recursive: true });
+  const dir = path.join(process.env.FLIGHTDECK_VIBE, 'logs', 'session', id); fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ session_id: id, start_time: new Date().toISOString(), environment: { working_directory: cwd } }));
   fs.writeFileSync(path.join(dir, 'messages.jsonl'), JSON.stringify({ role: 'user', content: 'Review the project' }) + '\n' + JSON.stringify({ role: 'assistant', content: 'All done.' }) + '\n'); return id;
 };
@@ -41,7 +41,7 @@ test('project lead names: folders, windows, switching and fallback', { skip: mis
   await start(t);
   const c = await open(a, false), other = await open(b, false);   // both opened before either name is saved
   await c.page.setViewport({ width: 1280, height: 900 });
-  const saved = () => JSON.parse(fs.readFileSync(process.env.TOLAI_PREFS, 'utf8'));
+  const saved = () => JSON.parse(fs.readFileSync(process.env.FLIGHTDECK_PREFS, 'utf8'));
   const ka = 'leadName:cwd:' + A, kb = 'leadName:cwd:' + B;
 
   await t.test('two stale windows save different project names without losing either', async () => {
@@ -119,7 +119,7 @@ test('project lead names: folders, windows, switching and fallback', { skip: mis
     for (const type of ['user', 'system']) {
       const s = session(), file = path.join(tmp, 'projects', s.proj, 's.jsonl'), cwd = path.join(tmp, 'late-' + type), key = 'leadName:cwd:' + cwd;
       raw(file, { type: 'queue-operation' });
-      fs.writeFileSync(process.env.TOLAI_PREFS, JSON.stringify({ ...saved(), [key]: 'Nova', _t: Date.now() }));
+      fs.writeFileSync(process.env.FLIGHTDECK_PREFS, JSON.stringify({ ...saved(), [key]: 'Nova', _t: Date.now() }));
       const live = await open(s, false);
       try {
         assert.equal(await live.page.evaluate(() => projectLeadKey()), 'leadName:claude:' + s.proj);
@@ -139,7 +139,7 @@ test('project lead names: folders, windows, switching and fallback', { skip: mis
 
 test('own characters: a sub-agent wears the picture named after it', { skip: missing || false, timeout: 60000 }, async (t) => {
   await start(t);
-  const chars = process.env.TOLAI_CHARACTERS, png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'); fs.mkdirSync(chars, { recursive: true });
+  const chars = process.env.FLIGHTDECK_CHARACTERS, png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'); fs.mkdirSync(chars, { recursive: true });
   for (const f of ['lead.png', 'qa.png', 'qa-2.png', 'qa-lead.png', 'dba.png', 'Security.png', 'rex.png', 'agent-1.png', 'main.png']) fs.writeFileSync(path.join(chars, f), png);
   const s = session(), sub = path.join(tmp, 'projects', s.proj, 's', 'subagents');
   const agent = (k, type, name, meta = {}) => { const id = s.tool('Agent', { description: 'Task ' + k, prompt: 'Do task ' + k, subagent_type: type, ...(name ? { name } : {}) }); fs.writeFileSync(path.join(sub, `agent-a${k}.meta.json`), JSON.stringify({ agentType: type, description: 'Task ' + k, toolUseId: id, ...meta })); s.say('Working on ' + k, { sub: k }); };

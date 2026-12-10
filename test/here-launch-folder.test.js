@@ -3,8 +3,8 @@ const { test, after } = require('node:test'), assert = require('node:assert'), f
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-here-launch-')), PROJECTS = path.join(tmp, 'projects'), CC_SESSIONS = path.join(tmp, 'cc-sessions'), X0 = path.join(tmp, 'x'), SUB0 = path.join(X0, 'sub'), Y0 = path.join(tmp, 'y');
 fs.mkdirSync(PROJECTS); fs.mkdirSync(CC_SESSIONS); fs.mkdirSync(SUB0, { recursive: true }); fs.mkdirSync(Y0); const X = fs.realpathSync(X0), SUB = fs.realpathSync(SUB0), Y = fs.realpathSync(Y0);
 assert.ok(fs.existsSync(PROJECTS)); assert.ok(fs.existsSync(CC_SESSIONS)); assert.ok(fs.existsSync(X)); assert.ok(fs.existsSync(SUB)); assert.ok(fs.existsSync(Y));
-const NOW = Date.now(), START = new Date(); START.setHours(0, 0, 0, 0); const at = (ago) => new Date(Math.max(+START, NOW - ago)).toISOString(), CLI = path.join(__dirname, '..', 'bin', 'tolai.js');
-const ENV = { ...process.env, TOLAI_ALL_SESSIONS: '1', CLAUDE_CODE_SESSION_ID: '', CLAUDECODE: '', TOLAI_PREFS: path.join(tmp, 'prefs.json'), TOLAI_CC_SESSIONS: CC_SESSIONS, TOLAI_CLAUDE_DIRS: 'off' };
+const NOW = Date.now(), START = new Date(); START.setHours(0, 0, 0, 0); const at = (ago) => new Date(Math.max(+START, NOW - ago)).toISOString(), CLI = path.join(__dirname, '..', 'bin', 'flightdeck.js');
+const ENV = { ...process.env, FLIGHTDECK_ALL_SESSIONS: '1', CLAUDE_CODE_SESSION_ID: '', CLAUDECODE: '', FLIGHTDECK_PREFS: path.join(tmp, 'prefs.json'), FLIGHTDECK_CC_SESSIONS: CC_SESSIONS, FLIGHTDECK_CLAUDE_DIRS: 'off' };
 const projectKey = (dir) => dir.replace(/[^a-zA-Z0-9]/g, '-'), COMMON = ['--projects', PROJECTS, '--codex', 'off', '--vibe', 'off', '--antigravity', 'off', '--cowork', 'off'];
 const S = 'launch-session', T = 'other-session', U = 'sub-session';
 const writeSession = (dir, id, age) => { const file = path.join(PROJECTS, projectKey(dir), id + '.jsonl'); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, [

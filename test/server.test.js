@@ -1,9 +1,9 @@
 // test/server.test.js: the settings file, session stickiness, the cross-site guard and the pictures of a session, against a real server on a free port
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-test-'));
-process.env.TOLAI_ALL_SESSIONS = process.env.TOLAI_ALL_SESSIONS || "1"; process.env.TOLAI_PREFS = path.join(tmp, 'prefs.json'); process.env.TOLAI_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.TOLAI_PROJECTS = path.join(tmp, 'projects');
+process.env.FLIGHTDECK_ALL_SESSIONS = process.env.FLIGHTDECK_ALL_SESSIONS || "1"; process.env.FLIGHTDECK_PREFS = path.join(tmp, 'prefs.json'); process.env.FLIGHTDECK_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.FLIGHTDECK_PROJECTS = path.join(tmp, 'projects');
 // A stand-in for Claude Code, so that nothing here ever starts the real one: it "translates" a text into the name of the language it was asked for, a bar, and the text. Both ways the server calls it: a worker fed one line at a time, and one batch.
-const CLAUDE = path.join(tmp, 'claude'); process.env.TOLAI_CLAUDE = CLAUDE;
+const CLAUDE = path.join(tmp, 'claude'); process.env.FLIGHTDECK_CLAUDE = CLAUDE;
 fs.writeFileSync(CLAUDE, `#!/usr/bin/env node
 const a = process.argv.slice(2), sys = a[a.indexOf('--system-prompt') + 1] || '', lang = (s) => (/(?:natural spoken|meeting, in) ([A-Za-z ]+?)[,.]/.exec(s) || [])[1];
 if (a.includes('--input-format')) require('readline').createInterface({ input: process.stdin }).on('line', (l) => { const m = JSON.parse(l); console.log(JSON.stringify({ type: 'result', result: lang(sys) + '|' + m.message.content })); });
@@ -34,20 +34,20 @@ test('settings are kept in a file; cross-site writes are refused', async () => {
   } finally { srv.close(); require('../server.js').shutdown(); }
 });
 test('the page is told where it runs; nothing asks about usage or updates, and nothing is sent', async () => {
-  const srv = require('../server.js').start(0); await new Promise((r) => srv.once('listening', r)); const port = srv.address().port, h0 = process.env.TOLAI_HOST;
+  const srv = require('../server.js').start(0); await new Promise((r) => srv.once('listening', r)); const port = srv.address().port, h0 = process.env.FLIGHTDECK_HOST;
   const app = async () => JSON.parse((await get(port, '/api/prefs.js')).body.match(/window\.AS_APP = (\{[^;]*\});/)[1]), GH = 'https://github.com/dongphuongman/tolai', V = require('../package.json').version;
   try {
-    delete process.env.TOLAI_HOST; assert.deepEqual(await app(), { kind: '', rate: GH, track: false, updates: false, version: V });
-    process.env.TOLAI_HOST = 'desktop app'; assert.deepEqual(await app(), { kind: 'desktop', rate: GH, track: false, updates: false, version: V });
-    process.env.TOLAI_HOST = 'command line'; assert.deepEqual(await app(), { kind: 'cli', rate: GH, track: false, updates: false, version: V });
-    process.env.TOLAI_HOST = 'claude code plugin'; assert.deepEqual(await app(), { kind: 'plugin', rate: GH, track: false, updates: false, version: V });
-    process.env.TOLAI_HOST = 'Cursor 1.2'; assert.deepEqual(await app(), { kind: 'editor', rate: GH, track: false, updates: false, version: V });
+    delete process.env.FLIGHTDECK_HOST; assert.deepEqual(await app(), { kind: '', rate: GH, track: false, updates: false, version: V });
+    process.env.FLIGHTDECK_HOST = 'desktop app'; assert.deepEqual(await app(), { kind: 'desktop', rate: GH, track: false, updates: false, version: V });
+    process.env.FLIGHTDECK_HOST = 'command line'; assert.deepEqual(await app(), { kind: 'cli', rate: GH, track: false, updates: false, version: V });
+    process.env.FLIGHTDECK_HOST = 'claude code plugin'; assert.deepEqual(await app(), { kind: 'plugin', rate: GH, track: false, updates: false, version: V });
+    process.env.FLIGHTDECK_HOST = 'Cursor 1.2'; assert.deepEqual(await app(), { kind: 'editor', rate: GH, track: false, updates: false, version: V });
     assert.deepEqual(JSON.parse((await get(port, '/api/update')).body), { on: false, current: V }, 'no update check');
     assert.deepEqual(JSON.parse((await get(port, '/api/usage', { origin: `http://localhost:${port}` }, 'POST')).body), { sent: false }, 'nothing is counted');
-    process.env.TOLAI_LEAD_NAME = '  Zoé</script> '; assert.equal((await app()).lead, 'Zoé</script>'); assert.doesNotMatch((await get(port, '/api/prefs.js')).body, /<\/script>/);   // the lead's name set in the editor (tolai.leadName): handed to the page, which cleans it
-    process.env.TOLAI_LEAD_NAME = '   '; assert.equal('lead' in (await app()), false);
+    process.env.FLIGHTDECK_LEAD_NAME = '  Zoé</script> '; assert.equal((await app()).lead, 'Zoé</script>'); assert.doesNotMatch((await get(port, '/api/prefs.js')).body, /<\/script>/);   // the lead's name set in the editor (flightdeck.leadName): handed to the page, which cleans it
+    process.env.FLIGHTDECK_LEAD_NAME = '   '; assert.equal('lead' in (await app()), false);
   } finally {
-    delete process.env.TOLAI_LEAD_NAME; if (h0 == null) delete process.env.TOLAI_HOST; else process.env.TOLAI_HOST = h0;
+    delete process.env.FLIGHTDECK_LEAD_NAME; if (h0 == null) delete process.env.FLIGHTDECK_HOST; else process.env.FLIGHTDECK_HOST = h0;
     srv.close(); require('../server.js').shutdown();
   }
 });
@@ -58,7 +58,7 @@ test('one window at a time plays sound, also when each window has its own server
   try {
     assert.equal(await owner(a, 'cid=win-one&claim=1'), 'win-one'); assert.equal(await owner(b, 'cid=win-two'), 'win-one', 'the other server knows it too');
     assert.equal(await owner(b, 'cid=win-two&claim=1'), 'win-two'); assert.equal(await owner(a, 'cid=win-one'), 'win-two');
-    const f = path.join(path.dirname(process.env.TOLAI_PREFS), 'audio.json'); fs.writeFileSync(f, JSON.stringify({ id: 'win-two', seen: Date.now() - 7000 }));   // win-two has not answered for 7 s
+    const f = path.join(path.dirname(process.env.FLIGHTDECK_PREFS), 'audio.json'); fs.writeFileSync(f, JSON.stringify({ id: 'win-two', seen: Date.now() - 7000 }));   // win-two has not answered for 7 s
     assert.equal(await owner(a, 'cid=win-one'), null);
   } finally { a.close(); b.close(); }
 });
@@ -108,7 +108,7 @@ test('a browser the agent drives (Claude in Chrome) is described step by step, w
 });
 test('the desktop app\'s browser and its spelling of Claude in Chrome are browsers too: their page, the frame of their screenshots, and where a click on an element landed', async () => {
   const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', B = 'mcp__Claude_Browser__', shot = { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: png } };
-  const tabs = '\n\nTab Context:\n- Executed on tabId: seed\n- Available tabs:\n  • tabId seed: "Tolai" ("http://localhost:4747/")';   // the way the desktop app's browser ends its answers (October 2026): its tabs have names
+  const tabs = '\n\nTab Context:\n- Executed on tabId: seed\n- Available tabs:\n  • tabId seed: "Flightdeck" ("http://localhost:4747/")';   // the way the desktop app's browser ends its answers (October 2026): its tabs have names
   const calls = [['toolu_db1', B + 'navigate', { url: 'http://localhost:4747' }, [{ type: 'text', text: 'navigated to http://localhost:4747/' }, { type: 'text', text: tabs }]],
     ['toolu_db2', B + 'computer', { action: 'screenshot' }, [shot, { type: 'text', text: '[Image: source: /x/blob.jpg]' }, { type: 'text', text: 'Screenshot size: 800x600' }, { type: 'text', text: tabs }]],
     ['toolu_db3', B + 'computer', { action: 'screenshot', scale: 0.6 }, [shot, { type: 'text', text: 'Screenshot size: 480x360 0.6-scale view; coordinate frame: 800x600.' }, { type: 'text', text: tabs }]],
@@ -122,7 +122,7 @@ test('the desktop app\'s browser and its spelling of Claude in Chrome are browse
     const ev = JSON.parse((await get(port, '/api/session?proj=-db&id=s1')).body).events, tools = ev.filter((e) => e.kind === 'tools').flatMap((e) => e.tools), res = Object.fromEntries(ev.filter((e) => e.kind === 'results').flatMap((e) => e.items).map((it) => [it.id, it]));
     assert.deepEqual(tools.map((t) => t.d.kind), ['browser', 'browser', 'browser', 'browser', 'browser', 'browser']);
     assert.deepEqual(tools[3].d.steps, [{ a: 'left_click', n: 'Joins the live call' }]); assert.deepEqual(tools[4].d.steps, [{ a: 'left_click', x: 10, y: 20 }]);
-    const page = { u: 'http://localhost:4747/', t: 'Tolai' };
+    const page = { u: 'http://localhost:4747/', t: 'Flightdeck' };
     assert.deepEqual(res.toolu_db1.web, page); assert.deepEqual(res.toolu_db2.web, { ...page, f: [800, 600] }); assert.equal(res.toolu_db2.img, 1); assert.deepEqual(res.toolu_db3.web, { ...page, f: [800, 600] });   // full size or at 0.6, the clicks are counted in 800x600
     assert.deepEqual(res.toolu_db4.web, { ...page, p: [628, 441] });   // the click named an element: the answer says where it landed
     assert.deepEqual(res.toolu_db5.web, { u: 'https://mail.example.com/', t: 'Inbox "today"' }); assert.equal(res.toolu_db6.web, undefined);   // Chrome does not say where a click on an element landed
@@ -605,7 +605,7 @@ test('the call is translated into the language the page asks for: French when it
 });
 
 test('pictures added from the page: under the name of their role, the one replaced moved aside, nothing but images', async () => {
-  const dir = path.join(tmp, 'mine'); process.env.TOLAI_CHARACTERS = dir;
+  const dir = path.join(tmp, 'mine'); process.env.FLIGHTDECK_CHARACTERS = dir;
   const { port, stop } = await serve(), post = async (p, b, h = {}) => { const r = await get(port, p, { 'content-type': 'application/json', ...h }, 'POST', JSON.stringify(b)); let j = {}; try { j = JSON.parse(r.body || '{}'); } catch {} return { status: r.status, ...j }; };
   const png = (tag) => Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from(tag)]).toString('base64'), gif = Buffer.from('GIF89a-one').toString('base64');
   try {
@@ -628,7 +628,7 @@ test('pictures added from the page: under the name of their role, the one replac
     assert.equal((await post('/api/characters/add', { role: 'you-talk', name: 'open.png', data: png('o') })).file, 'you-talk.png');
     assert.equal((await post('/api/characters/add', { role: 'you', name: 'new face.png', data: png('n') })).file, 'you.png');   // a new face: the old open mouth goes aside with the old picture
     assert.ok(!fs.existsSync(path.join(dir, 'you-talk.png'))); assert.equal(JSON.parse((await get(port, '/api/characters')).body).chars.find((c) => c.role === 'you').talk, null);
-  } finally { stop(); delete process.env.TOLAI_CHARACTERS; }
+  } finally { stop(); delete process.env.FLIGHTDECK_CHARACTERS; }
 });
 test('every session filed under a project shares its lead name key: one that started in a scratch folder, an old one without cwd, and a folder written with a trailing slash', async () => {
   const real = path.join(tmp, 'work', 'app'), scratch = path.join(tmp, 'scratch', 'x'), key = (d) => d.replace(/[^a-zA-Z0-9]/g, '-');

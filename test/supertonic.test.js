@@ -37,7 +37,7 @@ function install() {
 }
 function run(dir, reqs, env = {}) {   // → the worker's answers, in order
   const logf = path.join(dir, 'log'); fs.writeFileSync(logf, '');
-  const p = spawn(process.execPath, [WORKER], { env: { ...process.env, TOLAI_KOKORO_DIR: dir, STUB_LOG: logf, ...env }, stdio: ['pipe', 'pipe', 'pipe'] }); let buf = '', err = ''; const got = [];
+  const p = spawn(process.execPath, [WORKER], { env: { ...process.env, FLIGHTDECK_KOKORO_DIR: dir, STUB_LOG: logf, ...env }, stdio: ['pipe', 'pipe', 'pipe'] }); let buf = '', err = ''; const got = [];
   p.stderr.on('data', (d) => { err += d; });
   return new Promise((resolve, reject) => {
     p.stdout.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1); if (m.ready) { for (const r of reqs) p.stdin.write(JSON.stringify(r) + '\n'); p.stdin.end(); } else got.push(m); } });
@@ -79,8 +79,8 @@ test('kokoro.js fetches the Supertonic files only when asked, follows a redirect
     res.writeHead(404); res.end(); });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   const zfiles = { 'config.json': Buffer.from('{"zh":1}'), 'voices/zf_001.bin': Buffer.from('voice') };   // the Chinese set: a model file and a voice, each going to its own place
-  Object.assign(process.env, { TOLAI_KOKORO_DIR: dir, TOLAI_ST_URL: `http://127.0.0.1:${srv.address().port}/rev/`, TOLAI_ST_FILES: JSON.stringify(Object.entries(files).map(([f, b]) => [f, b.length, sha(b)])),
-    TOLAI_ZH_URL: `http://127.0.0.1:${srv.address().port}/zh/`, TOLAI_ZH_FILES: JSON.stringify(Object.entries(zfiles).map(([f, b]) => [f, b.length, sha(b)])) });
+  Object.assign(process.env, { FLIGHTDECK_KOKORO_DIR: dir, FLIGHTDECK_ST_URL: `http://127.0.0.1:${srv.address().port}/rev/`, FLIGHTDECK_ST_FILES: JSON.stringify(Object.entries(files).map(([f, b]) => [f, b.length, sha(b)])),
+    FLIGHTDECK_ZH_URL: `http://127.0.0.1:${srv.address().port}/zh/`, FLIGHTDECK_ZH_FILES: JSON.stringify(Object.entries(zfiles).map(([f, b]) => [f, b.length, sha(b)])) });
   const k = require('../kokoro.js'), done = async () => { while (k.status().installing) await new Promise((r) => setTimeout(r, 20)); return k.status(); };
   try {
     assert.equal(k.status().st, false); assert.ok(!k.voices().some((v) => v.locale === 'de_DE'), 'no German voice before the files are there');
@@ -111,7 +111,7 @@ test('kokoro.js tries a file again when the connection is cut in the middle of i
     if (cuts-- > 0) { res.write(body.subarray(0, 50000)); return setTimeout(() => req.socket.destroy(), 30); }   // reset after 50 KB
     res.end(body); });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
-  Object.assign(process.env, { TOLAI_KOKORO_DIR: dir, TOLAI_ST_URL: `http://127.0.0.1:${srv.address().port}/`, TOLAI_ST_FILES: JSON.stringify([['onnx/big.bin', body.length, sha]]) });
+  Object.assign(process.env, { FLIGHTDECK_KOKORO_DIR: dir, FLIGHTDECK_ST_URL: `http://127.0.0.1:${srv.address().port}/`, FLIGHTDECK_ST_FILES: JSON.stringify([['onnx/big.bin', body.length, sha]]) });
   delete require.cache[require.resolve('../kokoro.js')];   // the folder and the files are read when the module loads
   const k = require('../kokoro.js'), done = async () => { while (k.status().installing) await new Promise((r) => setTimeout(r, 20)); return k.status(); };
   try {

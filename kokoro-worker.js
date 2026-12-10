@@ -53,7 +53,7 @@ async function phonemes(dir, text, lang) {
   return ps.replace(/[\^-]/g, '').trim();
 }
 async function main() {
-  const dir = process.env.TOLAI_KOKORO_DIR, dtype = process.env.TOLAI_KOKORO_DTYPE || 'q4';
+  const dir = process.env.FLIGHTDECK_KOKORO_DIR, dtype = process.env.FLIGHTDECK_KOKORO_DTYPE || 'q4';
   const req = createRequire(path.join(dir, 'node_modules', 'x.js'));   // resolve from the install folder, not from the extension
   const tf = req('@huggingface/transformers'); tf.env.cacheDir = path.join(dir, 'models');
   const { KokoroTTS } = req('kokoro-js'), pretrained = async (m, d) => new KokoroTTS(...await Promise.all([tf.StyleTextToSpeech2Model.from_pretrained(m, { ...ORT_OPTS, dtype: d, device: 'cpu' }), tf.AutoTokenizer.from_pretrained(m)])), load = () => pretrained(MODEL, dtype);

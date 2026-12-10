@@ -28,7 +28,7 @@ jobs:
           node --check demo.js
           node --check desktop/main.js
           node --check extension.js
-          node --check bin/tolai.js
+          node --check bin/flightdeck.js
           for f in antigravity.js ask.js team.js team-worker.js team-api.js reply.js steps.js; do node --check "$f"; done
           node -e "new Function('return async function(){' + require('fs').readFileSync('public/index.html','utf8').split('<script>')[1].split('</script>')[0] + '}')"
       - name: One version everywhere
@@ -49,9 +49,9 @@ jobs:
           node scripts/build-cli.js
           cd dist-cli && npm pack --silent && cd ..
           mkdir /tmp/smoke && cd /tmp/smoke && npm init -y >/dev/null && npm i --silent "$GITHUB_WORKSPACE"/dist-cli/*.tgz
-          ./node_modules/.bin/tolai --version
-          ./node_modules/.bin/tolai status
-          (./node_modules/.bin/tolai --port 4791 &) ; sleep 2
+          ./node_modules/.bin/flightdeck --version
+          ./node_modules/.bin/flightdeck status
+          (./node_modules/.bin/flightdeck --port 4791 &) ; sleep 2
           curl -fsS localhost:4791/api/health
           curl -fsS -o /dev/null localhost:4791/
           curl -fsS -o /dev/null localhost:4791/locales/ja.json

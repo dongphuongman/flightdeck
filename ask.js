@@ -1,15 +1,15 @@
-// ask.js: a second opinion from another model, for the coding agent that runs it (`tolai ask`, and the plugin's second-opinion skill).
+// ask.js: a second opinion from another model, for the coding agent that runs it (`flightdeck ask`, and the plugin's second-opinion skill).
 // The reviewer is one of the agent command lines the person already uses and is signed in to (Antigravity, Codex, Mistral Vibe, Claude Code with
 // another model), or a plain model through Simon Willison's `llm`, or a command of their own. It runs read-only, with a time limit and a cap per session.
-// Tolai itself still sends nothing: the reviewer's own tool sends what it reads to its own provider, and only when the agent asks.
+// Flightdeck itself still sends nothing: the reviewer's own tool sends what it reads to its own provider, and only when the agent asks.
 // Each answer is noted in links.jsonl (which reviewer session answered which Claude Code session), so that the call shows the reviewer as a sub-agent
 // of the lead (server.js), and leaves it out of the list of sessions. A reviewer that keeps no session of its own (llm, a command of the person's)
 // gets one written here, in Claude Code's transcript format, which the call reads like any other.
 const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), { spawn, spawnSync } = require('child_process');
 
-const DIR = () => process.env.TOLAI_ASK_DIR || (process.platform === 'win32'
-  ? path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'tolai', 'ask')
-  : path.join(os.homedir(), '.config', 'tolai', 'ask'));
+const DIR = () => process.env.FLIGHTDECK_ASK_DIR || require('./legacy.js').moved(process.platform === 'win32'
+  ? path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'flightdeck', 'ask')
+  : path.join(os.homedir(), '.config', 'flightdeck', 'ask'));
 const file = (n) => path.join(DIR(), n);
 const SAFE = /^[\w][\w.\-]{0,127}$/;
 const dirKey = (cwd) => String(cwd || '').replace(/[^a-zA-Z0-9]/g, '-');   // the name Claude Code gives a folder
@@ -108,7 +108,7 @@ const ARGV_MAX = 100000;   // a brief on a command line: Linux takes 128 KB in o
 const lastLines = (s, n) => String(s || '').trim().split('\n').filter((l) => l.trim()).slice(-n).join('\n').slice(0, 800);
 
 // The conversation agy started: the brain folder that appeared while it ran (several at once: the one whose folder is ours, as agy noted it)
-function agyHome() { const v = process.env.TOLAI_ANTIGRAVITY; return v && !/^(0|off|no|false)$/i.test(v) ? v : path.join(os.homedir(), '.gemini', 'antigravity-cli'); }
+function agyHome() { const v = process.env.FLIGHTDECK_ANTIGRAVITY; return v && !/^(0|off|no|false)$/i.test(v) ? v : path.join(os.homedir(), '.gemini', 'antigravity-cli'); }
 const agyBrains = () => { try { return new Set(fs.readdirSync(path.join(agyHome(), 'brain')).filter((n) => SAFE.test(n))); } catch { return new Set(); } };
 function newAgyConversation(o, final) {   // final: agy is done; before that, only a conversation agy noted in our folder (another agy started meanwhile must not be taken for the reviewer)
   const now = agyBrains(), fresh = [...now].filter((n) => !o.agyBefore || !o.agyBefore.has(n)); if (!fresh.length) return '';
@@ -219,12 +219,12 @@ function run(r, o) {
 }
 
 // ---- the command
-const HELP = `tolai ask: a second opinion from another model, for the agent that runs it
+const HELP = `flightdeck ask: a second opinion from another model, for the agent that runs it
 
 Usage
-  tolai ask [QUESTION] [options]     the question as words, or on stdin
-  tolai ask --list                   the reviewers this computer has, and which one is the default
-  tolai ask --default NAME           choose the reviewer used when none is named
+  flightdeck ask [QUESTION] [options]     the question as words, or on stdin
+  flightdeck ask --list                   the reviewers this computer has, and which one is the default
+  flightdeck ask --default NAME           choose the reviewer used when none is named
 
 Options
   --with NAME          the reviewer: ${ORDER.join(', ')}, or one of your own (see below)
@@ -240,7 +240,7 @@ Options
 
 Every reviewer runs read-only: Antigravity and Claude in plan mode, Codex in its read-only sandbox, Mistral Vibe and llm
 with no access to the project (they get a brief: the question, and the diff and files you add). Each answer is noted
-so that Tolai's call shows the reviewer as a sub-agent of the session that asked.
+so that Flightdeck's call shows the reviewer as a sub-agent of the session that asked.
 
 Your own reviewers, in ${file('config.json')}:
   { "default": "agy", "models": { "claude": "opus" }, "maxPerSession": 10,
@@ -266,7 +266,7 @@ function parseArgs(argv) {
     else if (a === '--list') o.list = true;
     else if (a === '--default') o.setDefault = next();
     else if (a === '-h' || a === '--help') o.help = true;
-    else if (a.startsWith('--')) throw new Error(`Unknown option ${a} (tolai ask --help)`);
+    else if (a.startsWith('--')) throw new Error(`Unknown option ${a} (flightdeck ask --help)`);
     else o.words.push(a);
   }
   return o;
@@ -295,7 +295,7 @@ async function main(argv, io = { out: (s) => process.stdout.write(s), err: (s) =
   let name = o.with || c.default || '';
   if (!name) {
     if (there.length === 1) name = there[0].name;
-    else { io.err(there.length ? `Which reviewer? Installed here: ${there.map((r) => `${r.name} (${r.label})`).join(', ')}.\nAsk the person once, then run: tolai ask --default NAME (or pass --with NAME).\n` : `No reviewer is installed. Tolai can ask: ${ORDER.map((n) => RECIPES[n].label + ' (' + RECIPES[n].bin + ')').join(', ')}, or a command of your own (tolai ask --help).\n`); return 3; }
+    else { io.err(there.length ? `Which reviewer? Installed here: ${there.map((r) => `${r.name} (${r.label})`).join(', ')}.\nAsk the person once, then run: flightdeck ask --default NAME (or pass --with NAME).\n` : `No reviewer is installed. Flightdeck can ask: ${ORDER.map((n) => RECIPES[n].label + ' (' + RECIPES[n].bin + ')').join(', ')}, or a command of your own (flightdeck ask --help).\n`); return 3; }
   }
   const r = all[name];
   if (!r) { io.err(`No reviewer named "${name}". Known: ${Object.keys(all).join(', ')}\n`); return 2; }
@@ -306,7 +306,7 @@ async function main(argv, io = { out: (s) => process.stdout.write(s), err: (s) =
   const stdin = await readStdin(), cwd = process.cwd();
   let question = o.words.join(' ').trim(), context = '';
   if (!question) question = stdin.trim(); else context = stdin.trim();
-  if (!question) { io.err('No question. Usage: tolai ask "QUESTION" [--with NAME] (tolai ask --help)\n'); return 2; }
+  if (!question) { io.err('No question. Usage: flightdeck ask "QUESTION" [--with NAME] (flightdeck ask --help)\n'); return 2; }
   const files = [];
   for (const p of o.files) { try { const f = path.resolve(cwd, p); files.push({ name: path.relative(cwd, f) || p, text: fs.readFileSync(f, 'utf8') }); } catch (e) { io.err(`Cannot read ${p}: ${e.message}\n`); return 2; } }
   const diff = o.diff ? gitDiff(cwd, o.diff) : '';
@@ -322,14 +322,14 @@ async function main(argv, io = { out: (s) => process.stdout.write(s), err: (s) =
   let resume = o.conversation || (o.cont && state[skey] && state[skey].id) || '';
   if (o.cont && !resume) io.err('(no earlier conversation with this reviewer in this folder: starting one)\n');
   if (resume && !SAFE.test(resume)) { io.err('That conversation id is not one.\n'); return 2; }
-  if (o.conversation && !knownConversation(r, o.conversation, state)) { io.err(`"${o.conversation}" is not a conversation tolai ask had with ${r.label} (ask --continue goes on with the last one in this folder).\n`); return 2; }   // so that ask never takes over a session of the person's own
+  if (o.conversation && !knownConversation(r, o.conversation, state)) { io.err(`"${o.conversation}" is not a conversation flightdeck ask had with ${r.label} (ask --continue goes on with the last one in this folder).\n`); return 2; }   // so that ask never takes over a session of the person's own
   const kind = r.kind;
   let prompt = brief({ lead: process.env.CLAUDECODE ? 'Claude Code' : '', cwd, kind, question, context, diff, files });
   if (resume && r.own) prompt += ownHistory(resume);
   prompt = prompt.replace(/\u0000/g, '');   // a binary file sent along: a command line cannot carry it   // a command of the person's keeps no conversation: what was said is sent again
   const seconds = Number.isFinite(o.timeout) && o.timeout > 0 ? Math.min(o.timeout, 3600) : (+c.timeoutSeconds > 0 ? +c.timeoutSeconds : 600);
   const budget = Number.isFinite(o.budget) && o.budget > 0 ? o.budget : (+c.budgetUsd > 0 ? +c.budgetUsd : 0.5);
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tolai-ask-')), promptFile = path.join(tmp, 'brief.md'), lastFile = path.join(tmp, 'last.txt');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'flightdeck-ask-')), promptFile = path.join(tmp, 'brief.md'), lastFile = path.join(tmp, 'last.txt');
   fs.writeFileSync(promptFile, prompt);
   const model = o.model || (c.models && typeof c.models[name] === 'string' ? c.models[name] : '') || (resume ? '' : r.model || '');
   const id0 = r.tool === 'claude' && !resume ? crypto.randomUUID() : '';
@@ -350,7 +350,7 @@ async function main(argv, io = { out: (s) => process.stdout.write(s), err: (s) =
   if (p.answer && id) { state[skey] = { id: r.name === 'llm' && p.id ? p.id : id, at: Date.now() }; try { writeJson(file('state.json'), state); } catch {} }
   if (!p.answer) { io.err(`${r.label} could not answer: ${p.error || 'no answer'}\n`); if (o.json) io.out(JSON.stringify({ reviewer: name, label: r.label, ok: false, error: p.error || 'no answer', conversation: id || null }, null, 2) + '\n'); return 1; }
   const secs = Math.round(res.ms / 1000);
-  if (o.json) { io.out(JSON.stringify({ reviewer: name, label: r.label, model: p.model || model || null, conversation: id || null, continueWith: id ? `tolai ask --with ${name} --continue "..."` : null, readOnly: r.readOnly, seconds: secs, answer: p.answer }, null, 2) + '\n'); return 0; }
+  if (o.json) { io.out(JSON.stringify({ reviewer: name, label: r.label, model: p.model || model || null, conversation: id || null, continueWith: id ? `flightdeck ask --with ${name} --continue "..."` : null, readOnly: r.readOnly, seconds: secs, answer: p.answer }, null, 2) + '\n'); return 0; }
   io.out(`── Second opinion from ${r.label}${p.model || model ? ' (' + (p.model || model) + ')' : ''} · ${secs} s · read-only${id ? ` · conversation ${id} (follow up with --continue)` : ''}\n\n${p.answer}\n`);
   return 0;
 }

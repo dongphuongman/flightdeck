@@ -1,13 +1,13 @@
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
 // test/report-here.test.js: report --here keeps past Codex, Mistral Vibe and Claude Code sessions from this folder, and still excludes sessions from another folder
 const { test, after } = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-report-here-')), PROJECTS = path.join(tmp, 'projects'), CODEX = path.join(tmp, 'codex'), VIBE = path.join(tmp, 'vibe'), X0 = path.join(tmp, 'x'), Y0 = path.join(tmp, 'y');
 fs.mkdirSync(X0); fs.mkdirSync(Y0); const X = fs.realpathSync(X0), Y = fs.realpathSync(Y0);
-const DAY = '2026-01-02', AT = new Date(2026, 0, 2, 12, 0).toISOString(), LATER = new Date(2026, 0, 2, 12, 1).toISOString(), MTIME = new Date(2026, 0, 2, 13, 0), CLI = path.join(__dirname, '..', 'bin', 'tolai.js'), SERVER = path.join(__dirname, '..', 'server.js');
-const ENV = { ...process.env, TOLAI_PREFS: path.join(tmp, 'prefs.json'), TOLAI_CC_SESSIONS: path.join(tmp, 'cc-sessions'), TOLAI_CLAUDE_DIRS: 'off' };
+const DAY = '2026-01-02', AT = new Date(2026, 0, 2, 12, 0).toISOString(), LATER = new Date(2026, 0, 2, 12, 1).toISOString(), MTIME = new Date(2026, 0, 2, 13, 0), CLI = path.join(__dirname, '..', 'bin', 'flightdeck.js'), SERVER = path.join(__dirname, '..', 'server.js');
+const ENV = { ...process.env, FLIGHTDECK_PREFS: path.join(tmp, 'prefs.json'), FLIGHTDECK_CC_SESSIONS: path.join(tmp, 'cc-sessions'), FLIGHTDECK_CLAUDE_DIRS: 'off' };
 const projectKey = (dir) => dir.replace(/[^a-zA-Z0-9]/g, '-');
 const report = (cwd, codex, vibe) => JSON.parse(execFileSync(process.execPath, [CLI, 'report', '--json', '--day', DAY, '--here', '--projects', PROJECTS, '--codex', codex, '--vibe', vibe, '--cowork', 'off'], { cwd, env: ENV, encoding: 'utf8' }));
-const sessionRow = (id) => JSON.parse(execFileSync(process.execPath, ['-e', `const r = require(${JSON.stringify(SERVER)}).sessionRows().find((x) => x.id === ${JSON.stringify(id)}); process.stdout.write(JSON.stringify(r));`], { env: { ...ENV, TOLAI_PROJECTS: PROJECTS, TOLAI_CODEX: 'off', TOLAI_VIBE: VIBE, TOLAI_COWORK: 'off' }, encoding: 'utf8' }));
+const sessionRow = (id) => JSON.parse(execFileSync(process.execPath, ['-e', `const r = require(${JSON.stringify(SERVER)}).sessionRows().find((x) => x.id === ${JSON.stringify(id)}); process.stdout.write(JSON.stringify(r));`], { env: { ...ENV, FLIGHTDECK_PROJECTS: PROJECTS, FLIGHTDECK_CODEX: 'off', FLIGHTDECK_VIBE: VIBE, FLIGHTDECK_COWORK: 'off' }, encoding: 'utf8' }));
 const ids = (r) => r.rows.map((x) => x.id);
 after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 

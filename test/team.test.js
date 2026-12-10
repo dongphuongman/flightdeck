@@ -1,17 +1,17 @@
 'use strict';
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
 // The agents' room (team.js): two stand-in agents start the MCP server, as Claude Code would, and talk through it.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 
 const root = fs.mkdtempSync(path.join(__dirname, '..', 'reports', 'team-test-'));
 const DIR = path.join(root, 'team'), CC = path.join(root, 'cc-sessions'), PROJ = path.join(root, 'proj');
 fs.mkdirSync(CC, { recursive: true }); fs.mkdirSync(PROJ, { recursive: true });
-process.env.TOLAI_TEAM_DIR = DIR;
+process.env.FLIGHTDECK_TEAM_DIR = DIR;
 const team = require('../team.js');
 
 function agent(sid) {   // a stand-in agent: a shell that stays the MCP server's parent, so that each has a process of its own, as each real agent does
-  const bin = path.join(__dirname, '..', 'bin', 'tolai.js');
-  const p = spawn('/bin/sh', ['-c', `TOLAI_TEAM_PID=$$ "${process.execPath}" "${bin}" team mcp; true`], { cwd: PROJ, env: { ...process.env, TOLAI_TEAM_DIR: DIR, TOLAI_CC_SESSIONS: CC, TOLAI_TEAM_TOOL: 'claude', TOLAI_TEAM_ROOM: 'room-1' }, stdio: ['pipe', 'pipe', 'inherit'] });
+  const bin = path.join(__dirname, '..', 'bin', 'flightdeck.js');
+  const p = spawn('/bin/sh', ['-c', `FLIGHTDECK_TEAM_PID=$$ "${process.execPath}" "${bin}" team mcp; true`], { cwd: PROJ, env: { ...process.env, FLIGHTDECK_TEAM_DIR: DIR, FLIGHTDECK_CC_SESSIONS: CC, FLIGHTDECK_TEAM_TOOL: 'claude', FLIGHTDECK_TEAM_ROOM: 'room-1' }, stdio: ['pipe', 'pipe', 'inherit'] });
   fs.writeFileSync(path.join(CC, p.pid + '.json'), JSON.stringify({ pid: p.pid, sessionId: sid, cwd: PROJ }));
   let buf = '', n = 0; const wait = new Map();
   p.stdout.setEncoding('utf8'); p.stdout.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const j = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1); const w = wait.get(j.id); if (w) { wait.delete(j.id); w(j); } } });
@@ -98,24 +98,24 @@ test('the call of a session shows the agents it talked with, and what they said'
   const msg = (id, s, from, to, text) => JSON.stringify({ v: 1, id, at: T + s * 1000, room: 'r', from, to: [to], text }) + '\n';
   const pa = { name: 'Claude', tool: 'claude', sid: A, pid: 1 }, pb = { name: 'Reviewer', tool: 'claude', sid: B, pid: 2 };
   fs.writeFileSync(path.join(room, 'messages.jsonl'), msg('m1', 2, pa, pb, 'Please review x.js') + msg('m2', 3, pb, pa, 'Looks good'));
-  const was = { p: process.env.TOLAI_PROJECTS, t: process.env.TOLAI_TEAM_DIR };
-  process.env.TOLAI_PROJECTS = projects; process.env.TOLAI_TEAM_DIR = room;
-  for (const k of ['TOLAI_PREFS', 'TOLAI_KOKORO_DIR']) process.env[k] = path.join(root, k);
+  const was = { p: process.env.FLIGHTDECK_PROJECTS, t: process.env.FLIGHTDECK_TEAM_DIR };
+  process.env.FLIGHTDECK_PROJECTS = projects; process.env.FLIGHTDECK_TEAM_DIR = room;
+  for (const k of ['FLIGHTDECK_PREFS', 'FLIGHTDECK_KOKORO_DIR']) process.env[k] = path.join(root, k);
   try {
     const server = require('../server.js'), tl = server.timeline(key, A), mate = tl.agents.find((x) => x.team);
     assert.ok(mate, 'the reviewer is in the call'); assert.strictEqual(mate.own, 'Reviewer');
     const said = tl.events.filter((e) => e.team).map((e) => [e.kind, e.agent, e.to, e.text]);
     assert.deepStrictEqual(said, [['order', 'main', mate.id, 'Please review x.js'], ['order', mate.id, 'main', 'Looks good']]);
     assert.ok(!tl.events.some((e) => e.kind === 'report' && !e.team && e.agent === mate.id), 'its last words are no report: it has no lead');
-  } finally { process.env.TOLAI_PROJECTS = was.p; process.env.TOLAI_TEAM_DIR = was.t; }
+  } finally { process.env.FLIGHTDECK_PROJECTS = was.p; process.env.FLIGHTDECK_TEAM_DIR = was.t; }
 });
 
 test('the Stop hook hands over the messages that came, six times at most between two prompts', () => {
-  const { spawnSync } = require('child_process'), dir = path.join(root, 'team-hook'), bin = path.join(__dirname, '..', 'bin', 'tolai.js');
+  const { spawnSync } = require('child_process'), dir = path.join(root, 'team-hook'), bin = path.join(__dirname, '..', 'bin', 'flightdeck.js');
   fs.mkdirSync(path.join(dir, 'agents'), { recursive: true });
   const me = 4242424, peer = process.pid;   // the session's identity is pinned, as a worker pins it
   fs.writeFileSync(path.join(dir, 'agents', me + '.json'), JSON.stringify({ name: 'Lead', tool: 'claude', sid: 's1', pid: me, room: 'r', since: 1, at: 1 }));
-  const env = { ...process.env, TOLAI_TEAM_DIR: dir, TOLAI_TEAM_PID: String(me) };
+  const env = { ...process.env, FLIGHTDECK_TEAM_DIR: dir, FLIGHTDECK_TEAM_PID: String(me) };
   const hook = (kind) => spawnSync(process.execPath, [bin, 'team', 'hook', kind], { env, input: JSON.stringify({ session_id: 's1', hook_event_name: kind }), encoding: 'utf8' }).stdout;
   assert.strictEqual(hook('stop'), '', 'nothing to hand over: the session stops');
   const say = (text, hop) => fs.appendFileSync(path.join(dir, 'messages.jsonl'), JSON.stringify({ v: 1, id: 'm' + Math.random().toString(36).slice(2, 8), at: Date.now(), room: 'r', from: { name: 'Codex', tool: 'codex', sid: 'c1', pid: peer }, to: [{ name: 'Lead', tool: 'claude', sid: 's1', pid: me }], ...(hop ? { hop } : {}), text }) + '\n');
@@ -154,15 +154,15 @@ test('a worker runs each tool headless, in the same session, and reads what it s
   assert.deepStrictEqual([P([]), P(['--browser', 'visible']), P(['--browser', 'off']), P(['--no-browser'])], ['headless', 'visible', 'off', 'off'], 'headless unless the person asks to see it');
   assert.throws(() => P(['--browser', 'yes']), /headless, visible or off/);
   const px = (t, o) => w._command({ tool: t, model: '', browser: 'headless', pw: true, pwv: true, mode: 'edit', ...o }, '', 'hi')[1].join(' ');
-  assert.ok(/--allowedTools mcp__tolai mcp__playwright --/.test(px('claude', {})), 'Claude: the headless server by default');
+  assert.ok(/--allowedTools mcp__flightdeck mcp__playwright --/.test(px('claude', {})), 'Claude: the headless server by default');
   assert.ok(!/chrome/.test(px('claude', {})), 'never Claude in Chrome');
   assert.ok(/mcp_servers\.playwright\.default_tools_approval_mode/.test(px('codex', {})) && !/playwright_visible\.default_tools_approval_mode/.test(px('codex', {})) && /mcp\(playwright\/\*\)/.test(px('agy', {})) && !/"allow":\[[^\]]*playwright_visible/.test(px('agy', {})), 'headless by default for Codex and agy');
   assert.ok(/mcp_servers\.playwright_visible\.enabled=false/.test(px('codex', {})) && /--disallowedTools mcp__playwright_visible/.test(px('claude', {})) && /"deny":\["mcp\(playwright_visible\/\*\)"\]/.test(px('agy', {})), 'the server not used is taken away');
   assert.ok(/playwright_visible\.default_tools_approval_mode/.test(px('codex', { browser: 'visible' })) && /servers\.playwright\.enabled=false/.test(px('codex', { browser: 'visible' })), 'visible: the window only');
   assert.ok(/servers\.playwright\.default_tools_approval_mode/.test(px('codex', { browser: 'visible', pwv: false })), 'visible without its server: the headless one');
-  for (const t of ['claude', 'codex', 'agy']) assert.ok(!/playwright/.test(px(t, { pw: false, pwv: false })) && !/playwright[^"]*(default_tools_approval|\/\*\)"\],"deny|mcp__playwright --)/.test(px(t, { mode: 'read' })) && !/playwright\.default_tools_approval|mcp__tolai mcp__playwright/.test(px(t, { browser: 'off' })), t + ': not without the servers, in read mode, nor off');
+  for (const t of ['claude', 'codex', 'agy']) assert.ok(!/playwright/.test(px(t, { pw: false, pwv: false })) && !/playwright[^"]*(default_tools_approval|\/\*\)"\],"deny|mcp__playwright --)/.test(px(t, { mode: 'read' })) && !/playwright\.default_tools_approval|mcp__flightdeck mcp__playwright/.test(px(t, { browser: 'off' })), t + ': not without the servers, in read mode, nor off');
   const br = (o) => w._brief({ tool: 'codex', mode: 'edit', browser: 'headless', pw: true, pwv: true, cwd: '/p', ...o }, { name: 'X' }, [], true);
-  assert.ok(/headless: no window opens/.test(br({})) && /watches your browser in Tolai's call/.test(br({})) && /type "jpeg"/.test(br({})) && /in a window on the person's screen/.test(br({ browser: 'visible' })) && !/a browser or windows/.test(br({})), 'the brief: headless, seen in the call through JPEG screenshots');
+  assert.ok(/headless: no window opens/.test(br({})) && /watches your browser in Flightdeck's call/.test(br({})) && /type "jpeg"/.test(br({})) && /in a window on the person's screen/.test(br({ browser: 'visible' })) && !/a browser or windows/.test(br({})), 'the brief: headless, seen in the call through JPEG screenshots');
   const pd = fs.mkdtempSync(path.join(require('os').tmpdir(), 'pw-')), mk = (n, kb, daysAgo) => { const f = path.join(pd, n); fs.writeFileSync(f, Buffer.alloc(kb * 1024)); const t = (Date.now() - daysAgo * 864e5) / 1000; fs.utimesSync(f, t, t); };
   mk('old.png', 1, 8); mk('a.jpeg', 300, 2); mk('b.jpeg', 300, 1); mk('c.jpeg', 300, 0);
   w._pruneShots(pd, 7, 700 * 1024); assert.deepStrictEqual(fs.readdirSync(pd).sort(), ['b.jpeg', 'c.jpeg'], 'a week at most, then the oldest go until it fits');

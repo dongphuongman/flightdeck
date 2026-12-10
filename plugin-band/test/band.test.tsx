@@ -42,7 +42,7 @@ test('the band lists the other sessions that wait on you, not a dialog opened by
   world(on, files)
   await $.session.start({ cwd: '/work/me', surface: 'terminal', isInteractive: true })
   for (const surface of ['terminal', 'desktop'] as const) {
-    const ui = await $.ui.mount({ plugin: 'tolai-band', surface, component: 'AbovePrompt', props: BAND })
+    const ui = await $.ui.mount({ plugin: 'flightdeck-band', surface, component: 'AbovePrompt', props: BAND })
     expect(await ui.find({ type: 'Text', text: /web-shop \(VS Code\)/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: 'docs · release notes' })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: 'needs an approval' })).toBeDefined()
@@ -70,7 +70,7 @@ test('after /clear the session goes on under another id and is still not told ab
   await clock.advance(4000)
   list['104.json'] = at({ pid: 104, sessionId: 's-cleared', status: 'idle', cwd: '/work/me' })
   await clock.advance(4000)
-  const ui = await $.ui.mount({ plugin: 'tolai-band', surface: 'terminal', component: 'AbovePrompt', props: BAND })
+  const ui = await $.ui.mount({ plugin: 'flightdeck-band', surface: 'terminal', component: 'AbovePrompt', props: BAND })
   expect(await ui.find({ type: 'Text', text: /me/ })).toBeUndefined()
   expect(toasts).toEqual([])
   await ui.unmount()
@@ -80,7 +80,7 @@ test('a wait you hid that ends is forgotten: the same session asking again shows
   const list = { ...files }
   const clock = world(on, list)
   await $.session.start({ cwd: '/work/me', surface: 'terminal', isInteractive: true })
-  const ui = await $.ui.mount({ plugin: 'tolai-band', surface: 'terminal', component: 'AbovePrompt', props: BAND })
+  const ui = await $.ui.mount({ plugin: 'flightdeck-band', surface: 'terminal', component: 'AbovePrompt', props: BAND })
   await ui.press({ key: 'hide' })
   list['101.json'] = at({ pid: 101, sessionId: 's-shop', status: 'busy', cwd: '/work/web-shop', entrypoint: 'claude-vscode' })   // approved there
   await clock.advance(4000)
@@ -100,7 +100,7 @@ test('Hide puts the band away until another session needs you', async ($, on) =>
     return { value: undefined }
   })
   await $.session.start({ cwd: '/work/me', surface: 'terminal', isInteractive: true })
-  const ui = await $.ui.mount({ plugin: 'tolai-band', surface: 'terminal', component: 'AbovePrompt', props: BAND })
+  const ui = await $.ui.mount({ plugin: 'flightdeck-band', surface: 'terminal', component: 'AbovePrompt', props: BAND })
   await ui.press({ key: 'hide' })
   expect(await ui.find({ type: 'Text', text: /web-shop/ })).toBeUndefined()
   list['107.json'] = at({ pid: 107, sessionId: 's-new', status: 'waiting', waitingFor: 'permission prompt', cwd: '/work/new' })
@@ -130,7 +130,7 @@ test('a slow look that ends after a newer one does not bring back what the newer
   expect(held).not.toBeNull()
   for (const k of Object.keys(list)) list[k] = list[k].replace('"status":"waiting"', '"status":"busy"')   // everything answered meanwhile
   await clock.advance(4000)   // look B: nobody waits
-  const ui = await $.ui.mount({ plugin: 'tolai-band', surface: 'terminal', component: 'AbovePrompt', props: BAND })
+  const ui = await $.ui.mount({ plugin: 'flightdeck-band', surface: 'terminal', component: 'AbovePrompt', props: BAND })
   expect(await ui.find({ type: 'Text', text: /needs/ })).toBeUndefined()
   held!()   // look A ends now, with what was so before B
   await clock.advance(1)
@@ -143,7 +143,7 @@ test('a slow look that ends after a newer one does not bring back what the newer
 test('a ps that cannot answer (Git for Windows, BusyBox: no -o) takes every file at its word', async ($, on) => {
   world(on, files, { id: 's-self' }, () => ({ value: { exitCode: 1, stdout: '', stderr: 'ps: unknown option -- o', isStdoutTruncated: false, isStderrTruncated: false } }))
   await $.session.start({ cwd: '/work/me', surface: 'terminal', isInteractive: true })
-  const ui = await $.ui.mount({ plugin: 'tolai-band', surface: 'terminal', component: 'AbovePrompt', props: BAND })
+  const ui = await $.ui.mount({ plugin: 'flightdeck-band', surface: 'terminal', component: 'AbovePrompt', props: BAND })
   expect(await ui.find({ type: 'Text', text: /web-shop/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /old/ })).toBeDefined()   // a crash cannot be told apart then
   await ui.unmount()
@@ -152,7 +152,7 @@ test('a ps that cannot answer (Git for Windows, BusyBox: no -o) takes every file
 test('a ps that finds none of them running (exit 1, nothing on stderr): no band', async ($, on) => {
   world(on, files, { id: 's-self' }, () => ({ value: { exitCode: 1, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }))
   await $.session.start({ cwd: '/work/me', surface: 'terminal', isInteractive: true })
-  const ui = await $.ui.mount({ plugin: 'tolai-band', surface: 'terminal', component: 'AbovePrompt', props: BAND })
+  const ui = await $.ui.mount({ plugin: 'flightdeck-band', surface: 'terminal', component: 'AbovePrompt', props: BAND })
   expect(await ui.find({ type: 'Text', text: /needs/ })).toBeUndefined()
   await ui.unmount()
 })
@@ -164,7 +164,7 @@ test('no sessions folder (none has run yet, or a Claude Code that writes no stat
   bottom(on)
   mock.clock(on, { now: 0 })
   await $.session.start({ cwd: '/work/me', surface: 'terminal', isInteractive: true })
-  const ui = await $.ui.mount({ plugin: 'tolai-band', surface: 'terminal', component: 'AbovePrompt', props: BAND })
+  const ui = await $.ui.mount({ plugin: 'flightdeck-band', surface: 'terminal', component: 'AbovePrompt', props: BAND })
   expect(await ui.find({ type: 'Text', text: /needs/ })).toBeUndefined()
   await ui.unmount()
 })

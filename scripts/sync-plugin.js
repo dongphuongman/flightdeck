@@ -7,8 +7,8 @@ const root = path.join(__dirname, '..'), version = JSON.parse(fs.readFileSync(pa
 const files = ['plugin/.claude-plugin/plugin.json', 'plugin-band/.claude-plugin/plugin.json', 'plugin/README.md', 'plugin/skills/open/SKILL.md', 'plugin/skills/status/SKILL.md', 'plugin/skills/whiteboard/SKILL.md', 'plugin/skills/second-opinion/SKILL.md', 'plugin/skills/timesheet/SKILL.md', 'plugin/skills/credits/SKILL.md'], behind = [];
 for (const rel of files) {
   const f = path.join(root, rel), was = fs.readFileSync(f, 'utf8');
-  const now = rel.endsWith('plugin.json') ? was.replace(/("version":\s*")[^"]*(")/, `$1${version}$2`) : was.replace(/(@dongphuongman\/tolai@)\d+\.\d+\.\d+/g, `$1${version}`);
-  if (!rel.endsWith('plugin.json') && /npx\s+(-y\s+)?@dongphuongman\/tolai(?!@\d)/.test(now)) { console.error(rel + ': an npx line without an exact version'); process.exit(1); }
+  const now = rel.endsWith('plugin.json') ? was.replace(/("version":\s*")[^"]*(")/, `$1${version}$2`) : was.replace(/(@dongphuongman\/flightdeck@)\d+\.\d+\.\d+/g, `$1${version}`);
+  if (!rel.endsWith('plugin.json') && /npx\s+(-y\s+)?@dongphuongman\/flightdeck(?!@\d)/.test(now)) { console.error(rel + ': an npx line without an exact version'); process.exit(1); }
   if (now !== was) { behind.push(rel); if (!check) fs.writeFileSync(f, now); }
 }
 if (check && behind.length) { console.error(`the plugin is not at ${version}: ${behind.join(', ')} (run: node scripts/sync-plugin.js)`); process.exit(1); }

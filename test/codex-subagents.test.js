@@ -1,11 +1,11 @@
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
 // Synthetic Codex thread-spawn rollouts: children share their root's call, never the session picker.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), zlib = require('zlib');
 const reports = path.join(__dirname, '..', 'reports'); fs.mkdirSync(reports, { recursive: true });
 const tmp = fs.mkdtempSync(path.join(reports, 'codex-subagents-')), CX = path.join(tmp, 'codex'), WORK = path.join(os.homedir(), 'work', 'synthetic-subagents');
-process.env.TOLAI_PREFS = path.join(tmp, 'prefs.json'); process.env.TOLAI_PROJECTS = path.join(tmp, 'projects'); process.env.TOLAI_CODEX = CX;
-process.env.TOLAI_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.TOLAI_CHARACTERS = path.join(tmp, 'characters'); process.env.TOLAI_PACKS = path.join(tmp, 'packs');
-process.env.TOLAI_CC_SESSIONS = path.join(tmp, 'cc-sessions'); process.env.TOLAI_COWORK = 'off'; process.env.TOLAI_VIBE = 'off';
+process.env.FLIGHTDECK_PREFS = path.join(tmp, 'prefs.json'); process.env.FLIGHTDECK_PROJECTS = path.join(tmp, 'projects'); process.env.FLIGHTDECK_CODEX = CX;
+process.env.FLIGHTDECK_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.FLIGHTDECK_CHARACTERS = path.join(tmp, 'characters'); process.env.FLIGHTDECK_PACKS = path.join(tmp, 'packs');
+process.env.FLIGHTDECK_CC_SESSIONS = path.join(tmp, 'cc-sessions'); process.env.FLIGHTDECK_COWORK = 'off'; process.env.FLIGHTDECK_VIBE = 'off';
 const T = Date.now() - 30000, id = (n) => '01a10000-0000-7000-8000-' + String(n).padStart(12, '0');
 const ROOT = id(1), SCOUT = id(2), BUILDER = id(3), NESTED = id(4), GUARDIAN = id(5), LIVE = id(6), LIVE_CHILD = id(7), LATE = id(8), FORK = id(9), FORK_CHILD = id(10), COMPRESSED = id(11), ZCHILD = id(12);
 const line = (ms, type, payload) => JSON.stringify({ timestamp: new Date(T + ms).toISOString(), type, payload });

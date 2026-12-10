@@ -1,16 +1,16 @@
 ---
 name: timesheet
-description: Fill a Claude Sheet on claude.ai with the timesheet of the Claude Code, Codex, Mistral Vibe and Cowork sessions on this computer for a day or a few days, one row per session (start, end, project, time worked, time it waited for the user, turns, commands, edits, files changed), with totals. Use when the user asks for a timesheet, or for a Sheet or spreadsheet of what their agents did. For a plain question about how long they worked, answer from `tolai report` in the conversation instead, and make no Sheet.
+description: Fill a Claude Sheet on claude.ai with the timesheet of the Claude Code, Codex, Mistral Vibe and Cowork sessions on this computer for a day or a few days, one row per session (start, end, project, time worked, time it waited for the user, turns, commands, edits, files changed), with totals. Use when the user asks for a timesheet, or for a Sheet or spreadsheet of what their agents did. For a plain question about how long they worked, answer from `flightdeck report` in the conversation instead, and make no Sheet.
 ---
 
-The user asked for a timesheet of their agent sessions. Tolai reads the local session files and tells each day; you fill a Claude Sheet, a private spreadsheet on claude.ai that the user can share or download as .xlsx.
+The user asked for a timesheet of their agent sessions. Flightdeck reads the local session files and tells each day; you fill a Claude Sheet, a private spreadsheet on claude.ai that the user can share or download as .xlsx.
 
 ## 1. Read the days
 
 Run this once per day the user asks for (today when they name none). It reads local session files only, starts no server and needs Node.js 18 or later.
 
 ```bash
-npx -y tolai@1.54.1 report --json --titles --day today
+npx -y flightdeck@1.54.1 report --json --titles --day today
 ```
 
 - `--day` takes `today`, `yesterday` or `YYYY-MM-DD`, in local time. Add `--here` for this folder's sessions only. A week is seven runs.

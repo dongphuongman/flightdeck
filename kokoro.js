@@ -9,31 +9,31 @@ const fs = require('fs'), os = require('os'), path = require('path'), http = req
 
 const WIN = process.platform === 'win32';
 function defaultDir() {
-  if (WIN) return path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'tolai', 'kokoro');
-  const old = path.join(os.homedir(), '.cache', 'tolai', 'kokoro');   // kept when already there, so setting XDG_CACHE_HOME does not trigger another download
-  return process.platform === 'linux' && process.env.XDG_CACHE_HOME && !fs.existsSync(old) ? path.join(process.env.XDG_CACHE_HOME, 'tolai', 'kokoro') : old;
+  if (WIN) return require('./legacy.js').moved(path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'flightdeck', 'kokoro'));
+  const old = require('./legacy.js').moved(path.join(os.homedir(), '.cache', 'flightdeck', 'kokoro'));   // kept when already there, so setting XDG_CACHE_HOME does not trigger another download
+  return process.platform === 'linux' && process.env.XDG_CACHE_HOME && !fs.existsSync(old) ? path.join(process.env.XDG_CACHE_HOME, 'flightdeck', 'kokoro') : old;
 }
-const DIR = process.env.TOLAI_KOKORO_DIR || defaultDir();
+const DIR = process.env.FLIGHTDECK_KOKORO_DIR || defaultDir();
 const PKG = 'kokoro-js@1.2.1', G2P = 'espeak-ng@1.0.2', G2P_MB = 18, DTYPE = 'q4', SIZE_MB = 750, MAX_RESTARTS = 3;
-const WORKER = process.env.TOLAI_KOKORO_WORKER || path.join(__dirname, 'kokoro-worker.js'), LOG = path.join(DIR, 'install.log');
-const ST_WORKER = process.env.TOLAI_ST_WORKER || path.join(__dirname, 'supertonic-worker.js'), ST_DIR = path.join(DIR, 'supertonic-3');
-const ST_URL = process.env.TOLAI_ST_URL || 'https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/';   // the revision of 18 May 2026; the upstream repository is archived
+const WORKER = process.env.FLIGHTDECK_KOKORO_WORKER || path.join(__dirname, 'kokoro-worker.js'), LOG = path.join(DIR, 'install.log');
+const ST_WORKER = process.env.FLIGHTDECK_ST_WORKER || path.join(__dirname, 'supertonic-worker.js'), ST_DIR = path.join(DIR, 'supertonic-3');
+const ST_URL = process.env.FLIGHTDECK_ST_URL || 'https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/';   // the revision of 18 May 2026; the upstream repository is archived
 const ST_FILES = [['onnx/duration_predictor.onnx', 3700147, 'c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db'], ['onnx/text_encoder.onnx', 36416150, 'c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff'],
   ['onnx/vector_estimator.onnx', 256534781, '883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c'], ['onnx/vocoder.onnx', 101424195, '085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba'],
   ['onnx/tts.json', 8253, '42078d3aef1cd43ab43021f3c54f47d2d75ceb4e75f627f118890128b06a0d09'], ['onnx/unicode_indexer.json', 277676, '9bf7346e43883a81f8645c81224f786d43c5b57f3641f6e7671a7d6c493cb24f'], ['LICENSE', 15007, '0d944a9110fed9a9602d60e0423a272903e7bd21ab060490774efc77c2275e9f'],
   ['voice_styles/F1.json', 292046, 'bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2'], ['voice_styles/F2.json', 292423, '7c722c6a72707b1a77f035d67f0d1351ba187738e06f7683e8c72b1df3477fc6'], ['voice_styles/F3.json', 290794, '12f6ef2573baa2defa1128069cb59f203e3ab67c92af77b42df8a0e3a2f7c6ab'],
   ['voice_styles/F4.json', 291808, 'c2fa764c1225a76dfc3e2c73e8aa4f70d9ee48793860eb34c295fff01c2e032b'], ['voice_styles/M1.json', 291748, 'e35604687f5d23694b8e91593a93eec0e4eca6c0b02bb8ed69139ab2ea6b0a5b'], ['voice_styles/M2.json', 292055, 'b76cbf62bac707c710cf0ae5aba5e31eea1a6339a9734bfae33ab98499534a50'],
   ['voice_styles/M3.json', 290198, 'ea1ac35ccb91b0d7ecad533a2fbd0eec10c91513d8951e3b25fbba99954e159b'], ['voice_styles/M4.json', 291522, 'ca8eefad4fcd989c9379032ff3e50738adc547eeb5e221b82593a6d7b3bac303']];
-if (process.env.TOLAI_ST_FILES) ST_FILES.splice(0, ST_FILES.length, ...JSON.parse(process.env.TOLAI_ST_FILES));   // the tests: small files of their own, served by a local server
+if (process.env.FLIGHTDECK_ST_FILES) ST_FILES.splice(0, ST_FILES.length, ...JSON.parse(process.env.FLIGHTDECK_ST_FILES));   // the tests: small files of their own, served by a local server
 const ST_MB = () => Math.round(ST_FILES.reduce((n, f) => n + f[1], 0) / 1e6);
 const ZH_REPO = 'onnx-community/Kokoro-82M-v1.1-zh-ONNX', ZH_PKGS = ['pinyin-pro@3.29.5', 'jieba-wasm@2.4.0', 'opencc-js@1.4.2'], ZH_PKG_MB = 23;
-const ZH_URL = process.env.TOLAI_ZH_URL || 'https://huggingface.co/onnx-community/Kokoro-82M-v1.1-zh-ONNX/resolve/6cc0f0d2ebe369a68b0df87c2b65c1af8c0ac3e3/';   // the revision of 5 July 2025
+const ZH_URL = process.env.FLIGHTDECK_ZH_URL || 'https://huggingface.co/onnx-community/Kokoro-82M-v1.1-zh-ONNX/resolve/6cc0f0d2ebe369a68b0df87c2b65c1af8c0ac3e3/';   // the revision of 5 July 2025
 // The cast: in the order agents get them, a woman and a man in turn as in English, each character keeping its English name. Among the 40 of the 100 Chinese voices tried, a speech recogniser understood
 // all about as well (2026-11-14), so they are chosen to sound apart: their pitches spread from 102 to 289 Hz.
 const ZH_CAST = [['zf_001', 'Heart', '0a89ec12bb93fb9c74077924daf02568baad64e1f869389f5aaee01a386035f8'], ['zm_010', 'Fenrir', '73b088f7e0dc47adca4d6a642ee68843df90ff56ec2800c29d96609989d6de0a'], ['zf_038', 'Emma', '569bb54ebf05c00c89eaf56218992474a8a0494d8f94a14e933ae6a5ea9f7e31'], ['zm_029', 'Michael', 'ff78cb9f64d43fe6179c9479257775bea94dc31eade9362b0c630749025d8ecd'], ['zf_019', 'Bella', 'ab5906846335ac1227c47fd04be8b7b10a47c3ee77729296cc4c0f3f8fe79073'], ['zm_016', 'George', '4dc408a11f1e8925ff8bca40c885e7596d08be63c2c61571234b96170f8e6d1b'], ['zf_036', 'Sarah', 'b72873066ef9d57d4ea0605d32a82b2655010af51edbaecd6f926250d84efa4e'], ['zm_030', 'Puck', '32f8fe4d5f626dfb67adb73499690fd4f5952763746efbcadcf2daad4a3560a6']];   // [voice, name, SHA-256]; median pitch 249, 136, 289, 102, 168, 155, 202, 122 Hz
 const ZH_FILES = [['onnx/model.onnx', 339369442, '94b973941b1852754f979be5d5e20be666d5c81d9bb886b88ae1dc85c9b895ca'], ['config.json', 44, 'df34b4f930b23447cd4dc410fabfb42eb3f24e803e6c3f97d618fb359380a36f'],
   ['tokenizer.json', 4944, '5715a60b09d5e4b9074435d68c6ccd5675b9d48b220e109fdea3cda681e23d15'], ['tokenizer_config.json', 113, 'be1cb066d6ef6b074b3f15e6a6dd21ac88ff3cdaedf325f0aaed686c70f75d20'], ...ZH_CAST.map(([v, , sha]) => ['voices/' + v + '.bin', 522240, sha])];
-if (process.env.TOLAI_ZH_FILES) ZH_FILES.splice(0, ZH_FILES.length, ...JSON.parse(process.env.TOLAI_ZH_FILES));
+if (process.env.FLIGHTDECK_ZH_FILES) ZH_FILES.splice(0, ZH_FILES.length, ...JSON.parse(process.env.FLIGHTDECK_ZH_FILES));
 const zhPath = (f) => (f.startsWith('voices/') ? path.join(DIR, 'zh-voices', path.basename(f)) : path.join(DIR, 'models', ...ZH_REPO.split('/'), f));   // the model where transformers.js keeps what it downloads: the worker then loads it from disk
 const ZH_MB = () => Math.round(ZH_FILES.reduce((n, f) => n + f[1], 0) / 1e6) + ZH_PKG_MB;
 
@@ -98,7 +98,7 @@ let dl = null, dlError = '';
 function get(url, file, [, size, sha], hops = 0) {
   return new Promise((resolve, reject) => {
     let abort = null;   // set once the answer is coming in: from then on every failure goes through fail(), so the half file is gone before the answer
-    const req = (url.startsWith('http:') ? http : https).get(url, { headers:   /* http: only the tests' local server */ { 'user-agent': 'tolai' } }, (res) => {
+    const req = (url.startsWith('http:') ? http : https).get(url, { headers:   /* http: only the tests' local server */ { 'user-agent': 'flightdeck' } }, (res) => {
       if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && hops < 6) { res.resume(); return get(new URL(res.headers.location, url).href, file, [, size, sha], hops + 1).then(resolve, reject); }   // Hugging Face hands the large files to its CDN
       if (res.statusCode !== 200) { res.resume(); return reject(new Error('HTTP ' + res.statusCode)); }
       const h = crypto.createHash('sha256'), part = file + '.part', out = fs.createWriteStream(part); let n = 0;
@@ -125,12 +125,12 @@ function fetchSets(names) {
 
 // ---- workers: one child process per model (Kokoro; Supertonic for German, Danish, Japanese and Korean), each started on first use and restarted after a crash up to MAX_RESTARTS times.
 // One line at a time across both. The Supertonic one only starts when a line in one of its languages comes, so whoever never hears them never loads its 400 MB.
-const W = { k: { script: () => WORKER, env: { TOLAI_KOKORO_DTYPE: DTYPE }, name: 'kokoro', w: null, restarts: 0, err: (e) => { lastError = e; } }, s: { script: () => ST_WORKER, env: { TOLAI_ST_DIR: ST_DIR }, name: 'supertonic', w: null, restarts: 0, err: (e) => { dlError = e; } } };
+const W = { k: { script: () => WORKER, env: { FLIGHTDECK_KOKORO_DTYPE: DTYPE }, name: 'kokoro', w: null, restarts: 0, err: (e) => { lastError = e; } }, s: { script: () => ST_WORKER, env: { FLIGHTDECK_ST_DIR: ST_DIR }, name: 'supertonic', w: null, restarts: 0, err: (e) => { dlError = e; } } };
 let seq = 0; const queue = []; let busy = false;
 function startWorker(kind = 'k') {
   const K = W[kind]; if (K.w) return K.w;
   if (K.restarts >= MAX_RESTARTS) throw new Error(K.name + ' worker gave up');
-  const p = spawn(process.execPath, [K.script()], { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', TOLAI_KOKORO_DIR: DIR, ...K.env }, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+  const p = spawn(process.execPath, [K.script()], { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', FLIGHTDECK_KOKORO_DIR: DIR, ...K.env }, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
   const w = (K.w = { p, ready: false, pending: new Map(), err: '' }); let buf = '';
   p.stdout.on('data', (d) => {
     buf += d; let i;

@@ -1,10 +1,10 @@
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
 // test/board.test.js: the sessions as the board sees them. What the server says of each session (its pull request, the question it stopped on), and in a real browser the project page that lists them, what waits for you first.
 // The browser part needs puppeteer-core (npm i) and a Chrome (CHROME_PATH, or the usual places), like the test/live-*.test.js files: skipped with a note when they are missing, except in CI where that is a failure.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-board-')), PROJECTS = path.join(tmp, 'projects');
-process.env.TOLAI_PREFS = path.join(tmp, 'prefs.json'); process.env.TOLAI_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.TOLAI_PROJECTS = PROJECTS; process.env.TOLAI_CC_SESSIONS = path.join(tmp, 'sessions'); process.env.TOLAI_ANSWER = 'dry';
-fs.writeFileSync(process.env.TOLAI_PREFS, JSON.stringify({ lang: 'en', voice: false, view: 'board', _t: Date.now() }));
+process.env.FLIGHTDECK_PREFS = path.join(tmp, 'prefs.json'); process.env.FLIGHTDECK_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.FLIGHTDECK_PROJECTS = PROJECTS; process.env.FLIGHTDECK_CC_SESSIONS = path.join(tmp, 'sessions'); process.env.FLIGHTDECK_ANSWER = 'dry';
+fs.writeFileSync(process.env.FLIGHTDECK_PREFS, JSON.stringify({ lang: 'en', voice: false, view: 'board', _t: Date.now() }));
 let puppeteer = null; for (const m of ['puppeteer-core', path.join(process.env.PUPPETEER_DIR || '/tmp/as/pp', 'node_modules/puppeteer-core')]) { try { puppeteer = require(m); break; } catch {} }
 const CHROME = [process.env.CHROME_PATH, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium-browser', '/usr/bin/chromium', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'].find((p) => p && fs.existsSync(p));
 const missing = !puppeteer ? 'puppeteer-core is not installed (npm i)' : !CHROME ? 'no Chrome found (set CHROME_PATH)' : '';
@@ -16,7 +16,7 @@ const call = (name, input, ago) => ({ type: 'assistant', timestamp: iso(ago), me
 const file = (n) => path.join(PROJECTS, '-work-shop', id(n) + '.jsonl'), put = (n, recs, ago) => { fs.mkdirSync(path.dirname(file(n)), { recursive: true }); fs.writeFileSync(file(n), recs.map((r) => JSON.stringify(r)).join('\n') + '\n'); const t = new Date(now - ago); fs.utimesSync(file(n), t, t); };
 const ASK = 1, PR = 2, WORK = 3, NOTES = 4, OLD = 5, LINK = 6;
 put(ASK, [title('Checkout'), user('Add the checkout', 200e3), call('AskUserQuestion', { questions: [{ question: 'Stripe or Paddle?' }, { question: 'Which currency?' }] }, 120e3)], 120e3);
-fs.mkdirSync(process.env.TOLAI_CC_SESSIONS, { recursive: true }); fs.writeFileSync(path.join(process.env.TOLAI_CC_SESSIONS, '4242.json'), JSON.stringify({ pid: process.pid, sessionId: id(ASK), status: 'waiting', waitingFor: 'input needed', statusUpdatedAt: now - 115e3 }));   // Claude Code says its question is open
+fs.mkdirSync(process.env.FLIGHTDECK_CC_SESSIONS, { recursive: true }); fs.writeFileSync(path.join(process.env.FLIGHTDECK_CC_SESSIONS, '4242.json'), JSON.stringify({ pid: process.pid, sessionId: id(ASK), status: 'waiting', waitingFor: 'input needed', statusUpdatedAt: now - 115e3 }));   // Claude Code says its question is open
 put(PR, [title('Flaky test'), user('Fix the flaky test', 400e3), pr('https://github.com/acme/shop/pull/29'), say('Fixed.', 180e3), pr('https://github.com/acme/shop/pull/30')], 180e3);
 put(WORK, [title('Migration'), user('Migrate orders', 90e3), call('Bash', { command: 'npm run migrate' }, 20e3)], 20e3);
 put(NOTES, [title('Release notes'), user('Release notes', 900e3), say('Here are the notes.', 600e3)], 600e3);

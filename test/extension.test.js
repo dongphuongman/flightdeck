@@ -1,9 +1,9 @@
-process.env.TOLAI_ALL_SESSIONS = '1';   // every session, as before Tolai showed only its team rooms' (server.js teamFilter)
+process.env.FLIGHTDECK_ALL_SESSIONS = '1';   // every session, as before Flightdeck showed only its team rooms' (server.js teamFilter)
 // test/extension.test.js: the VS Code extension against a stand-in for the vscode module. What it registers, and the call going to the Claude Code tab you go to:
 // VS Code tells a tab's label, not its session, so the label is looked up among the titles of the recent sessions.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), Module = require('module');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'as-ext-'));
-process.env.TOLAI_PREFS = path.join(tmp, 'prefs.json'); process.env.TOLAI_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.TOLAI_PROJECTS = path.join(tmp, 'projects'); process.env.TOLAI_CODEX = 'off'; process.env.TOLAI_VIBE = 'off'; process.env.TOLAI_CC_SESSIONS = path.join(tmp, 'sessions'); process.env.TOLAI_ANSWER = 'dry';   // not the status of the sessions open on the machine the tests run on
+process.env.FLIGHTDECK_PREFS = path.join(tmp, 'prefs.json'); process.env.FLIGHTDECK_KOKORO_DIR = path.join(tmp, 'kokoro'); process.env.FLIGHTDECK_PROJECTS = path.join(tmp, 'projects'); process.env.FLIGHTDECK_CODEX = 'off'; process.env.FLIGHTDECK_VIBE = 'off'; process.env.FLIGHTDECK_CC_SESSIONS = path.join(tmp, 'sessions'); process.env.FLIGHTDECK_ANSWER = 'dry';   // not the status of the sessions open on the machine the tests run on
 
 // ---- sessions with a title, the way Claude Code writes one ----
 function titled(proj, id, title, minutesAgo) {
@@ -39,7 +39,7 @@ async function activated(v, first, more = {}) {   // a fresh copy of the extensi
   const load = Module._load; Module._load = function (req, ...a) { return req === 'vscode' ? v.vscode : load.call(this, req, ...a); };
   const file = require.resolve('../extension.js'); delete require.cache[file]; const ext = require(file), ctx = { subscriptions: [], globalState: { get() {}, update: async () => {} }, ...more };   // more: e.g. the extension's own folder (globalStorageUri)
   const log = console.log; console.log = () => {};
-  try { ext.activate(ctx); if (more.noOpen) return { ext, close: async () => { for (const s of ctx.subscriptions) try { s.dispose && s.dispose(); } catch {} await ext.deactivate(); } }; await v.cmds['tolai.open'](first); await v.provider.resolveWebviewView({ webview: (v.side = { options: {}, html: '', onDidReceiveMessage: () => ({ dispose() {} }), postMessage: (m) => { v.sent.push({ where: 'side', ...m }); return Promise.resolve(true); } }), onDidDispose() {} }); } finally { console.log = log; Module._load = load; }
+  try { ext.activate(ctx); if (more.noOpen) return { ext, close: async () => { for (const s of ctx.subscriptions) try { s.dispose && s.dispose(); } catch {} await ext.deactivate(); } }; await v.cmds['flightdeck.open'](first); await v.provider.resolveWebviewView({ webview: (v.side = { options: {}, html: '', onDidReceiveMessage: () => ({ dispose() {} }), postMessage: (m) => { v.sent.push({ where: 'side', ...m }); return Promise.resolve(true); } }), onDidDispose() {} }); } finally { console.log = log; Module._load = load; }
   return { ext, close: async () => { for (const s of ctx.subscriptions) try { s.dispose && s.dispose(); } catch {} await ext.deactivate(); } };
 }
 
@@ -48,7 +48,7 @@ test('the server runs in a process of its own, not in the extension host every e
   try {
     assert.ok(srv.kid && srv.kid.pid !== process.pid, 'a process of its own'); assert.equal(srv.server, undefined);
     const get = (p) => new Promise((res) => require('http').get({ host: '127.0.0.1', port: srv.port, path: p }, (m) => { let b = ''; m.on('data', (d) => (b += d)); m.on('end', () => res(JSON.parse(b))); }));
-    const dir = path.join(tmp, 'my-characters'); v.settings.charactersPath = dir; v.conf({ affectsConfiguration: (k) => k === 'tolai.charactersPath' });
+    const dir = path.join(tmp, 'my-characters'); v.settings.charactersPath = dir; v.conf({ affectsConfiguration: (k) => k === 'flightdeck.charactersPath' });
     let seen = ''; for (let i = 0; i < 50 && seen !== dir; i++) { seen = (await get('/api/characters')).dir; if (seen !== dir) await new Promise((r) => setTimeout(r, 50)); }
     assert.equal(seen, dir, 'the new folder, in the server');
   } finally { await x.close(); }
@@ -72,7 +72,7 @@ test('a server that ends while the call is open comes back, on the same port, al
 
 test('server.js run by a manager that gives it a channel (pm2) is the plain server on its own port: the editor\'s mode is asked for by name', async () => {
   const net = require('net'), port = await new Promise((r) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
-  const kid = require('child_process').fork(path.join(__dirname, '..', 'server.js'), [], { env: { ...process.env, PORT: String(port), TOLAI_CHILD: '' }, stdio: ['ignore', 'pipe', 'ignore', 'ipc'] }), said = [];
+  const kid = require('child_process').fork(path.join(__dirname, '..', 'server.js'), [], { env: { ...process.env, PORT: String(port), FLIGHTDECK_CHILD: '' }, stdio: ['ignore', 'pipe', 'ignore', 'ipc'] }), said = [];
   kid.on('message', (m) => said.push(m));
   try {
     let up = false; for (let i = 0; i < 50 && !up; i++) { await new Promise((r) => setTimeout(r, 100)); up = await new Promise((r) => require('http').get({ host: '127.0.0.1', port, path: '/api/health' }, (m) => { m.resume(); r(m.statusCode === 200); }).on('error', () => r(false))); }
@@ -83,7 +83,7 @@ test('server.js run by a manager that gives it a channel (pm2) is the plain serv
 test('the extension registers its commands, its panel and its sidebar view, also on a VS Code that has no tab groups', async () => {
   const v = standIn({ tabGroups: false }), x = await activated(v);
   try {
-    assert.deepEqual(Object.keys(v.cmds).sort(), ['tolai.focus', 'tolai.open', 'tolai.openCharacters', 'tolai.openInBrowser', 'tolai.openStatus']);
+    assert.deepEqual(Object.keys(v.cmds).sort(), ['flightdeck.focus', 'flightdeck.open', 'flightdeck.openCharacters', 'flightdeck.openInBrowser', 'flightdeck.openStatus']);
     assert.equal(v.panels, 1); assert.match(v.side.html, /<iframe src="http:\/\/localhost:\d+\/\?live=1&proj=-work-app&embed=1"/); assert.deepEqual(v.errors, []);
   } finally { await x.close(); }
 });
@@ -97,11 +97,11 @@ test('the status bar opens the call on a session without changing the folder the
 });
 
 test('the call is sent to the Claude Code tab you go to: found by its title, whole or cut, this workspace first; no other tab moves it, and the same tab only once', async () => {
-  const v = standIn(), x = await activated(v), to = (id, proj) => ['panel', 'side'].map((where) => ({ where, tolai: 'pin', id, proj, tab: true }));
+  const v = standIn(), x = await activated(v), to = (id, proj) => ['panel', 'side'].map((where) => ({ where, flightdeck: 'pin', id, proj, tab: true }));
   try {
     assert.equal(v.tabs.length, 1); assert.equal(v.groups.length, 1);
     assert.deepEqual(await v.go({ label: 'server.js', input: { uri: {} } }), [], 'a file');
-    assert.deepEqual(await v.go({ label: 'Tolai', input: { viewType: 'mainThreadWebview-tolai' } }), [], 'the call itself');
+    assert.deepEqual(await v.go({ label: 'Flightdeck', input: { viewType: 'mainThreadWebview-flightdeck' } }), [], 'the call itself');
     assert.deepEqual(await v.go({ label: 'Welcome' }), [], 'a tab that says nothing of what it shows'); assert.deepEqual(await v.go(undefined), [], 'no tab at all');
     assert.deepEqual(await v.go(claude('Claude Code')), [], 'a conversation that has no title yet');
     assert.deepEqual(await v.go(claude('No session has this title')), [], 'a title no recent session has');
@@ -118,7 +118,7 @@ test('the call is sent to the Claude Code tab you go to: found by its title, who
 });
 
 test('a link the page asks for is opened on a known site only; the draft of a problem report is handed over as text, so that its query arrives whole', async () => {
-  const v = standIn(), x = await activated(v), ask = (url) => v.relay({ tolai: 'openExternal', url });
+  const v = standIn(), x = await activated(v), ask = (url) => v.relay({ flightdeck: 'openExternal', url });
   try {
     const draft = 'https://github.com/dongphuongman/tolai/issues/new?title=a%20%26%20b&body=line%0A%23%20one', repo = 'https://github.com/dongphuongman/tolai';
     ask(draft); ask(repo); ask('https://www.buymeacoffee.com/someone'); ask('https://example.com/?x=1'); ask('http://github.com/dongphuongman/tolai/issues/new?title=a'); ask('not a link');
@@ -153,13 +153,13 @@ test('no "needs you" notification when the setting is off, when the call is in v
   try {
     v.settings.notifyNeedsYou = false; x.ext._needsYou([waits()], T); x.ext._needsYou([waits()], T + 5 * 60e3); assert.equal(told.length, 0, 'setting off');
     v.settings.notifyNeedsYou = true; v.panelObj.visible = true; x.ext._needsYou([waits()], T); assert.equal(told.length, 0, 'the call is in view: the page alerts itself');
-    v.relay({ tolai: 'notify', text: 'An agent may be waiting for you ✋' }); assert.equal(told.length, 1, 'the page\'s own alert, call in view');
+    v.relay({ flightdeck: 'notify', text: 'An agent may be waiting for you ✋' }); assert.equal(told.length, 1, 'the page\'s own alert, call in view');
     v.panelObj.visible = false; x.ext._needsYou([waits()], T + 60e3); assert.equal(told.length, 1, 'already seen in the call');
-    v.relay({ tolai: 'notify', text: 'An agent may be waiting for you ✋' }); v.relay({ tolai: 'notify', text: 'Your agents are done 🎉' }); assert.deepEqual(told.slice(1).map((t) => t[0]), ['Tolai: An agent may be waiting for you ✋', 'Tolai: Your agents are done 🎉'], 'call out of view and nothing told by the extension: the page\'s ✋ is the only word of it (a stalled agent, a sub-agent, another folder)');
+    v.relay({ flightdeck: 'notify', text: 'An agent may be waiting for you ✋' }); v.relay({ flightdeck: 'notify', text: 'Your agents are done 🎉' }); assert.deepEqual(told.slice(1).map((t) => t[0]), ['Flightdeck: An agent may be waiting for you ✋', 'Flightdeck: Your agents are done 🎉'], 'call out of view and nothing told by the extension: the page\'s ✋ is the only word of it (a stalled agent, a sub-agent, another folder)');
     x.ext._needsYou([waits()], T + 5 * 60e3); assert.equal(told.length, 3, 'seen in the call: no reminder once it is out of view'); x.ext._needsYou([], T + 6 * 60e3);
     answer = 0; const n = v.sent.length; x.ext._needsYou([waits({ since: T + 7 * 60e3 })], T + 7 * 60e3); assert.match(told[3][0], /^✋ Fix the login page/, 'answered, then a new wait, the call out of view');
-    v.relay({ tolai: 'notify', text: 'An agent may be waiting for you ✋' }); assert.equal(told.length, 4, 'right after the notification that names the session, the page\'s generic ✋ is the same news: not shown');
-    await tick(); await tick(); assert.deepEqual(v.sent.slice(n), [{ where: 'panel', tolai: 'pin', id: 'wait-1', proj: '-work-app' }], 'Go to session: what the status bar does for it');
+    v.relay({ flightdeck: 'notify', text: 'An agent may be waiting for you ✋' }); assert.equal(told.length, 4, 'right after the notification that names the session, the page\'s generic ✋ is the same news: not shown');
+    await tick(); await tick(); assert.deepEqual(v.sent.slice(n), [{ where: 'panel', flightdeck: 'pin', id: 'wait-1', proj: '-work-app' }], 'Go to session: what the status bar does for it');
     v.active = { viewColumn: 1, activeTab: claude('Fix the login page and i…') }; x.ext._needsYou([waits({ id: 'tab', title: 'Fix the login page and its tests' })], T); assert.equal(told.length, 4, 'you are on its tab');
     x.ext._needsYou([waits({ id: 'tab', title: 'Fix the login page and its tests' }), waits({ id: 'other', title: 'Another one' })], T); assert.equal(told.length, 5, 'another session is told');
   } finally { await x.close(); }
@@ -168,7 +168,7 @@ test('no "needs you" notification when the setting is off, when the call is in v
 test('the status bar\'s scan tells the sessions of this workspace that wait on you, once', async () => {
   const dir = path.join(tmp, 'projects', '-work-app'), file = path.join(dir, 'asking.jsonl'), at = Date.now() - 20000, told = [];
   fs.writeFileSync(file, [{ type: 'user', message: { role: 'user', content: 'name it' } }, { type: 'custom-title', customTitle: 'Name the command' }, { type: 'assistant', message: { id: 'm2', role: 'assistant', stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 'tu1', name: 'AskUserQuestion', input: { questions: [{ question: 'Short or long name?', header: 'Name', options: [{ label: 'Short' }, { label: 'Long' }] }] } }] } }].map((r) => JSON.stringify({ timestamp: new Date(at).toISOString(), ...r })).join('\n') + '\n');
-  fs.utimesSync(file, at / 1000, at / 1000); fs.mkdirSync(process.env.TOLAI_CC_SESSIONS, { recursive: true }); const sf = path.join(process.env.TOLAI_CC_SESSIONS, '4242.json'); fs.writeFileSync(sf, JSON.stringify({ pid: process.pid, sessionId: 'asking', status: 'waiting', waitingFor: 'input needed', statusUpdatedAt: at }));   // Claude Code says its question is open: a call left pending alone is only a guess, never told
+  fs.utimesSync(file, at / 1000, at / 1000); fs.mkdirSync(process.env.FLIGHTDECK_CC_SESSIONS, { recursive: true }); const sf = path.join(process.env.FLIGHTDECK_CC_SESSIONS, '4242.json'); fs.writeFileSync(sf, JSON.stringify({ pid: process.pid, sessionId: 'asking', status: 'waiting', waitingFor: 'input needed', statusUpdatedAt: at }));   // Claude Code says its question is open: a call left pending alone is only a guess, never told
   await new Promise((r) => setTimeout(r, 1300));   // past the scan the other tests shared
   const v = standIn(); v.vscode.window.showInformationMessage = (m, ...b) => { told.push(m); return Promise.resolve(undefined); };
   const x = await activated(v, undefined, { noOpen: true });
@@ -192,8 +192,8 @@ test('two windows on the same folder tell a wait once between them', async () =>
 function started(cwd, id, title, secondsAgo) {   // a session started in that folder, asking a question, that Claude Code says is open
   const proj = cwd.replace(/[^a-zA-Z0-9]/g, '-'), dir = path.join(tmp, 'projects', proj), file = path.join(dir, id + '.jsonl'), at = Date.now() - secondsAgo * 1000; fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(file, [{ type: 'user', cwd, sessionId: id, message: { role: 'user', content: 'go' } }, { type: 'custom-title', customTitle: title }, { type: 'assistant', cwd, sessionId: id, message: { id: 'm-' + id, role: 'assistant', stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 'tu-' + id, name: 'AskUserQuestion', input: { questions: [{ question: 'Which one?', header: 'Pick', options: [{ label: 'A' }, { label: 'B' }] }] } }] } }].map((r) => JSON.stringify({ timestamp: new Date(at).toISOString(), ...r })).join('\n') + '\n');
-  fs.utimesSync(file, at / 1000, at / 1000); fs.mkdirSync(process.env.TOLAI_CC_SESSIONS, { recursive: true });
-  const sf = path.join(process.env.TOLAI_CC_SESSIONS, (started.n = (started.n || 5000) + 1) + '.json'); fs.writeFileSync(sf, JSON.stringify({ pid: process.pid, sessionId: id, status: 'waiting', waitingFor: 'input needed', statusUpdatedAt: at }));
+  fs.utimesSync(file, at / 1000, at / 1000); fs.mkdirSync(process.env.FLIGHTDECK_CC_SESSIONS, { recursive: true });
+  const sf = path.join(process.env.FLIGHTDECK_CC_SESSIONS, (started.n = (started.n || 5000) + 1) + '.json'); fs.writeFileSync(sf, JSON.stringify({ pid: process.pid, sessionId: id, status: 'waiting', waitingFor: 'input needed', statusUpdatedAt: at }));
   return { proj, files: [file, sf] };
 }
 
@@ -264,6 +264,6 @@ test('the status bar says "your turn" only for a turn you can take: sessions sto
     assert.equal(bar({ auth: 1 }), '$(device-camera-video) $(warning) logged out');
     assert.equal(bar({ state: 'working' }, { limit: { resets: '3pm' } }), '$(device-camera-video) $(sync~spin) 1 working', 'another at work: as before');
     assert.equal(bar({ state: 'blocked' }, {}), '$(device-camera-video) $(warning) 1 needs you');
-    assert.equal(bar(), '$(device-camera-video) Tolai');
+    assert.equal(bar(), '$(device-camera-video) Flightdeck');
   } finally { await x.close(); }
 });

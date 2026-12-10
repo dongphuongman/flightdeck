@@ -1,7 +1,7 @@
 'use strict';
 // Plan limits (limits.js): read from the status line's saved copy, Claude Code's own cached copy and Codex's session files; old or reset windows are left out.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path');
-delete process.env.TOLAI_LIMITS;
+delete process.env.FLIGHTDECK_LIMITS;
 const limits = require('../limits.js');
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'as-limits-'));

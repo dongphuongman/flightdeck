@@ -3,7 +3,7 @@
 // The shapes are those of a real Vibe 3.1.5 session (2026-11-28), cut down.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
 const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'as-vibe3-')), ROOT = path.join(HOME, 'logs', 'session'), WORK = path.join(HOME, 'work');
-process.env.TOLAI_VIBE = HOME;
+process.env.FLIGHTDECK_VIBE = HOME;
 const vibe = require('../vibe.js');
 test.after(() => fs.rmSync(HOME, { recursive: true, force: true }));
 

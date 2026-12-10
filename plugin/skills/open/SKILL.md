@@ -1,9 +1,9 @@
 ---
 name: open
-description: Open Tolai, a local page that shows the Claude Code, Codex, Mistral Vibe and Cowork sessions on this computer as a live team call (who is working, who waits on whom, who needs the user). Use when the user asks to watch, see or follow their agents, sub-agents or sessions, or asks for the standup or the call.
+description: Open Flightdeck, a local page that shows the Claude Code, Codex, Mistral Vibe and Cowork sessions on this computer as a live team call (who is working, who waits on whom, who needs the user). Use when the user asks to watch, see or follow their agents, sub-agents or sessions, or asks for the standup or the call.
 ---
 
-Tolai is a small local web server. It reads the session files Claude Code, Codex, Mistral Vibe and Cowork already write on this computer and shows them as a call. By default it sends nothing anywhere, and it never changes those files.
+Flightdeck is a small local web server. It reads the session files Claude Code, Codex, Mistral Vibe and Cowork already write on this computer and shows them as a call. By default it sends nothing anywhere, and it never changes those files.
 
 To open it:
 
@@ -18,10 +18,10 @@ To open it:
 2. Start it in the background, so it keeps running while the user works. It needs Node.js 18 or later.
 
    ```bash
-   TOLAI_FROM=plugin npx -y tolai@1.54.1 --open
+   FLIGHTDECK_FROM=plugin npx -y flightdeck@1.54.1 --open
    ```
 
-   `TOLAI_FROM=plugin` tells the app that the plugin started it. In a Windows terminal outside Bash, leave it out.
+   `FLIGHTDECK_FROM=plugin` tells the app that the plugin started it. In a Windows terminal outside Bash, leave it out.
 
    `--open` opens the page in the user's browser. If the command says the port is already in use, another program has port 4747: run it again with `--port 4790` and use that port in the address below.
 
