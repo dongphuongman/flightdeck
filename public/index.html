@@ -3221,6 +3221,11 @@ async function followCurrent() {
   if (S.pick !== at) return false;   // asked before a click or a tab sent the call elsewhere: the answer to act on is the one asked since. This one undid the click
   if (!cur.pick) { S.pick = null; S.wide = !!cur.wide; } else if (at.since == null) at.since = cur.asked || 0;   /* not kept there any more: you typed somewhere since, or that session is gone · wide: the folder the call follows has no session, the server looked everywhere, and so do the tabs (inWatch). An answer about a session you went to says nothing of that folder · since: the latest order there was when you went there, which a later one is told from */
   if (!!cur.team !== !!S.teamOnly) { S.teamOnly = !!cur.team; emptyText(); }   /* team: the server shows only the sessions of the team rooms (teamFilter in server.js) */
+  if (cur.id && !at) {   /* the latest session anywhere, as the server sees it, may be in a project taken off the list (prefs.hideProj): the latest one still on it instead */
+    if (!S.allRows) { try { const rows = await (await fetch('/api/board')).json(); if (Array.isArray(rows)) { S.allRows = seeProj(rows); S.rows = S.allRows.filter(rowShown); } } catch {} }
+    const row = (S.allRows || []).find((r) => r.proj === cur.proj && r.id === cur.id);
+    if (row && !rowShown(row)) { const alt = (S.rows || []).find((r) => !r.done) || (S.rows || [])[0]; if (alt) { cur.proj = alt.proj; cur.id = alt.id; } else cur.id = ''; }
+  }
   if (!cur.id) { $('#empty').classList.add('on'); return false; } $('#empty').classList.remove('on'); if (S.why !== (cur.why || '')) { S.why = cur.why || ''; paintTabs(); }   // why the call is in this session: said at the end of the row of tabs
   if (S.cur && S.cur.id === cur.id && S.cur.proj === cur.proj) return false;
   const key = cur.proj + '/' + cur.id, was = S.lastKey, moved = !!was && was !== key && !S.locked; if (moved) S.left[was] = Date.now();   // what was said of the session the call leaves is not said again when it comes back to it
@@ -3857,7 +3862,7 @@ $('#bDone').onclick = async () => {   /* ✓ Done: the session put away as done 
 document.addEventListener('change', (e) => { const sel = e.target; if (!sel.matches || !sel.matches('#tfMode, #teamMode')) return; let w = sel.parentElement.nextElementSibling; if (!w || !w.classList.contains('fullw')) { w = document.createElement('div'); w.className = 'fullw'; sel.parentElement.after(w); } w.textContent = sel.value === 'full' ? '⚠ ' + L('Sans bac à sable ni demande d’autorisation : il peut tout faire sur cet ordinateur, comme vous. À choisir pour une tâche qui en a besoin (ouvrir une app, un navigateur).', 'No sandbox and no permission asked: it can do anything on this computer, as you can. Pick it for a task that needs it (opening an app, a browser).') : ''; });   // full access: said plainly where it is picked
 async function sessPoll() {
   if (!S.live || S.demo || document.hidden || sessPoll.busy) return; sessPoll.busy = true;
-  try { const t0 = Date.now(), rows = await (await fetch('/api/board')).json(); if (Array.isArray(rows) && S.live && !S.demo) { S.rows = seeProj(rows).filter(rowShown); S.rowsAt = t0; knocks(); paintTabs(); paintAttn(); } if (window.TEAM_TOKEN) teamNames(); } catch {} finally { sessPoll.busy = false; }
+  try { const t0 = Date.now(), rows = await (await fetch('/api/board')).json(); if (Array.isArray(rows) && S.live && !S.demo) { S.allRows = seeProj(rows); S.rows = S.allRows.filter(rowShown); S.rowsAt = t0; knocks(); paintTabs(); paintAttn(); } if (window.TEAM_TOKEN) teamNames(); } catch {} finally { sessPoll.busy = false; }
 }
 setInterval(sessPoll, 3000);
 async function setMode(m) {
