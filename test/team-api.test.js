@@ -157,7 +157,7 @@ test('the call\'s session tabs: the room of a session it lists, and each agent w
     assert.equal((await req(port, 'GET', '/api/team/where?proj=..%2Fx&id=y')).json.error, 'session');
     const ag = (await req(port, 'GET', '/api/team/agents')).json.agents.find((a) => a.pid === p.pid);
     assert.deepEqual([ag.name, ag.worker, ag.room, ag.proj, ag.id], ['Reviewer', 1, PROJ, key, id]);
-    // a Mistral Vibe session has its room too (its folder), so that its Project page and Changes tab can be read
+    // a Mistral Vibe session has its room too (its folder), so that its Project page and its changes can be read
     const vs = 'session_20261209_100000_dddd4444', vd = path.join(root, 'vibe', 'logs', 'session', vs); fs.mkdirSync(vd, { recursive: true });
     fs.writeFileSync(path.join(vd, 'messages.jsonl'), JSON.stringify({ role: 'user', content: 'Hi', message_id: 'u1' }) + '\n');
     fs.writeFileSync(path.join(vd, 'meta.json'), JSON.stringify({ session_id: 'v1', start_time: new Date().toISOString(), environment: { working_directory: PROJ }, origin_directory: PROJ, title: 'Vibe here' }));

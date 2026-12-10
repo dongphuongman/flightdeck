@@ -22,6 +22,7 @@
 - In the call, an agent of a team room goes by its name in the room, as in the list and its page.
 - Details says how many agents are on the call and for how long you have watched, in words; the empty screen no longer asks you to type a command and hides the tabs of a session it does not have; Settings labels the Live / Replay / Demo switch and no longer shows Voices ready in the warning colour; a replay names its project by its folder, as the rest of the app does.
 - The Codex network box shows only when Codex is picked, the empty screen has one main button, and the session tabs appear only in the call.
+- Removing a project from the list stops every background agent of it, found by its session, its folder or its name. An agent's page no longer has a Changes tab: the folder's changes are on the project's page.
 
 ## 0.1.0
 
