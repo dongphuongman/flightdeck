@@ -142,6 +142,6 @@ The backend is `server.js`; the whole page is `public/index.html`; the agents' r
 
 ## Credits and licence
 
-Flightdeck is based on [Agent Standup](https://github.com/Atoll92/agent-standup) by Arthur, MIT licensed. It is a separate product, not made or endorsed by that project. Claude and Claude Code are trademarks of Anthropic, Codex of OpenAI, Mistral Vibe of Mistral AI, Antigravity of Google; Flightdeck is not affiliated with them.
+Claude and Claude Code are trademarks of Anthropic, Codex of OpenAI, Mistral Vibe of Mistral AI, Antigravity of Google; Flightdeck is not affiliated with them.
 
 MIT licence: see [LICENSE](LICENSE).
