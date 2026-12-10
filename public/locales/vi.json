@@ -606,5 +606,7 @@
  "Attach a file or a picture (or drop it here, or paste a picture)": "Đính kèm tệp hoặc ảnh (hoặc kéo thả vào đây, hoặc dán ảnh)",
  "File attached: say who should read it, then Enter.": "Đã đính kèm tệp: ghi rõ agent nào đọc, rồi nhấn Enter.",
  "the picture": "ảnh",
- "Uploading {f}…": "Đang tải {f} lên…"
+ "Uploading {f}…": "Đang tải {f} lên…",
+ "File attached: write your message, then Enter.": "Đã đính kèm tệp: viết tin nhắn rồi nhấn Enter.",
+ "{n} files attached: write your message, then Enter.": "Đã đính kèm {n} tệp: viết tin nhắn rồi nhấn Enter."
 }

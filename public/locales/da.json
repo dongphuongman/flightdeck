@@ -605,5 +605,7 @@
  "Attach a file or a picture (or drop it here, or paste a picture)": "Vedhæft en fil eller et billede (eller slip den her, eller indsæt et billede)",
  "File attached: say who should read it, then Enter.": "Fil vedhæftet: skriv hvem der skal læse den, og tryk Enter.",
  "the picture": "billedet",
- "Uploading {f}…": "Uploader {f}…"
+ "Uploading {f}…": "Uploader {f}…",
+ "File attached: write your message, then Enter.": "Fil vedhæftet: skriv din besked, og tryk Enter.",
+ "{n} files attached: write your message, then Enter.": "{n} filer vedhæftet: skriv din besked, og tryk Enter."
 }

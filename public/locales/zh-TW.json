@@ -606,5 +606,7 @@
  "Attach a file or a picture (or drop it here, or paste a picture)": "附加檔案或圖片（也可拖到這裡，或貼上圖片）",
  "File attached: say who should read it, then Enter.": "已附加檔案：寫明誰來讀，然後按 Enter。",
  "the picture": "圖片",
- "Uploading {f}…": "正在上傳 {f}…"
+ "Uploading {f}…": "正在上傳 {f}…",
+ "File attached: write your message, then Enter.": "已附加檔案：寫下訊息，然後按 Enter。",
+ "{n} files attached: write your message, then Enter.": "已附加 {n} 個檔案：寫下訊息，然後按 Enter。"
 }

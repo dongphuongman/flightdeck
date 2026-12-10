@@ -606,5 +606,7 @@
  "Attach a file or a picture (or drop it here, or paste a picture)": "파일이나 이미지 첨부(여기에 끌어다 놓거나 이미지를 붙여넣어도 됩니다)",
  "File attached: say who should read it, then Enter.": "파일 첨부됨: 누가 읽을지 쓰고 Enter를 누르세요.",
  "the picture": "이미지",
- "Uploading {f}…": "{f} 업로드 중…"
+ "Uploading {f}…": "{f} 업로드 중…",
+ "File attached: write your message, then Enter.": "파일을 첨부했습니다. 메시지를 쓰고 Enter를 누르세요.",
+ "{n} files attached: write your message, then Enter.": "파일 {n}개를 첨부했습니다. 메시지를 쓰고 Enter를 누르세요."
 }

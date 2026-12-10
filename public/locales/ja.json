@@ -606,5 +606,7 @@
  "Attach a file or a picture (or drop it here, or paste a picture)": "ファイルや画像を添付（ここにドロップ、または画像を貼り付けても可）",
  "File attached: say who should read it, then Enter.": "ファイルを添付しました：誰に読ませるか書いて Enter。",
  "the picture": "画像",
- "Uploading {f}…": "{f} をアップロード中…"
+ "Uploading {f}…": "{f} をアップロード中…",
+ "File attached: write your message, then Enter.": "ファイルを添付しました。メッセージを書いて Enter。",
+ "{n} files attached: write your message, then Enter.": "{n} 件のファイルを添付しました。メッセージを書いて Enter。"
 }

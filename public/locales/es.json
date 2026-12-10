@@ -606,5 +606,7 @@
  "Attach a file or a picture (or drop it here, or paste a picture)": "Adjuntar un archivo o una imagen (o suéltalo aquí, o pega una imagen)",
  "File attached: say who should read it, then Enter.": "Archivo adjunto: di quién debe leerlo y pulsa Enter.",
  "the picture": "la imagen",
- "Uploading {f}…": "Subiendo {f}…"
+ "Uploading {f}…": "Subiendo {f}…",
+ "File attached: write your message, then Enter.": "Archivo adjunto: escribe tu mensaje y pulsa Intro.",
+ "{n} files attached: write your message, then Enter.": "{n} archivos adjuntos: escribe tu mensaje y pulsa Intro."
 }

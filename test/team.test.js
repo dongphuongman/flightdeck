@@ -55,6 +55,25 @@ test('two agents meet in a room and talk', async (t) => {
   assert.deepStrictEqual(t1.mates.map((m) => [m.sid, m.name]), [['bbbbbbbb-0000-0000-0000-000000000002', 'Reviewer']]);
   assert.strictEqual(t1.msgs.length, 4);
   assert.deepStrictEqual(team.teamOf('claude', 'cccccccc-0000-0000-0000-000000000003').mates, []);
+
+  await a.tool('team_read');   // the person-only answers: shown in the room's chat, handed to no agent
+  const toYou = await a.tool('team_send', { to: 'you', text: 'Done: src/x.js is fixed' });
+  assert.match(toYou.text, /to You\.$/);
+  const last = () => JSON.parse(fs.readFileSync(path.join(DIR, 'messages.jsonl'), 'utf8').trim().split('\n').pop());
+  assert.deepStrictEqual(last().to.map((x) => [x.tool, x.pid]), [['person', 0]]);
+  assert.strictEqual((await b.tool('team_read')).text, 'No new message.', 'the other agent gets nothing');
+  fs.appendFileSync(path.join(DIR, 'messages.jsonl'), JSON.stringify({ v: 1, id: 'mperson1', at: Date.now(), room: last().room, from: { name: 'You', tool: 'person', sid: '', pid: 1 }, to: [{ name: 'Claude', tool: 'claude', sid: '', pid: a.p.pid }], text: 'What changed?' }) + '\n');
+  const ans = await a.tool('team_send', { to: 'all', text: 'Only src/x.js', reply_to: 'mperson1' });
+  assert.match(ans.text, /to You\./, 'an answer to the person sent to everyone goes to the person alone');
+  assert.strictEqual((await b.tool('team_read')).text, 'No new message.');
+});
+
+test('what wakes an agent: a message to it or from the person, not another agent\'s message to everyone', () => {
+  const m = (o) => ({ from: { tool: 'codex' }, to: [], ...o });
+  assert.ok(team.wakes(m({})));
+  assert.ok(!team.wakes(m({ all: 1 })));
+  assert.ok(team.wakes(m({ all: 1, from: { tool: 'person' } })));
+  assert.ok(!team.wakes(m({ hop: 8 })));
 });
 
 test('a message too long, and an empty one, are refused', async (t) => {
@@ -110,6 +129,10 @@ test('the Stop hook hands over the messages that came, six times at most between
   const p = JSON.parse(hook('prompt'));
   assert.match(p.hookSpecificOutput.additionalContext, /seventh/, 'the next prompt brings it');
   say('after the prompt'); assert.strictEqual(JSON.parse(hook('stop')).decision, 'block', 'the count started again');
+  hook('prompt'); fs.appendFileSync(path.join(dir, 'messages.jsonl'), JSON.stringify({ v: 1, id: 'mall1', at: Date.now(), room: 'r', from: { name: 'Codex', tool: 'codex', sid: 'c1', pid: peer }, to: [{ name: 'Lead', tool: 'claude', sid: 's1', pid: me }], all: 1, text: 'Opened the page' }) + '\n');
+  assert.strictEqual(hook('stop'), '', 'another agent\'s message to everyone does not keep the session going');
+  say('Can you review cart.js?'); const both = JSON.parse(hook('stop')).reason;
+  assert.match(both, /review cart\.js/); assert.match(both, /Opened the page/, 'it comes with the next one that does');
 });
 
 test('a worker runs each tool headless, in the same session, and reads what it said', () => {
