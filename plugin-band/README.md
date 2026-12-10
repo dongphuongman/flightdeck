@@ -9,7 +9,7 @@ A line above your Claude Code prompt when another Claude Code session on this co
 
 and a short toast when one starts waiting for you, or finishes its turn. You stay in the session you are working in, and still know when another one is stuck on a question or an approval.
 
-It is a mod: a plugin of Claude Code's function hooks. It draws in the terminal and in the Claude desktop app's Code tab. In VS Code, the [Flightdeck extension](https://github.com/dongphuongman/tolai) shows the same in its status bar.
+It is a mod: a plugin of Claude Code's function hooks. It draws in the terminal and in the Claude desktop app's Code tab. In VS Code, the [Flightdeck extension](https://github.com/dongphuongman/flightdeck) shows the same in its status bar.
 
 ## Install
 
@@ -30,4 +30,4 @@ It writes nothing and sends nothing anywhere.
 
 ## More
 
-Source and issues: https://github.com/dongphuongman/tolai. Unofficial: not affiliated with or endorsed by Anthropic. MIT licensed.
+Source and issues: https://github.com/dongphuongman/flightdeck. Unofficial: not affiliated with or endorsed by Anthropic. MIT licensed.

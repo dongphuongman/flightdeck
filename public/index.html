@@ -606,7 +606,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const CID = Math.random().toString(36).slice(2, 12);   // identifies this window for the audio-ownership handshake
 const Q = new URLSearchParams(location.search);
 const EMBED = Q.get('embed') === '1' || window.parent !== window;
-const APP = window.AS_APP && typeof window.AS_APP === 'object' && typeof window.AS_APP.rate === 'string' ? window.AS_APP : { kind: '', rate: 'https://github.com/dongphuongman/tolai' };   // where this page runs (appKind in server.js)
+const APP = window.AS_APP && typeof window.AS_APP === 'object' && typeof window.AS_APP.rate === 'string' ? window.AS_APP : { kind: '', rate: 'https://github.com/dongphuongman/flightdeck' };   // where this page runs (appKind in server.js)
 
 let prefs = { lang: 'en', voice: false, voiceYou: false, roster: false, banter: false, reactions: false, office: false, officeVol: 0.8, vstyle: 'kokoro', notify: false, needAlert: true, epi: false, vanish: true, music: false, station: 'fip', musicVol: 0.35, view: 'activity', home: 'activity', hideCode: false, ownNames: true, visits: false, askCard: false, followTab: true, files: true, callTr: true, voiceVol: 1, chat: 'normal', v: 2 };   /* since 2 (the settings in six groups): the fun is off for a new person, voices included; the alert when an agent needs you stays on */
 const PREF_DEFAULTS = { ...prefs };   // for ⚙ → All settings → Reset to defaults
@@ -4392,7 +4392,7 @@ const teamErr = (r) => {
 };
 // ⚙ › Report a problem: the last errors of the local log, shown exactly as they would be sent, and the draft of an issue on GitHub that carries them. Nothing leaves from here:
 // the person reads the draft on GitHub, says what happened and sends it. The text of the report is in English whatever the language: it is read by the developer.
-const ISSUES = 'https://github.com/dongphuongman/tolai/issues/new';
+const ISSUES = 'https://github.com/dongphuongman/flightdeck/issues/new';
 async function openReport() {
   let r = null; try { r = await (await fetch('/api/errors')).json(); } catch {}
   const str = (x) => (typeof x === 'string' ? x.replace(/```/g, "'''") : ''), whole = (s) => (s.toWellFormed ? s.toWellFormed() : s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g, '').replace(/(^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '$1'));   // whole: no half of an emoji left by a cut, which a link cannot carry

@@ -36,7 +36,7 @@ It runs on your computer only: a small Node server reads the session files those
 You need Node.js 18 or later (22.13 or later to see Antigravity's live status).
 
 ```sh
-git clone https://github.com/dongphuongman/tolai.git flightdeck
+git clone https://github.com/dongphuongman/flightdeck.git
 cd flightdeck
 node server.js          # then open http://localhost:4747
 ```

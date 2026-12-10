@@ -978,7 +978,7 @@ function logError(where, e) {
   } catch {}
 }
 // Where this server runs (named in a problem report). Nothing is counted and nothing is sent: no usage ping, no update check.
-const GITHUB_REPO = 'https://github.com/dongphuongman/tolai';
+const GITHUB_REPO = 'https://github.com/dongphuongman/flightdeck';
 function appKind() {
   const h = String(process.env.FLIGHTDECK_HOST || ''), lead = String(process.env.FLIGHTDECK_LEAD_NAME || '').trim().slice(0, 100);
   const kind = h === 'desktop app' ? 'desktop' : h === 'command line' ? 'cli' : h === 'claude code plugin' ? 'plugin' : h ? 'editor' : '';

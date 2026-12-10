@@ -120,8 +120,8 @@ test('the call is sent to the Claude Code tab you go to: found by its title, who
 test('a link the page asks for is opened on a known site only; the draft of a problem report is handed over as text, so that its query arrives whole', async () => {
   const v = standIn(), x = await activated(v), ask = (url) => v.relay({ flightdeck: 'openExternal', url });
   try {
-    const draft = 'https://github.com/dongphuongman/tolai/issues/new?title=a%20%26%20b&body=line%0A%23%20one', repo = 'https://github.com/dongphuongman/tolai';
-    ask(draft); ask(repo); ask('https://www.buymeacoffee.com/someone'); ask('https://example.com/?x=1'); ask('http://github.com/dongphuongman/tolai/issues/new?title=a'); ask('not a link');
+    const draft = 'https://github.com/dongphuongman/flightdeck/issues/new?title=a%20%26%20b&body=line%0A%23%20one', repo = 'https://github.com/dongphuongman/flightdeck';
+    ask(draft); ask(repo); ask('https://www.buymeacoffee.com/someone'); ask('https://example.com/?x=1'); ask('http://github.com/dongphuongman/flightdeck/issues/new?title=a'); ask('not a link');
     assert.equal(v.opened.length, 2); assert.equal(v.opened[0], draft);   // as text: given as a Uri, VS Code decodes and re-encodes the query, and "&" or "#" cut the draft
     assert.equal(typeof v.opened[1], 'object'); assert.equal(v.opened[1].toString(), repo);
     ask('https://checkout.stripe.com/c/pay/cs_test_a1B2#x'); assert.equal(v.opened.length, 2, 'no payment page: there is no shop');

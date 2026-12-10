@@ -4,7 +4,7 @@
 
 Watch the Claude Code, Codex, Mistral Vibe and Cowork sessions on your computer as a live team call. Each agent is a small character at its desk: the lead gives orders, sub-agents join, share their screen with the real commands and diffs, and report back. You see at a glance who is working, who waits on whom, and who needs you.
 
-This plugin is a thin way in to the [Flightdeck](https://github.com/dongphuongman/tolai) app. It adds six skills to Claude Code.
+This plugin is a thin way in to the [Flightdeck](https://github.com/dongphuongman/flightdeck) app. It adds six skills to Claude Code.
 
 ## Install
 
@@ -70,10 +70,10 @@ Running the app with `npx` downloads its package from the npm registry.
 
 ## Privacy
 
-[Privacy policy](https://github.com/dongphuongman/tolai/blob/main/PRIVACY.md): what the app reads, what it keeps on your computer, and the few optional features that contact another service.
+[Privacy policy](https://github.com/dongphuongman/flightdeck/blob/main/PRIVACY.md): what the app reads, what it keeps on your computer, and the few optional features that contact another service.
 
 ## More
 
-The app also exists as a VS Code extension and a desktop app. Source, documentation and issues: https://github.com/dongphuongman/tolai
+The app also exists as a VS Code extension and a desktop app. Source, documentation and issues: https://github.com/dongphuongman/flightdeck
 
 Unofficial: not affiliated with or endorsed by Anthropic, OpenAI or Mistral AI. MIT licensed.
